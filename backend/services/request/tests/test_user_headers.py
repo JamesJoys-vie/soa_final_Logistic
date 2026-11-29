@@ -1,0 +1,89 @@
+"""Mọi API /requests phải có X-User-Name và X-User-Role hợp lệ do Gateway gắn; thiếu hoặc sai trả 401."""
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+service_root = Path(__file__).resolve().parents[1]
+if str(service_root) not in sys.path:
+    sys.path.insert(0, str(service_root))
+
+# Không xóa module app.* đã nạp: nạp lại sẽ đăng ký trùng metric Prometheus.
+# Chạy riêng file này thì dùng CSDL tạm bên dưới; chạy cùng test_request.py thì dùng CSDL tạm của file đó.
+temp_dir = tempfile.TemporaryDirectory()
+os.environ.setdefault("DB_PATH", str(Path(temp_dir.name) / "test_user_headers.db"))
+os.environ.setdefault("INVENTORY_SERVICE_URL", "http://mock-inventory")
+
+from fastapi.testclient import TestClient  # noqa: E402
+from app.main import app  # noqa: E402
+
+STAFF = {"X-User-Name": "staff_nam", "X-User-Role": "STAFF"}
+MANAGER = {"X-User-Name": "manager_lan", "X-User-Role": "MANAGER"}
+NEW_REQUEST = {"item_id": 1, "type": "DAMAGED", "content": "Thùng bị móp", "boxes": 1}
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+@pytest.fixture(scope="module")
+def request_id(client):
+    response = client.post("/requests", json=NEW_REQUEST, headers=STAFF)
+    assert response.status_code == 200
+    return response.json()["id"]
+
+
+BAD_HEADERS = [
+    pytest.param({}, id="no-headers"),
+    pytest.param({"X-User-Role": "MANAGER"}, id="role-only"),
+    pytest.param({"X-User-Name": "manager_lan"}, id="name-only"),
+    pytest.param({"X-User-Name": "  ", "X-User-Role": "MANAGER"}, id="blank-name"),
+    pytest.param({"X-User-Name": "x", "X-User-Role": "ADMIN"}, id="unknown-role"),
+    pytest.param({"X-User-Name": "x", "X-User-Role": "manager"}, id="lowercase-role"),
+]
+
+
+@pytest.mark.parametrize("headers", BAD_HEADERS)
+def test_every_route_rejects_missing_or_invalid_user(client, request_id, headers):
+    calls = [
+        ("post", "/requests", NEW_REQUEST),
+        ("get", "/requests", None),
+        ("get", f"/requests/{request_id}", None),
+        ("post", f"/requests/{request_id}/suspend", None),
+        ("post", f"/requests/{request_id}/approve", {"response_note": "Tiêu hủy"}),
+        ("post", f"/requests/{request_id}/reject", {"response_note": "Không hợp lệ"}),
+    ]
+    for method, path, body in calls:
+        response = client.request(method.upper(), path, json=body, headers=headers)
+        assert response.status_code == 401, (method, path, response.text)
+        assert response.json()["detail"]["code"] == "UNAUTHORIZED"
+
+
+def test_auth_is_checked_before_body_validation(client):
+    response = client.post("/requests", json={})
+    assert response.status_code == 401
+
+
+def test_request_is_saved_under_the_header_user(client, request_id):
+    response = client.get(f"/requests/{request_id}", headers=STAFF)
+    assert response.status_code == 200
+    assert response.json()["created_by"] == "staff_nam"
+
+
+def test_staff_cannot_suspend(client, request_id):
+    response = client.post(f"/requests/{request_id}/suspend", headers=STAFF)
+    assert response.status_code == 403
+
+
+def test_manager_can_suspend(client, request_id):
+    response = client.post(f"/requests/{request_id}/suspend", headers=MANAGER)
+    assert response.status_code == 200
+    assert response.json()["status"] == "SUSPENDED"
+
+
+def test_health_stays_open(client):
+    assert client.get("/health").status_code == 200
