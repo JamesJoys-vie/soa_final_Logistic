@@ -1,0 +1,9 @@
+# Used by `docker build -f backend/gateway/Dockerfile .` (the build context is the repo root)
+**
+!frontend/
+frontend/node_modules/
+frontend/dist/
+!backend/gateway/requirements.txt
+!backend/gateway/app/
+**/__pycache__/
+**/*.pyc
