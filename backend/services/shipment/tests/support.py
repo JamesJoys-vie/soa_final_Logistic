@@ -10,8 +10,9 @@ from app.core.config import Settings
 from app.domain.enums import Role
 from app.domain.user import CurrentUser
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-SEED_PATH = REPO_ROOT / "seed" / "seed.json"
+BACKEND_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = BACKEND_ROOT.parent
+SEED_PATH = BACKEND_ROOT / "seed" / "seed.json"
 JWT_SECRET = "test-secret-key-at-least-32-bytes-long"
 INTERNAL_KEY = "test-internal-key"
 

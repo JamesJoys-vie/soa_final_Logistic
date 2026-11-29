@@ -224,7 +224,7 @@ erDiagram
 
 | Hạng mục | Chi tiết đã hoàn thành | Minh chứng / Trạng thái |
 | :--- | :--- | :--- |
-| **Dữ liệu Seed** | `seed/seed.json` định nghĩa 10 mặt hàng đồ bảo hành mẫu kèm tồn ban đầu khớp với lượt xe | Đã tạo và nạp tự động |
+| **Dữ liệu Seed** | `backend/seed/seed.json` định nghĩa 10 mặt hàng đồ bảo hành mẫu kèm tồn ban đầu khớp với lượt xe | Đã tạo và nạp tự động |
 | **Inventory Service** | Đủ 100% CSDL `inventory.db`, `init.sql`, WAL mode, busy timeout, Dockerfile | Hoàn thành |
 | **API Inventory** | `GET /items`, `GET /stock`, `GET /stock/:id`, `GET /stock/movements`, `GET /stock/flags` | Hoàn thành |
 | **API Giữ chỗ nội bộ** | `POST /internal/reservations` (atomic, 409 khi thiếu), `commit`, `release`, `receipts`, `departures`, `adjustments` | Hoàn thành |

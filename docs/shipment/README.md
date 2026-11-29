@@ -1,6 +1,6 @@
 # Phân tích và thiết kế Shipment
 
-Người thực hiện: Phan Huy Bính (524H0081). Mã nguồn: [services/shipment](../../services/shipment/README.md),
+Người thực hiện: Phan Huy Bính (524H0081). Mã nguồn: [backend/services/shipment](../../backend/services/shipment/README.md),
 giao diện: [frontend/src/features/shipment](../../frontend/src/features/shipment/README.md).
 
 | Tài liệu | Nội dung |
@@ -11,7 +11,7 @@ giao diện: [frontend/src/features/shipment](../../frontend/src/features/shipme
 | [sequence.md](sequence.md) | 4 sơ đồ tuần tự, 1 sơ đồ hoạt động |
 | [class-diagram.md](class-diagram.md) | Sơ đồ thành phần và sơ đồ lớp (OOP) |
 | [openapi.json](openapi.json) | Hợp đồng API |
-| [Hướng dẫn chạy](../../services/shipment/HUONG_DAN_CHAY.md) | Cài, test, chạy thử, Docker |
+| [Hướng dẫn chạy](../../backend/services/shipment/HUONG_DAN_CHAY.md) | Cài, test, chạy thử, Docker |
 | `diagrams/`, `img/` | Nguồn PlantUML và ảnh xuất ra |
 
 Xuất lại ảnh, trong thư mục `diagrams`:
@@ -36,7 +36,7 @@ Xuất lại ảnh, trong thư mục `diagrams`:
 | JWT, vai trò, 401 / 403 | `core/security.py`, `routers/deps.py` | `api/test_security.py` |
 | `vehicles_by_status`, `assignments_total`, `inter_service_errors_total` | `core/metrics.py` | `test_metrics_of_the_plan_are_exposed` |
 | X-Request-Id xuyên service | `core/request_context.py` | `test_request_id_travels_from_the_user_to_inventory` |
-| seed.json khớp giữa hai service | `seed/seed.json` | `unit/test_seed_file.py` |
+| seed.json khớp giữa hai service | `backend/seed/seed.json` | `unit/test_seed_file.py` |
 | Bị từ chối thì quay lại trang gán để sửa | `AssignPage`, `MyAssignmentsPage` | thử trên trình duyệt |
 
 ## Phần thêm so với kế hoạch

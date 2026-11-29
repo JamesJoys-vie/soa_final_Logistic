@@ -2,7 +2,7 @@
 
 Người thực hiện: Phan Huy Bính (524H0081).
 
-Các lệnh dưới đây dùng PowerShell trên Windows, chạy trong thư mục `services/shipment` trừ khi ghi khác.
+Các lệnh dưới đây dùng PowerShell trên Windows, chạy trong thư mục `backend/services/shipment` trừ khi ghi khác.
 
 ## 1. Cần cài
 
@@ -15,7 +15,7 @@ Các lệnh dưới đây dùng PowerShell trên Windows, chạy trong thư mụ
 ## 2. Cài thư viện (làm một lần)
 
 ```powershell
-cd services/shipment
+cd backend/services/shipment
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements-dev.txt
 ```
@@ -39,7 +39,7 @@ Kết quả mong đợi: toàn bộ test đạt, Ruff báo `All checks passed!`.
 
 ## 4. Chạy thử trên máy (không cần Docker)
 
-Mỗi lệnh chạy trong **một cửa sổ PowerShell riêng**, đều đứng ở `services/shipment`.
+Mỗi lệnh chạy trong **một cửa sổ PowerShell riêng**, đều đứng ở `backend/services/shipment`.
 Hạn 30 giây và 2 phút được rút còn 15 và 30 giây để demo cho nhanh.
 
 **Cửa sổ 1, Inventory.** Chọn một trong hai cách.
@@ -50,16 +50,15 @@ Cách A, Inventory giả lập (có sẵn trong nhánh này):
 $env:SEED_PATH="../../seed/seed.json"; $env:INTERNAL_API_KEY="dev-internal-key"; .\.venv\Scripts\python -m uvicorn dev.fake_inventory_api:create_app --factory --port 8002
 ```
 
-Cách B, Inventory thật của Hiệu (lấy code từ nhánh `Hieu` vào một thư mục khác, không trộn với nhánh này):
+Cách B, Inventory thật của Hiệu (đã có trong repo, tại `backend/services/inventory`):
 
 ```powershell
-git worktree add ..\..\..\inventory-hieu origin/Hieu
-cd ..\..\..\inventory-hieu\services\inventory
+cd ..\inventory
 python -m pip install -r requirements.txt
-$env:PYTHONUTF8="1"; $env:INTERNAL_API_KEY="dev-internal-key"; $env:SEED_PATH="C:\duong\dan\toi\soa_final_Logistic\seed\seed.json"; python -m uvicorn app.main:app --port 8002
+$env:PYTHONUTF8="1"; $env:INTERNAL_API_KEY="dev-internal-key"; python -m uvicorn app.main:app --port 8002
 ```
 
-`SEED_PATH` trỏ vào `seed/seed.json` của nhánh `Binh`, vì file này có thêm xe và lượt khớp với tồn của Hiệu.
+Không đặt `SEED_PATH` thì Inventory tự đọc `backend/seed/seed.json`, cùng file với Shipment.
 `PYTHONUTF8=1` để Inventory in được tiếng Việt khi chạy trên Windows.
 
 **Cửa sổ 2, Shipment:**
@@ -107,8 +106,8 @@ Metric Prometheus: http://127.0.0.1:8003/metrics. Muốn về dữ liệu seed t
 Đứng ở thư mục gốc của repo:
 
 ```powershell
-docker build -t shipment services/shipment
-docker run --rm -p 8003:8003 -e JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!" -e INTERNAL_API_KEY="dev-internal-key" -e INVENTORY_URL="http://host.docker.internal:8002" -v "${PWD}/seed:/seed:ro" -v "${PWD}/data/shipment:/data" shipment
+docker build -t shipment backend/services/shipment
+docker run --rm -p 8003:8003 -e JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!" -e INTERNAL_API_KEY="dev-internal-key" -e INVENTORY_URL="http://host.docker.internal:8002" -v "${PWD}/backend/seed:/seed:ro" -v "${PWD}/backend/data/shipment:/data" shipment
 ```
 
 Container báo `healthy` sau khoảng 10 giây (`docker ps`). Khi cả nhóm ghép, lead đưa đoạn `shipment` trong
@@ -124,7 +123,7 @@ npm install antd @ant-design/icons react-router-dom
 ```
 
 Rồi bọc các route bằng `ShipmentProvider`, truyền axios có `baseURL: '/api'` (đã gắn JWT) và người dùng hiện tại.
-Mẫu code: [frontend/src/features/shipment/README.md](../../frontend/src/features/shipment/README.md).
+Mẫu code: [frontend/src/features/shipment/README.md](../../../frontend/src/features/shipment/README.md).
 Dev server cần chuyển `/api/shipment` sang `http://localhost:8003` và `/api/inventory` sang `http://localhost:8002`,
 đều bỏ tiền tố, giống cách `vite.config.js` của nhánh `Hieu` đang làm với Inventory.
 

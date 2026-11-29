@@ -3,14 +3,14 @@
 **Người thực hiện: Phan Huy Bính (524H0081)**, thành viên B, luồng xe và gán hàng.
 
 Xe và 7 trạng thái, lượt xe đến / đi, lần gán hàng xuất kho (giữ chỗ trọn gói, hạn 30 giây hoặc 2 phút, chống tranh chấp).
-Phân tích thiết kế và sơ đồ: [docs/shipment](../../docs/shipment/README.md).
+Phân tích thiết kế và sơ đồ: [docs/shipment](../../../docs/shipment/README.md).
 
 ## Tổ chức mã
 
 Mỗi lớp chỉ gọi lớp bên dưới: `routers` và `workers` → `services` → `domain`, `repositories`, `clients`.
 
 ```
-services/shipment/
+backend/services/shipment/
 ├── app/
 │   ├── main.py            create_app(): lắp ráp FastAPI
 │   ├── container.py       nơi duy nhất tạo đối tượng và nối phụ thuộc (dependency injection)
@@ -32,7 +32,7 @@ services/shipment/
 ## API
 
 Gateway chuyển `/api/shipment/*` sang service này và **bỏ tiền tố** `/api/shipment`. Hợp đồng đầy đủ:
-[openapi.json](../../docs/shipment/openapi.json), Swagger tại `/docs`.
+[openapi.json](../../../docs/shipment/openapi.json), Swagger tại `/docs`.
 
 | API | Vai trò | Mô tả |
 |---|---|---|
@@ -95,15 +95,15 @@ Xem [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md): cài đặt, chạy test, chạy cù
 
 ```yaml
   shipment:
-    build: ./services/shipment
+    build: ./backend/services/shipment
     environment:
       JWT_SECRET: ${JWT_SECRET}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       ASSIGN_CONFIRM_TTL_SEC: ${ASSIGN_CONFIRM_TTL_SEC:-30}
       ASSIGN_APPROVAL_TTL_SEC: ${ASSIGN_APPROVAL_TTL_SEC:-120}
     volumes:
-      - ./data/shipment:/data
-      - ./seed:/seed:ro
+      - ./backend/data/shipment:/data
+      - ./backend/seed:/seed:ro
     networks: [warehouse-net]
     depends_on:
       inventory:
