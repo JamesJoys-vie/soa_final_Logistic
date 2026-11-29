@@ -1,0 +1,137 @@
+# Whole system: 5 FastAPI services, Prometheus, Grafana and ngrok.
+#   cp .env.example .env   (then fill in the secrets)
+#   docker compose up --build
+# Open http://localhost:8000. Only the gateway (8000), Prometheus (9090) and Grafana (3000) publish ports.
+# Each service keeps its own SQLite file in backend/data/<service>/; scripts/reset-data.ps1 goes back to the seed.
+
+name: warehouse
+
+x-service: &service
+  restart: unless-stopped
+  networks: [warehouse-net]
+
+services:
+  auth:
+    <<: *service
+    build: ./backend/services/auth
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      JWT_TTL_SEC: ${JWT_TTL_SEC:-28800}
+    volumes:
+      - ./backend/data/auth:/data
+      - ./backend/seed:/seed:ro
+
+  inventory:
+    <<: *service
+    build: ./backend/services/inventory
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+    volumes:
+      - ./backend/data/inventory:/data
+      - ./backend/seed:/seed:ro
+
+  shipment:
+    <<: *service
+    build: ./backend/services/shipment
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      INVENTORY_URL: http://inventory:8002
+      ASSIGN_CONFIRM_TTL_SEC: ${ASSIGN_CONFIRM_TTL_SEC:-30}
+      ASSIGN_APPROVAL_TTL_SEC: ${ASSIGN_APPROVAL_TTL_SEC:-120}
+    volumes:
+      - ./backend/data/shipment:/data
+      - ./backend/seed:/seed:ro
+    depends_on:
+      inventory:
+        condition: service_healthy
+
+  request:
+    <<: *service
+    build: ./backend/services/request
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      INVENTORY_SERVICE_URL: http://inventory:8002
+      REQUEST_SUSPEND_TTL_SEC: ${REQUEST_SUSPEND_TTL_SEC:-14400}
+    volumes:
+      - ./backend/data/request:/data
+    depends_on:
+      inventory:
+        condition: service_healthy
+
+  # The only way in: checks the JWT, forwards to the services and serves the React build
+  gateway:
+    <<: *service
+    build:
+      context: .
+      dockerfile: backend/gateway/Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+    ports:
+      - "8000:8000"
+    depends_on:
+      auth:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+      shipment:
+        condition: service_healthy
+      request:
+        condition: service_healthy
+
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./backend/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  grafana:
+    <<: *service
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+  # Public HTTPS URL for the gateway. Starts only when COMPOSE_PROFILES includes "ngrok" (see .env.example).
+  # The URL is printed in `docker compose logs ngrok` and shown at http://localhost:4040.
+  ngrok:
+    image: ngrok/ngrok:latest
+    profiles: [ngrok]
+    restart: on-failure:5
+    networks: [warehouse-net]
+    command: ["http", "gateway:8000", "--log", "stdout"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    ports:
+      - "127.0.0.1:4040:4040"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+networks:
+  warehouse-net:
+
+volumes:
+  grafana-data:
