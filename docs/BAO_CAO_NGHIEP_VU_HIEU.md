@@ -250,7 +250,7 @@ python -m pytest services -v
 
 ### 6.2. Khởi chạy các service cục bộ (độc lập)
 
-Inventory và Request bắt buộc có `INTERNAL_API_KEY` (thiếu thì dừng ngay khi khởi động). Trong thư mục `backend/`, sao chép `.env.example` thành `.env` và điền khóa: cả hai service đọc cùng file này khi chạy từ `backend/`.
+Inventory và Request bắt buộc có `INTERNAL_API_KEY` (thiếu thì dừng ngay khi khởi động). Sao chép `.env.example` ở thư mục gốc thành `backend/.env` và điền khóa: cả hai service đọc cùng file này khi chạy từ `backend/`. Chạy bằng Docker thì xem `README.md` ở thư mục gốc.
 
 ```bash
 # Cửa sổ 1: Khởi động Inventory Service (Port 8002)
