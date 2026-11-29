@@ -1,19 +1,33 @@
 import os
 from pathlib import Path
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_path(repo_relative: str, container_path: str) -> str:
+    """Giá trị mặc định khi biến môi trường không được đặt.
+
+    Chạy từ mã nguồn (backend/services/inventory/app/config.py): dùng đường dẫn trong thư mục backend/.
+    Chạy trong container (/app/app/config.py, chỉ có 3 thư mục cha): dùng đường dẫn mount của Docker.
+    """
+    parents = Path(__file__).resolve().parents
+    if len(parents) > 3:
+        return str(parents[3] / repo_relative)
+    return container_path
+
 
 class Settings(BaseSettings):
     SERVICE_NAME: str = "inventory-service"
     PORT: int = 8002
-    
-    # Đường dẫn CSDL SQLite
-    DB_PATH: str = os.getenv("DB_PATH", str(Path(__file__).resolve().parents[3] / "data" / "inventory" / "inventory.db"))
-    
+
+    # Đường dẫn CSDL SQLite (biến DB_PATH ghi đè; mặc định chỉ được tính khi thiếu biến)
+    DB_PATH: str = Field(default_factory=lambda: _default_path("data/inventory/inventory.db", "/data/inventory.db"))
+
     # Khóa bí mật giao tiếp nội bộ giữa các microservices
     INTERNAL_API_KEY: str = os.getenv("INTERNAL_API_KEY", "warehouse_secret_internal_key_2026")
-    
-    # Đường dẫn file seed dữ liệu dùng chung
-    SEED_PATH: str = os.getenv("SEED_PATH", str(Path(__file__).resolve().parents[3] / "seed" / "seed.json"))
+
+    # Đường dẫn file seed dữ liệu dùng chung (biến SEED_PATH ghi đè)
+    SEED_PATH: str = Field(default_factory=lambda: _default_path("seed/seed.json", "/seed/seed.json"))
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

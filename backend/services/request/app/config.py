@@ -1,13 +1,27 @@
 import os
 from pathlib import Path
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_path(repo_relative: str, container_path: str) -> str:
+    """Giá trị mặc định khi biến môi trường không được đặt.
+
+    Chạy từ mã nguồn (backend/services/request/app/config.py): dùng đường dẫn trong thư mục backend/.
+    Chạy trong container (/app/app/config.py, chỉ có 3 thư mục cha): dùng đường dẫn mount của Docker.
+    """
+    parents = Path(__file__).resolve().parents
+    if len(parents) > 3:
+        return str(parents[3] / repo_relative)
+    return container_path
+
 
 class Settings(BaseSettings):
     SERVICE_NAME: str = "request-service"
     PORT: int = 8004
-    
-    # Đường dẫn CSDL SQLite riêng của Request Service
-    DB_PATH: str = os.getenv("DB_PATH", str(Path(__file__).resolve().parents[3] / "data" / "request" / "request.db"))
+
+    # Đường dẫn CSDL SQLite riêng của Request Service (biến DB_PATH ghi đè; mặc định chỉ được tính khi thiếu biến)
+    DB_PATH: str = Field(default_factory=lambda: _default_path("data/request/request.db", "/data/request.db"))
     
     # Hạn trạng thái Treo: mặc định 4 giờ (14400 giây), cấu hình rút ngắn được khi demo
     REQUEST_SUSPEND_TTL_SEC: int = int(os.getenv("REQUEST_SUSPEND_TTL_SEC", "14400"))
