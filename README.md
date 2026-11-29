@@ -15,7 +15,7 @@ soa_final_Logistic/
 │   │   ├── shipment/      # Shipment service (FastAPI, cổng 8003)
 │   │   ├── request/       # Request service (FastAPI, cổng 8004)
 │   │   └── conftest.py    # pytest dùng chung khi chạy test nhiều service một lúc
-│   ├── monitoring/        # cấu hình Prometheus (và Grafana ở WP5)
+│   ├── monitoring/        # Prometheus và Grafana: datasource, 3 dashboard (xem README trong thư mục)
 │   └── seed/seed.json     # dữ liệu seed dùng chung
 ├── frontend/              # React (JavaScript) + Vite
 ├── scripts/reset-data.ps1 # dừng Compose và xóa dữ liệu, quay về seed
@@ -43,7 +43,7 @@ File SQLite của từng service nằm trong `backend/data/<service>/` (không c
 |---|---|
 | http://localhost:8000 | Ứng dụng (đăng nhập bằng tài khoản demo trong `backend/services/auth/README.md`) |
 | http://localhost:9090 | Prometheus |
-| http://localhost:3000 | Grafana (tài khoản `admin`, mật khẩu là `GRAFANA_ADMIN_PASSWORD`) |
+| http://localhost:3000 | Grafana (tài khoản `admin`, mật khẩu là `GRAFANA_ADMIN_PASSWORD`): 3 dashboard trong thư mục "Warehouse" |
 | http://localhost:4040 | ngrok: địa chỉ công khai của Gateway (cũng in trong `docker compose logs ngrok`) |
 
 Chỉ Gateway, Prometheus và Grafana mở cổng ra máy. Auth, Inventory, Shipment và Request chỉ gọi được bên trong mạng `warehouse-net`, nên mọi API phải đi qua Gateway và có JWT.
