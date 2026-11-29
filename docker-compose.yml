@@ -103,6 +103,9 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - grafana-data:/var/lib/grafana
+      # Prometheus datasource and the 3 dashboards, provisioned from the repo at startup
+      - ./backend/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./backend/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
     healthcheck:

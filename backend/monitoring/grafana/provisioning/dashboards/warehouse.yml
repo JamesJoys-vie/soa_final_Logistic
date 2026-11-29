@@ -1,0 +1,13 @@
+# Loads every dashboard JSON in backend/monitoring/grafana/dashboards/ into the "Warehouse" folder.
+# The files are the source of truth: edits made in the Grafana UI are not saved back.
+apiVersion: 1
+
+providers:
+  - name: warehouse
+    folder: Warehouse
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards
