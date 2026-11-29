@@ -1,23 +1,25 @@
 // Hàm lấy câu thông báo lỗi dễ hiểu từ phản hồi của backend
-// Ưu tiên dịch theo mã lỗi (detail.code), nếu chưa có bản dịch thì dùng message gốc
+// Mọi service và Gateway trả lỗi theo dạng chung { code, message, details }
+// Ưu tiên dịch theo mã lỗi (code), nếu chưa có bản dịch thì dùng message gốc
 export function getErrorText( error, t ) {
-  const detail = error.response?.data?.detail;
+  const body = error.response?.data;
 
-  if ( detail && detail.code ) {
-    const key = 'error.' + detail.code;
+  // Dữ liệu gửi lên sai: backend trả 400 với code VALIDATION_ERROR
+  if ( body?.code === 'VALIDATION_ERROR' ) {
+    return t( 'error.validation' );
+  }
+
+  if ( body?.code ) {
+    const key = 'error.' + body.code;
     const translated = t( key );
 
     // t() trả về chính khóa nếu chưa có bản dịch
     if ( translated !== key ) {
       return translated;
     }
-    if ( detail.message ) {
-      return detail.message;
+    if ( body.message ) {
+      return body.message;
     }
-  }
-
-  if ( error.response?.status === 422 ) {
-    return t( 'error.validation' );
   }
 
   if ( error.code === 'ERR_NETWORK' ) {

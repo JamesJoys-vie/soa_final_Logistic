@@ -15,6 +15,7 @@ from prometheus_client import make_asgi_app, Counter, Gauge
 from app.config import settings
 from app.database import init_db, get_connection
 from app.routers import requests
+from app.error_handlers import install_error_handlers
 from app.services.scheduler import start_scheduler, stop_scheduler
 
 # --- Prometheus Metrics ---
@@ -57,6 +58,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Lỗi trả về dạng chung { code, message, details }; dữ liệu sai trả 400
+install_error_handlers(app)
 
 # Gắn Prometheus ASGI app vào /metrics
 metrics_app = make_asgi_app()

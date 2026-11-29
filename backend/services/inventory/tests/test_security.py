@@ -41,12 +41,13 @@ def client():
 def test_bad_key_gets_403_before_body_validation(client, path, headers):
     response = client.post(path, json={}, headers=headers)
     assert response.status_code == 403, response.text
-    assert response.json()["detail"]["code"] == "UNAUTHORIZED_SERVICE"
+    assert response.json()["code"] == "UNAUTHORIZED_SERVICE"
 
 
 def test_valid_key_reaches_body_validation(client):
     response = client.post("/internal/reservations", json={}, headers={"X-Internal-Key": settings.INTERNAL_API_KEY})
-    assert response.status_code == 422
+    assert response.status_code == 400
+    assert response.json()["code"] == "VALIDATION_ERROR"
 
 
 # --- API công khai (/items, /stock): bắt buộc X-User-Name và X-User-Role hợp lệ do Gateway gắn ---
@@ -69,7 +70,7 @@ BAD_USER_HEADERS = [
 def test_public_routes_reject_missing_or_invalid_user(client, path, headers):
     response = client.get(path, headers=headers)
     assert response.status_code == 401, response.text
-    assert response.json()["detail"]["code"] == "UNAUTHORIZED"
+    assert response.json()["code"] == "UNAUTHORIZED"
 
 
 @pytest.mark.parametrize("role", ["MANAGER", "AUTHORIZED_STAFF", "STAFF"])
@@ -105,3 +106,39 @@ def test_internal_key_is_read_from_env():
     result = import_config("key-from-env")
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "key-from-env"
+
+
+# --- Dạng lỗi chung { code, message, details }; dữ liệu sai trả 400 ---
+
+USER = {"X-User-Name": "manager_lan", "X-User-Role": "MANAGER"}
+
+
+def test_errors_use_the_shared_shape(client):
+    body = client.get("/items").json()
+    assert set(body) == {"code", "message", "details"}
+    assert "detail" not in body
+
+
+def test_bad_path_parameter_gives_400(client):
+    response = client.get("/stock/abc", headers=USER)
+    assert response.status_code == 400
+    body = response.json()
+    assert body["code"] == "VALIDATION_ERROR"
+    assert body["details"][0]["field"] == "item_id"
+
+
+def test_unknown_route_gives_shared_404(client):
+    response = client.get("/khong-ton-tai", headers=USER)
+    assert response.status_code == 404
+    assert response.json() == {"code": "HTTP_404", "message": "Not Found", "details": None}
+
+
+def test_stock_shortage_keeps_the_short_lines(client):
+    # Shipment đọc code và details của lỗi 409 này để báo dòng hàng thiếu
+    response = client.post("/internal/reservations",
+                           json={"assignment_id": "shape-test", "lines": [{"item_id": 1, "boxes": 10**9}]},
+                           headers={"X-Internal-Key": settings.INTERNAL_API_KEY})
+    assert response.status_code == 409
+    body = response.json()
+    assert body["code"] == "STOCK_INSUFFICIENT"
+    assert isinstance(body["details"], list) and body["details"][0]["item_id"] == 1

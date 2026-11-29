@@ -57,19 +57,19 @@ def get_request_by_id(id: int, user: CurrentUser):
 def suspend_request(id: int, user: CurrentUser, data: Optional[RequestSuspend] = None):
     username, role = user
     if role != "MANAGER":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Chỉ Quản lý mới có quyền chuyển trạng thái Treo")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "FORBIDDEN", "message": "Chỉ Quản lý mới có quyền chuyển trạng thái Treo"})
     return RequestService.suspend_request(id, username, data)
 
 @router.post("/{id}/approve", response_model=RequestResponse, summary="Quản lý Chấp thuận yêu cầu (Bắt buộc kèm chỉ dẫn/lý do)")
 def approve_request(id: int, data: RequestApprove, user: CurrentUser):
     username, role = user
     if role != "MANAGER":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Chỉ Quản lý mới có quyền Chấp thuận yêu cầu")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "FORBIDDEN", "message": "Chỉ Quản lý mới có quyền Chấp thuận yêu cầu"})
     return RequestService.approve_request(id, username, data)
 
 @router.post("/{id}/reject", response_model=RequestResponse, summary="Quản lý Từ chối yêu cầu (Bắt buộc kèm lý do)")
 def reject_request(id: int, data: RequestReject, user: CurrentUser):
     username, role = user
     if role != "MANAGER":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Chỉ Quản lý mới có quyền Từ chối yêu cầu")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "FORBIDDEN", "message": "Chỉ Quản lý mới có quyền Từ chối yêu cầu"})
     return RequestService.reject_request(id, username, data)

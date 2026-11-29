@@ -16,6 +16,7 @@ import sqlite3
 from app.config import settings
 from app.database import init_db, get_connection
 from app.routers import items, stock, internal
+from app.error_handlers import install_error_handlers
 
 # --- Prometheus Metrics ---
 HTTP_REQUESTS_TOTAL = Counter("http_requests_total", "Tổng số request HTTP", ["method", "endpoint", "status"])
@@ -62,6 +63,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Lỗi trả về dạng chung { code, message, details }; dữ liệu sai trả 400
+install_error_handlers(app)
 
 # Gắn Prometheus ASGI App vào /metrics
 metrics_app = make_asgi_app()

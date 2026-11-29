@@ -207,7 +207,9 @@ export const translations = {
     'error.INVALID_STATE_TRANSITION': 'Chỉ có thể treo yêu cầu đang ở trạng thái Chờ xử lý',
     'error.REQUEST_NOT_FOUND': 'Không tìm thấy yêu cầu',
     'error.INVENTORY_SERVICE_ERROR': 'Inventory Service từ chối điều chỉnh tồn kho',
-    'error.INVENTORY_SERVICE_UNREACHABLE': 'Không kết nối được Inventory Service, yêu cầu chưa được xử lý xong'
+    'error.INVENTORY_SERVICE_UNREACHABLE': 'Không kết nối được Inventory Service, yêu cầu chưa được xử lý xong',
+    'error.UNAUTHORIZED': 'Bạn cần đăng nhập để thực hiện thao tác này',
+    'error.FORBIDDEN': 'Bạn không có quyền thực hiện thao tác này'
   },
 
   // ------------------------------ TIẾNG ANH ------------------------------
@@ -411,7 +413,9 @@ export const translations = {
     'error.INVALID_STATE_TRANSITION': 'Only Pending requests can be suspended',
     'error.REQUEST_NOT_FOUND': 'Request not found',
     'error.INVENTORY_SERVICE_ERROR': 'Inventory Service refused the stock adjustment',
-    'error.INVENTORY_SERVICE_UNREACHABLE': 'Cannot reach Inventory Service, request is not finished yet'
+    'error.INVENTORY_SERVICE_UNREACHABLE': 'Cannot reach Inventory Service, request is not finished yet',
+    'error.UNAUTHORIZED': 'You need to sign in to do this',
+    'error.FORBIDDEN': 'You do not have permission to do this'
   }
 };
 

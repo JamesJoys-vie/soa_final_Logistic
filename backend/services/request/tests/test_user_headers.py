@@ -61,7 +61,7 @@ def test_every_route_rejects_missing_or_invalid_user(client, request_id, headers
     for method, path, body in calls:
         response = client.request(method.upper(), path, json=body, headers=headers)
         assert response.status_code == 401, (method, path, response.text)
-        assert response.json()["detail"]["code"] == "UNAUTHORIZED"
+        assert response.json()["code"] == "UNAUTHORIZED"
 
 
 def test_auth_is_checked_before_body_validation(client):
@@ -102,7 +102,7 @@ def test_other_staff_cannot_read_the_request(client, request_id, headers):
     assert response.status_code == 404
     # Giống hệt yêu cầu không tồn tại, để không lộ là id này có thật
     missing = client.get("/requests/999999", headers=headers)
-    assert response.json()["detail"]["code"] == missing.json()["detail"]["code"] == "REQUEST_NOT_FOUND"
+    assert response.json()["code"] == missing.json()["code"] == "REQUEST_NOT_FOUND"
 
 
 def test_manager_can_read_any_request(client, request_id):
@@ -114,3 +114,46 @@ def test_manager_can_read_any_request(client, request_id):
 def test_detail_matches_list_visibility(client, request_id):
     listed = {r["id"] for r in client.get("/requests", headers=OTHER_STAFF).json()}
     assert request_id not in listed
+
+
+# --- Dạng lỗi chung { code, message, details }; dữ liệu sai trả 400 ---
+
+@pytest.mark.parametrize("action, body", [
+    ("approve", {}),
+    ("approve", {"response_note": ""}),
+    ("approve", {"response_note": "   "}),
+    ("reject", {}),
+    ("reject", {"response_note": "   "}),
+], ids=["approve-missing", "approve-empty", "approve-blank", "reject-missing", "reject-blank"])
+def test_decision_without_note_gives_400(client, action, body):
+    created = client.post("/requests", json=NEW_REQUEST, headers=STAFF).json()
+    response = client.post(f"/requests/{created['id']}/{action}", json=body, headers=MANAGER)
+    assert response.status_code == 400, response.text
+    error = response.json()
+    assert error["code"] == "VALIDATION_ERROR"
+    assert error["details"][0]["field"] == "response_note"
+
+
+def test_blank_note_message_comes_from_the_validator(client):
+    created = client.post("/requests", json=NEW_REQUEST, headers=STAFF).json()
+    error = client.post(f"/requests/{created['id']}/approve", json={"response_note": "   "}, headers=MANAGER).json()
+    assert error["details"][0]["message"] == "Chấp thuận bắt buộc phải có chỉ dẫn hoặc lý do cụ thể"
+
+
+def test_errors_use_the_shared_shape(client):
+    body = client.get("/requests/999999", headers=MANAGER).json()
+    assert set(body) == {"code", "message", "details"}
+    assert body["code"] == "REQUEST_NOT_FOUND"
+
+
+def test_manager_only_actions_give_forbidden_code(client, request_id):
+    for action in ["suspend", "approve", "reject"]:
+        response = client.post(f"/requests/{request_id}/{action}", json={"response_note": "x"}, headers=STAFF)
+        assert response.status_code == 403
+        assert response.json()["code"] == "FORBIDDEN"
+
+
+def test_bad_id_gives_400(client):
+    response = client.get("/requests/abc", headers=MANAGER)
+    assert response.status_code == 400
+    assert response.json()["details"][0]["field"] == "id"
