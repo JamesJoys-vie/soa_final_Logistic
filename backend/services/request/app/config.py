@@ -32,9 +32,17 @@ class Settings(BaseSettings):
     # URL gọi nội bộ sang Inventory Service
     INVENTORY_SERVICE_URL: str = os.getenv("INVENTORY_SERVICE_URL", "http://localhost:8002")
     
-    # Khóa dịch vụ nội bộ
-    INTERNAL_API_KEY: str = os.getenv("INTERNAL_API_KEY", "warehouse_secret_internal_key_2026")
+    # Khóa dịch vụ nội bộ để gọi /internal/* của Inventory (bắt buộc, không có giá trị mặc định)
+    INTERNAL_API_KEY: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+
+class ConfigError(RuntimeError):
+    """Thiếu biến bắt buộc: dừng ngay thay vì chạy với khóa mặc định không an toàn."""
+
+
 settings = Settings()
+
+if not settings.INTERNAL_API_KEY.strip():
+    raise ConfigError("Thiếu biến môi trường bắt buộc: INTERNAL_API_KEY")

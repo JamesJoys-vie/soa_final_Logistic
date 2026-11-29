@@ -23,6 +23,7 @@ temp_db_path = str(Path(temp_dir.name) / "test_request.db")
 os.environ["DB_PATH"] = temp_db_path
 os.environ["REQUEST_SUSPEND_TTL_SEC"] = "2" # Đặt 2 giây để test tự động từ chối
 os.environ["INVENTORY_SERVICE_URL"] = "http://mock-inventory"
+os.environ["INTERNAL_API_KEY"] = "test_internal_key_123"
 
 from app.database import init_db, get_connection
 from app.services.request_service import RequestService

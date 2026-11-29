@@ -15,6 +15,7 @@ if str(service_root) not in sys.path:
 temp_dir = tempfile.TemporaryDirectory()
 os.environ.setdefault("DB_PATH", str(Path(temp_dir.name) / "test_user_headers.db"))
 os.environ.setdefault("INVENTORY_SERVICE_URL", "http://mock-inventory")
+os.environ.setdefault("INTERNAL_API_KEY", "test_internal_key_123")
 
 from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402

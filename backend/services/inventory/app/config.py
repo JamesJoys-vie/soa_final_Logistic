@@ -23,12 +23,20 @@ class Settings(BaseSettings):
     # Đường dẫn CSDL SQLite (biến DB_PATH ghi đè; mặc định chỉ được tính khi thiếu biến)
     DB_PATH: str = Field(default_factory=lambda: _default_path("data/inventory/inventory.db", "/data/inventory.db"))
 
-    # Khóa bí mật giao tiếp nội bộ giữa các microservices
-    INTERNAL_API_KEY: str = os.getenv("INTERNAL_API_KEY", "warehouse_secret_internal_key_2026")
+    # Khóa bí mật giao tiếp nội bộ giữa các microservices (bắt buộc, không có giá trị mặc định)
+    INTERNAL_API_KEY: str = ""
 
     # Đường dẫn file seed dữ liệu dùng chung (biến SEED_PATH ghi đè)
     SEED_PATH: str = Field(default_factory=lambda: _default_path("seed/seed.json", "/seed/seed.json"))
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+
+class ConfigError(RuntimeError):
+    """Thiếu biến bắt buộc: dừng ngay thay vì chạy với khóa mặc định không an toàn."""
+
+
 settings = Settings()
+
+if not settings.INTERNAL_API_KEY.strip():
+    raise ConfigError("Thiếu biến môi trường bắt buộc: INTERNAL_API_KEY")
