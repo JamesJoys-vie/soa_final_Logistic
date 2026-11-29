@@ -49,6 +49,41 @@ def test_valid_key_reaches_body_validation(client):
     assert response.status_code == 422
 
 
+# --- API công khai (/items, /stock): bắt buộc X-User-Name và X-User-Role hợp lệ do Gateway gắn ---
+
+PUBLIC_GETS = ["/items", "/stock", "/stock/1", "/stock/movements", "/stock/flags"]
+
+BAD_USER_HEADERS = [
+    pytest.param({}, id="no-headers"),
+    pytest.param({"X-User-Role": "MANAGER"}, id="role-only"),
+    pytest.param({"X-User-Name": "manager_lan"}, id="name-only"),
+    pytest.param({"X-User-Name": "  ", "X-User-Role": "MANAGER"}, id="blank-name"),
+    pytest.param({"X-User-Name": "x", "X-User-Role": "ADMIN"}, id="unknown-role"),
+    pytest.param({"X-User-Name": "x", "X-User-Role": "manager"}, id="lowercase-role"),
+    pytest.param({"X-Internal-Key": "test_internal_key_123"}, id="service-key-only"),
+]
+
+
+@pytest.mark.parametrize("path", PUBLIC_GETS)
+@pytest.mark.parametrize("headers", BAD_USER_HEADERS)
+def test_public_routes_reject_missing_or_invalid_user(client, path, headers):
+    response = client.get(path, headers=headers)
+    assert response.status_code == 401, response.text
+    assert response.json()["detail"]["code"] == "UNAUTHORIZED"
+
+
+@pytest.mark.parametrize("role", ["MANAGER", "AUTHORIZED_STAFF", "STAFF"])
+def test_every_signed_in_role_can_read(client, role):
+    for path in PUBLIC_GETS:
+        response = client.get(path, headers={"X-User-Name": "user_" + role.lower(), "X-User-Role": role})
+        assert response.status_code == 200, (path, response.text)
+
+
+def test_health_and_metrics_stay_open(client):
+    assert client.get("/health").status_code == 200
+    assert client.get("/metrics/").status_code == 200
+
+
 def import_config(internal_key):
     env = {k: v for k, v in os.environ.items() if k != "INTERNAL_API_KEY"}
     env["PYTHONUTF8"] = "1"

@@ -1,9 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from typing import List
+from app.security import require_user
 from app.services.inventory_service import InventoryService
 from app.schemas import StockDetailResponse, StockMovementResponse, ItemFlagResponse
 
-router = APIRouter(prefix="/stock", tags=["Stock"])
+# Mọi vai trò đã đăng nhập đều được xem; thiếu người dùng trả 401
+router = APIRouter(prefix="/stock", tags=["Stock"], dependencies=[Depends(require_user)])
 
 @router.get("", response_model=List[StockDetailResponse], summary="Lấy danh sách tồn kho, tồn dự đoán và tồn khả dụng")
 def get_all_stock():
