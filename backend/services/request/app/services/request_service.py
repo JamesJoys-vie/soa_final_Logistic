@@ -95,13 +95,23 @@ class RequestService:
             conn.close()
 
     @staticmethod
-    def get_request_by_id(request_id: int) -> Dict[str, Any]:
-        """Lấy chi tiết yêu cầu kèm toàn bộ lịch sử thay đổi trạng thái"""
+    def get_request_by_id(
+        request_id: int,
+        username: Optional[str] = None,
+        role: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Lấy chi tiết yêu cầu kèm toàn bộ lịch sử thay đổi trạng thái.
+        - Có truyền username (gọi từ API): Nhân viên chỉ xem được yêu cầu do chính mình tạo, giống get_requests.
+          Yêu cầu của người khác trả 404 như không tồn tại, để không lộ là yêu cầu đó có thật.
+        - Không truyền username (gọi nội bộ sau khi tạo/đổi trạng thái): không lọc.
+        """
         conn = get_connection()
         try:
             cur = conn.execute("SELECT * FROM requests WHERE id = ?", (request_id,))
             row = cur.fetchone()
-            if not row:
+            hidden = row is not None and username is not None and role != "MANAGER" and row["created_by"] != username
+            if not row or hidden:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail={"code": "REQUEST_NOT_FOUND", "message": f"Không tìm thấy yêu cầu xử lý #{request_id}"}

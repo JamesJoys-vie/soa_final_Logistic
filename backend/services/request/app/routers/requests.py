@@ -48,9 +48,10 @@ def get_requests(
     username, role = user
     return RequestService.get_requests(username, role, status_filter=status, type_filter=type)
 
-@router.get("/{id}", response_model=RequestResponse, summary="Chi tiết yêu cầu và lịch sử thay đổi trạng thái")
+@router.get("/{id}", response_model=RequestResponse, summary="Chi tiết yêu cầu và lịch sử (Nhân viên: của mình, Quản lý: tất cả)")
 def get_request_by_id(id: int, user: CurrentUser):
-    return RequestService.get_request_by_id(id)
+    username, role = user
+    return RequestService.get_request_by_id(id, username, role)
 
 @router.post("/{id}/suspend", response_model=RequestResponse, summary="Quản lý chuyển yêu cầu sang Treo (hạn 4 giờ)")
 def suspend_request(id: int, user: CurrentUser, data: Optional[RequestSuspend] = None):

@@ -88,3 +88,29 @@ def test_manager_can_suspend(client, request_id):
 
 def test_health_stays_open(client):
     assert client.get("/health").status_code == 200
+
+
+# --- Xem chi tiết: Nhân viên chỉ xem yêu cầu của mình, Quản lý xem tất cả ---
+
+OTHER_STAFF = {"X-User-Name": "staff_binh", "X-User-Role": "STAFF"}
+OTHER_AUTHORIZED = {"X-User-Name": "auth_staff_an", "X-User-Role": "AUTHORIZED_STAFF"}
+
+
+@pytest.mark.parametrize("headers", [OTHER_STAFF, OTHER_AUTHORIZED], ids=["staff", "authorized-staff"])
+def test_other_staff_cannot_read_the_request(client, request_id, headers):
+    response = client.get(f"/requests/{request_id}", headers=headers)
+    assert response.status_code == 404
+    # Giống hệt yêu cầu không tồn tại, để không lộ là id này có thật
+    missing = client.get("/requests/999999", headers=headers)
+    assert response.json()["detail"]["code"] == missing.json()["detail"]["code"] == "REQUEST_NOT_FOUND"
+
+
+def test_manager_can_read_any_request(client, request_id):
+    response = client.get(f"/requests/{request_id}", headers=MANAGER)
+    assert response.status_code == 200
+    assert response.json()["created_by"] == "staff_nam"
+
+
+def test_detail_matches_list_visibility(client, request_id):
+    listed = {r["id"] for r in client.get("/requests", headers=OTHER_STAFF).json()}
+    assert request_id not in listed
