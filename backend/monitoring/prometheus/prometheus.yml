@@ -1,0 +1,29 @@
+# Scrapes every service on the Compose network every 5 seconds.
+# Dashboards and alerts come in WP5.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: gateway
+    static_configs:
+      - targets: ["gateway:8000"]
+
+  - job_name: auth
+    static_configs:
+      - targets: ["auth:8001"]
+
+  - job_name: shipment
+    static_configs:
+      - targets: ["shipment:8003"]
+
+  # Inventory and Request mount prometheus_client's ASGI app, which answers at /metrics/ (with the slash)
+  - job_name: inventory
+    metrics_path: /metrics/
+    static_configs:
+      - targets: ["inventory:8002"]
+
+  - job_name: request
+    metrics_path: /metrics/
+    static_configs:
+      - targets: ["request:8004"]
