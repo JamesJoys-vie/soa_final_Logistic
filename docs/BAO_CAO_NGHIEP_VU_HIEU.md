@@ -249,6 +249,9 @@ python -m pytest services -v
 ```
 
 ### 6.2. Khởi chạy các service cục bộ (độc lập)
+
+Inventory và Request bắt buộc có `INTERNAL_API_KEY` (thiếu thì dừng ngay khi khởi động). Trong thư mục `backend/`, sao chép `.env.example` thành `.env` và điền khóa: cả hai service đọc cùng file này khi chạy từ `backend/`.
+
 ```bash
 # Cửa sổ 1: Khởi động Inventory Service (Port 8002)
 uvicorn services.inventory.app.main:app --port 8002 --reload
