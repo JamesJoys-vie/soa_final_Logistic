@@ -1,6 +1,7 @@
 import apiClient from './client';
 
-const BASE_URL = window.location.port === '3000' ? '/api/requests' : 'http://localhost:8004/requests';
+// Luôn gọi qua API Gateway: apiClient có baseURL '/api', Gateway chuyển /api/requests/* tới Request Service
+const BASE_URL = '/requests';
 
 export const requestApi = {
   // Lấy danh sách yêu cầu (Nhân viên: của mình, Quản lý: tất cả)

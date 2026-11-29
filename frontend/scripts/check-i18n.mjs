@@ -24,7 +24,7 @@ for ( const k of enKeys ) if ( !viKeys.has( k ) ) { console.log( 'THIEU VI:', k 
 
 // 2. Khóa cố định được gọi bằng t( '...' )
 const used = new Set();
-const dynamicPrefixes = [ 'status.', 'type.', 'movement.', 'action.', 'error.' ];
+const dynamicPrefixes = [ 'status.', 'type.', 'movement.', 'action.', 'error.', 'role.' ];
 for ( const f of files.filter( ( x ) => x.endsWith( '.jsx' ) ) ) {
   const text = fs.readFileSync( f, 'utf8' );
   for ( const m of text.matchAll( /\bt\(\s*['"`]([^'"`$]+)['"`]/g ) ) used.add( m[ 1 ] );

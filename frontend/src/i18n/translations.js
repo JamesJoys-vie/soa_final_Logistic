@@ -13,6 +13,19 @@ export const translations = {
     'brand.sub': 'Quản lý kho cấp quận / phường',
     'nav.inventory': 'Tồn kho',
     'nav.requests': 'Yêu cầu xử lý',
+    'nav.shipment.trips': 'Lượt xe đến / đi',
+    'nav.shipment.vehicles': 'Trạng thái xe',
+    'nav.shipment.assign': 'Gán hàng',
+    'nav.shipment.approvals': 'Hộp thư duyệt',
+    'nav.shipment.my-assignments': 'Lần gán của tôi',
+    'nav.logout': 'Đăng xuất',
+    'login.title': 'Đăng nhập',
+    'login.subtitle': 'Dùng tài khoản do quản lý kho cấp',
+    'login.username': 'Tên đăng nhập',
+    'login.password': 'Mật khẩu',
+    'login.usernameRequired': 'Nhập tên đăng nhập',
+    'login.passwordRequired': 'Nhập mật khẩu',
+    'login.submit': 'Đăng nhập',
     'role.label': 'Vai trò',
     'role.MANAGER': 'Quản lý kho',
     'role.STAFF': 'Nhân viên kho',
@@ -209,7 +222,8 @@ export const translations = {
     'error.INVENTORY_SERVICE_ERROR': 'Inventory Service từ chối điều chỉnh tồn kho',
     'error.INVENTORY_SERVICE_UNREACHABLE': 'Không kết nối được Inventory Service, yêu cầu chưa được xử lý xong',
     'error.UNAUTHORIZED': 'Bạn cần đăng nhập để thực hiện thao tác này',
-    'error.FORBIDDEN': 'Bạn không có quyền thực hiện thao tác này'
+    'error.FORBIDDEN': 'Bạn không có quyền thực hiện thao tác này',
+    'error.INVALID_CREDENTIALS': 'Sai tên đăng nhập hoặc mật khẩu'
   },
 
   // ------------------------------ TIẾNG ANH ------------------------------
@@ -219,6 +233,19 @@ export const translations = {
     'brand.sub': 'District & Ward Warehouse Management',
     'nav.inventory': 'Inventory',
     'nav.requests': 'Requests',
+    'nav.shipment.trips': 'Arrivals & departures',
+    'nav.shipment.vehicles': 'Vehicles',
+    'nav.shipment.assign': 'Assign goods',
+    'nav.shipment.approvals': 'Approval inbox',
+    'nav.shipment.my-assignments': 'My assignments',
+    'nav.logout': 'Sign out',
+    'login.title': 'Sign in',
+    'login.subtitle': 'Use the account your warehouse manager gave you',
+    'login.username': 'Username',
+    'login.password': 'Password',
+    'login.usernameRequired': 'Enter your username',
+    'login.passwordRequired': 'Enter your password',
+    'login.submit': 'Sign in',
     'role.label': 'Role',
     'role.MANAGER': 'Warehouse Manager',
     'role.STAFF': 'Warehouse Staff',
@@ -415,7 +442,8 @@ export const translations = {
     'error.INVENTORY_SERVICE_ERROR': 'Inventory Service refused the stock adjustment',
     'error.INVENTORY_SERVICE_UNREACHABLE': 'Cannot reach Inventory Service, request is not finished yet',
     'error.UNAUTHORIZED': 'You need to sign in to do this',
-    'error.FORBIDDEN': 'You do not have permission to do this'
+    'error.FORBIDDEN': 'You do not have permission to do this',
+    'error.INVALID_CREDENTIALS': 'Wrong username or password'
   }
 };
 

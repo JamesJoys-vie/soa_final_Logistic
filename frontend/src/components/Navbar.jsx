@@ -1,35 +1,14 @@
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 import Logo from './Logo';
-import Dropdown from './Dropdown';
 import { useLanguage } from '../i18n/LanguageContext';
 
-// Thanh điều hướng: logo, chuyển tab, đổi ngôn ngữ, chọn vai trò
-export default function Navbar({ activeTab, setActiveTab, userRole, setUserRole, username, setUsername }) {
+// Thanh điều hướng: logo, các trang theo vai trò, đổi ngôn ngữ, người đang đăng nhập và nút đăng xuất
+// - menu: [ { path, label } ] đã lọc theo vai trò trong token (xem app/menu.js)
+// - user: { username, fullName, role } lấy từ phản hồi đăng nhập, người dùng không tự chọn vai trò được
+export default function Navbar({ menu, user, onLogout }) {
 
   const { language, setLanguage, t } = useLanguage();
-
-  // Danh sách vai trò trong dropdown (kèm mô tả ngắn cho từng vai trò)
-  const roleOptions = [
-    { value: 'MANAGER', label: t( 'role.MANAGER' ), description: t( 'role.MANAGER.desc' ) },
-    { value: 'STAFF', label: t( 'role.STAFF' ), description: t( 'role.STAFF.desc' ) },
-    { value: 'AUTHORIZED_STAFF', label: t( 'role.AUTHORIZED_STAFF' ), description: t( 'role.AUTHORIZED_STAFF.desc' ) }
-  ];
-
-  // Khi đổi vai trò thì đổi luôn tên người dùng tương ứng (dùng để demo)
-  const handleRoleChange = ( newRole ) => {
-    setUserRole( newRole );
-    localStorage.setItem( 'user_role', newRole );
-
-    let newUsername = 'staff_hieu';
-    if ( newRole === 'MANAGER' ) {
-      newUsername = 'manager_dung';
-    } else if ( newRole === 'AUTHORIZED_STAFF' ) {
-      newUsername = 'auth_staff_binh';
-    }
-
-    setUsername( newUsername );
-    localStorage.setItem( 'username', newUsername );
-  };
 
   return (
     <header className = "warehouse-navbar">
@@ -43,24 +22,20 @@ export default function Navbar({ activeTab, setActiveTab, userRole, setUserRole,
         </div>
       </div>
 
-      {/* Các tab chức năng */}
+      {/* Các trang chức năng theo vai trò */}
       <nav className = "navbar-menu-tabs">
-        <button
-          className = { `nav-tab-button ${ activeTab === 'inventory' ? 'is-active' : '' }` }
-          onClick = { () => setActiveTab( 'inventory' ) }
-        >
-          { t( 'nav.inventory' ) }
-        </button>
-
-        <button
-          className = { `nav-tab-button ${ activeTab === 'requests' ? 'is-active' : '' }` }
-          onClick = { () => setActiveTab( 'requests' ) }
-        >
-          { t( 'nav.requests' ) }
-        </button>
+        { menu.map( ( item ) => (
+          <NavLink
+            key = { item.path }
+            to = { item.path }
+            className = { ( { isActive } ) => `nav-tab-button ${ isActive ? 'is-active' : '' }` }
+          >
+            { item.label }
+          </NavLink>
+        ) ) }
       </nav>
 
-      {/* Đổi ngôn ngữ, chọn vai trò và tên người dùng */}
+      {/* Đổi ngôn ngữ, người đang đăng nhập và đăng xuất */}
       <div className = "navbar-user-panel">
         <div className = "language-switch">
           <button
@@ -77,17 +52,14 @@ export default function Navbar({ activeTab, setActiveTab, userRole, setUserRole,
           </button>
         </div>
 
-        <Dropdown
-          variant = "dark"
-          align = "right"
-          label = { t( 'role.label' ) }
-          value = { userRole }
-          options = { roleOptions }
-          onChange = { handleRoleChange }
-          menuWidth = { 290 }
-        />
+        <div className = "navbar-user-info" title = { user.username }>
+          <div className = "navbar-username">{ user.fullName || user.username }</div>
+          <div className = "navbar-user-role">{ t( 'role.' + user.role ) }</div>
+        </div>
 
-        <div className = "navbar-username">{ username }</div>
+        <button className = "navbar-logout-button" onClick = { onLogout }>
+          { t( 'nav.logout' ) }
+        </button>
       </div>
     </header>
   );

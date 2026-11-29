@@ -1,48 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import InventoryPage from './pages/InventoryPage';
-import RequestsPage from './pages/RequestsPage';
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ConfigProvider } from 'antd';
+import enUS from 'antd/locale/en_US';
+import viVN from 'antd/locale/vi_VN';
+import AppLayout from './app/AppLayout';
+import { shipmentRoutesFor } from './app/menu';
+import { AuthProvider, useAuth } from './auth/AuthContext';
+import RequireAuth from './auth/RequireAuth';
 import { useLanguage } from './i18n/LanguageContext';
+import InventoryPage from './pages/InventoryPage';
+import LoginPage from './pages/LoginPage';
+import RequestsPage from './pages/RequestsPage';
 
-// Component gốc của ứng dụng
-export default function App() {
+// Các route sau khi đăng nhập. Route Shipment lọc theo vai trò trong token:
+// vai trò không được vào thì route không tồn tại và quay về trang Tồn kho (Gateway cũng chặn ở phía server)
+function AppRoutes() {
 
-  const { t } = useLanguage();
-
-  // 1. Tab đang mở: 'inventory' hoặc 'requests'
-  const [ activeTab, setActiveTab ] = useState( 'inventory' );
-
-  // 2. Vai trò và tên người dùng đang đăng nhập (dùng để demo)
-  const [ userRole, setUserRole ] = useState( localStorage.getItem( 'user_role' ) || 'MANAGER' );
-  const [ username, setUsername ] = useState(
-    localStorage.getItem( 'username' ) || ( userRole === 'MANAGER' ? 'manager_dung' : 'staff_hieu' )
-  );
-
-  // 3. Đổi tiêu đề tab trình duyệt theo ngôn ngữ
-  useEffect( () => {
-    document.title = `${ t( 'brand.name' ) } - ${ t( 'brand.sub' ) }`;
-  } );
+  const { user } = useAuth();
+  const allowedShipmentRoutes = user ? shipmentRoutesFor( user.role ) : [];
 
   return (
-    <div className = "app-wrapper">
+    <Routes>
+      <Route path = "/login" element = { <LoginPage /> } />
 
-      <Navbar
-        activeTab = { activeTab }
-        setActiveTab = { setActiveTab }
-        userRole = { userRole }
-        setUserRole = { setUserRole }
-        username = { username }
-        setUsername = { setUsername }
-      />
+      <Route element = { <RequireAuth><AppLayout /></RequireAuth> }>
+        <Route index element = { <Navigate to = "/inventory" replace /> } />
+        <Route path = "/inventory" element = { <InventoryPage /> } />
+        <Route path = "/requests" element = { <RequestsPage userRole = { user?.role } username = { user?.username } /> } />
+        { allowedShipmentRoutes.map( ( route ) => (
+          <Route key = { route.path } path = { route.path } element = { route.element } />
+        ) ) }
+        <Route path = "*" element = { <Navigate to = "/inventory" replace /> } />
+      </Route>
+    </Routes>
+  );
+}
 
-      <main className = "main-container">
-        { activeTab === 'inventory' ? (
-          <InventoryPage />
-        ) : (
-          <RequestsPage userRole = { userRole } username = { username } />
-        ) }
-      </main>
+// Component gốc: Ant Design theo ngôn ngữ đang chọn và màu chủ đạo của giao diện, router, đăng nhập
+export default function App() {
 
-    </div>
+  const { language } = useLanguage();
+
+  return (
+    <ConfigProvider
+      locale = { language === 'en' ? enUS : viVN }
+      theme = { { token: { colorPrimary: '#2563eb', fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" } } }
+    >
+      <BrowserRouter>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </ConfigProvider>
   );
 }

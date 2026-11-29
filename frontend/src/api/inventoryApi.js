@@ -1,7 +1,7 @@
 import apiClient from './client';
 
-// Ưu tiên gọi qua proxy '/api/inventory' hoặc gọi trực tiếp localhost:8002 nếu chạy dev
-const BASE_URL = window.location.port === '3000' ? '/api/inventory' : 'http://localhost:8002';
+// Luôn gọi qua API Gateway: apiClient có baseURL '/api', Gateway chuyển /api/inventory/* tới Inventory Service
+const BASE_URL = '/inventory';
 
 export const inventoryApi = {
   // Lấy danh mục tất cả mặt hàng
