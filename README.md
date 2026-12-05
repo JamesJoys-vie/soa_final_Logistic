@@ -63,6 +63,7 @@ Nạp từ `backend/seed/seed.json` khi CSDL của Auth còn trống. Đây là 
 |---|---|---|---|
 | `manager` | `Manager@2026` | Quản lý kho | Tồn kho, Yêu cầu, Lượt xe đến / đi, Trạng thái xe, Gán hàng, Hộp thư duyệt |
 | `authorized_staff` | `Staff@2026` | Nhân viên có thẩm quyền | Tồn kho, Yêu cầu, Trạng thái xe, Gán hàng, Lần gán của tôi |
+| `staff` | `Employee@2026` | Nhân viên kho | Tồn kho, Yêu cầu |
 
 ## Biến môi trường (`.env`)
 

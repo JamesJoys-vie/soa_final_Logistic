@@ -29,14 +29,15 @@ HS256 ký bằng `JWT_SECRET` (dùng chung với gateway và Shipment). Claims:
 ## Tài khoản seed
 
 Đọc từ mảng `users` trong `backend/seed/seed.json`, chỉ nạp khi bảng `users` còn trống. File seed chỉ lưu bcrypt hash.
-Đúng đề bài: một quản lý và một nhân viên có thẩm quyền.
+Đề bài yêu cầu một quản lý và một nhân viên có thẩm quyền; nhóm thêm một nhân viên kho (`staff`) để demo menu của vai trò `STAFF`.
 
 | id | username | Mật khẩu demo | Vai trò |
 |---|---|---|---|
 | 1 | `manager` | `Manager@2026` | `MANAGER` |
 | 2 | `authorized_staff` | `Staff@2026` | `AUTHORIZED_STAFF` |
+| 3 | `staff` | `Employee@2026` | `STAFF` |
 
-Đây là mật khẩu demo, không dùng cho hệ thống thật.
+Đây là mật khẩu demo, không dùng cho hệ thống thật. CSDL đã có người dùng thì seed không được nạp lại: chạy `scripts/reset-data.ps1` để có tài khoản mới.
 
 ## Biến môi trường
 

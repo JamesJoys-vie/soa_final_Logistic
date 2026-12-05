@@ -46,12 +46,13 @@ def test_unknown_role_is_rejected(tmp_path):
 
 
 def test_real_seed_matches_the_spec():
-    """Spec section 2: the seed has exactly one manager and one authorized staff member.
-    Ids 1 and 2 match the users Shipment's tests use."""
+    """Spec section 2: one manager and one authorized staff member. The team added one plain staff account so the
+    demo can show the STAFF menu. Ids 1 and 2 match the users Shipment's tests use."""
     users = {user["id"]: user for user in load_seed_users(str(REAL_SEED_PATH))}
 
-    assert {user_id: user["role"] for user_id, user in users.items()} == {1: "MANAGER", 2: "AUTHORIZED_STAFF"}
-    assert len({user["username"] for user in users.values()}) == 2
+    assert {user_id: user["role"] for user_id, user in users.items()} == {
+        1: "MANAGER", 2: "AUTHORIZED_STAFF", 3: "STAFF"}
+    assert len({user["username"] for user in users.values()}) == 3
 
 
 def test_password_helpers():

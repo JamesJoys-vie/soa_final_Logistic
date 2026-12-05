@@ -429,6 +429,13 @@
       "password_hash": "$2b$12$roPlEEzOuMZ3lyvAYvpwYOCcctBP1NCaLuOtwjRveRtiw2FPHP9Hm",
       "full_name": "Nhân viên có thẩm quyền",
       "role": "AUTHORIZED_STAFF"
+    },
+    {
+      "id": 3,
+      "username": "staff",
+      "password_hash": "$2b$12$2NByS/TPrbHC01QTwJ539uHfzQpnZojA2wnZQmnSeuCUdq.Mo7g86",
+      "full_name": "Nhân viên kho",
+      "role": "STAFF"
     }
   ]
 }
