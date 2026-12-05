@@ -1,0 +1,3566 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Warehouse API qua API Gateway",
+    "version": "1.0.0",
+    "description": "Mọi API mà frontend gọi, tại đường dẫn /api/... của Gateway. Gửi JWT từ POST /api/auth/login trong header Authorization: Bearer <token>. Gateway kiểm token và vai trò theo nhóm route (x-gateway-roles; service có thể giới hạn thêm), bỏ X-User-* do client gửi, gắn lại từ JWT rồi chuyển tới service. Lỗi luôn có dạng { code, message, details }. Sinh từ mã nguồn bằng backend/gateway/dev/export_openapi.py."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Gateway"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Inventory"
+    },
+    {
+      "name": "Shipment"
+    },
+    {
+      "name": "Request"
+    }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Đăng nhập, nhận JWT",
+        "operationId": "auth_login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Auth_LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_TokenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Không cần đăng nhập. Chuyển tới `POST /auth/login` của Auth Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [],
+        "security": []
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Người dùng đang đăng nhập",
+        "operationId": "auth_me_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /auth/me` của Auth Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ]
+      }
+    },
+    "/api/inventory/items": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Lấy danh mục hàng hóa trong kho",
+        "operationId": "inventory_get_items_items_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Inventory_ItemResponse"
+                  },
+                  "title": "Response Get Items Items Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /items` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/inventory/stock": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Lấy danh sách tồn kho, tồn dự đoán và tồn khả dụng",
+        "operationId": "inventory_get_all_stock_stock_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Inventory_StockDetailResponse"
+                  },
+                  "title": "Response Get All Stock Stock Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/inventory/stock/flags": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Danh sách hàng hóa bị cắm cờ do có vấn đề",
+        "operationId": "inventory_get_flags_stock_flags_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Inventory_ItemFlagResponse"
+                  },
+                  "title": "Response Get Flags Stock Flags Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock/flags` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/inventory/stock/movements": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Lịch sử biến động nhập/xuất/điều chỉnh kho",
+        "operationId": "inventory_get_movements_stock_movements_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Inventory_StockMovementResponse"
+                  },
+                  "title": "Response Get Movements Stock Movements Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock/movements` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/inventory/stock/{item_id}": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Lấy chi tiết tồn kho của một mặt hàng",
+        "operationId": "inventory_get_stock_by_item_stock__item_id__get",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inventory_StockDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock/{item_id}` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/requests": {
+      "post": {
+        "tags": [
+          "Request"
+        ],
+        "summary": "Nhân viên tạo yêu cầu xử lý mới (mặc định Chờ xử lý)",
+        "operationId": "request_create_request_requests_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_RequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Request_RequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Request"
+        ],
+        "summary": "Xem danh sách yêu cầu (Nhân viên: của mình, Quản lý: tất cả)",
+        "operationId": "request_get_requests_requests_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo trạng thái: PENDING, SUSPENDED, APPROVED, REJECTED",
+              "title": "Status"
+            },
+            "description": "Lọc theo trạng thái: PENDING, SUSPENDED, APPROVED, REJECTED"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo loại: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER",
+              "title": "Type"
+            },
+            "description": "Lọc theo loại: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Request_RequestResponse"
+                  },
+                  "title": "Response Get Requests Requests Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /requests` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/requests/{id}": {
+      "get": {
+        "tags": [
+          "Request"
+        ],
+        "summary": "Chi tiết yêu cầu và lịch sử (Nhân viên: của mình, Quản lý: tất cả)",
+        "operationId": "request_get_request_by_id_requests__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Request_RequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /requests/{id}` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/requests/{id}/approve": {
+      "post": {
+        "tags": [
+          "Request"
+        ],
+        "summary": "Quản lý Chấp thuận yêu cầu (Bắt buộc kèm chỉ dẫn/lý do)",
+        "operationId": "request_approve_request_requests__id__approve_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_RequestApprove"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Request_RequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests/{id}/approve` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/requests/{id}/reject": {
+      "post": {
+        "tags": [
+          "Request"
+        ],
+        "summary": "Quản lý Từ chối yêu cầu (Bắt buộc kèm lý do)",
+        "operationId": "request_reject_request_requests__id__reject_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_RequestReject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Request_RequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests/{id}/reject` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/requests/{id}/suspend": {
+      "post": {
+        "tags": [
+          "Request"
+        ],
+        "summary": "Quản lý chuyển yêu cầu sang Treo (hạn 4 giờ)",
+        "operationId": "request_suspend_request_requests__id__suspend_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Request_RequestSuspend"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Request_RequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu, sai hoặc hết hạn token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Vai trò không được gọi API này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests/{id}/suspend` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER",
+          "AUTHORIZED_STAFF",
+          "STAFF"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/shipment/assignments": {
+      "post": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Tạo lần gán và giữ chỗ trọn gói (hạn 30 giây hoặc 2 phút theo vai trò)",
+        "operationId": "shipment_create_assignment_assignments_post",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shipment_AssignmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_AssignmentOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Inventory lỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Inventory quá hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      },
+      "get": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Quản lý: tất cả (hộp thư duyệt). Nhân viên có thẩm quyền: của mình",
+        "operationId": "shipment_list_assignments_assignments_get",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Shipment_AssignmentStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shipment_AssignmentOut"
+                  },
+                  "title": "Response List Assignments Assignments Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /assignments` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/assignments/{assignment_id}/confirm": {
+      "post": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Quản lý xác nhận hoặc chấp thuận",
+        "operationId": "shipment_confirm_assignments__assignment_id__confirm_post",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Assignment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_AssignmentOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Inventory lỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Inventory quá hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments/{assignment_id}/confirm` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/assignments/{assignment_id}/reject": {
+      "post": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Quản lý từ chối",
+        "operationId": "shipment_reject_assignments__assignment_id__reject_post",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Assignment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_AssignmentOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Inventory lỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Inventory quá hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments/{assignment_id}/reject` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/assignments/{assignment_id}/withdraw": {
+      "post": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Nhân viên có thẩm quyền rút lần gán của mình",
+        "operationId": "shipment_withdraw_assignments__assignment_id__withdraw_post",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Assignment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_AssignmentOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Inventory lỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Inventory quá hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments/{assignment_id}/withdraw` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/trips": {
+      "get": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Lượt xe đến (IN) / đi (OUT) và hàng hóa",
+        "operationId": "shipment_list_trips_trips_get",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Shipment_TripDirection"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Direction"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shipment_TripOut"
+                  },
+                  "title": "Response List Trips Trips Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /trips` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/trips/{trip_id}": {
+      "get": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Chi tiết một lượt xe",
+        "operationId": "shipment_get_trip_trips__trip_id__get",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Trip Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_TripOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /trips/{trip_id}` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/vehicles": {
+      "get": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Trạng thái xe (group là một trong ba nhóm hiển thị)",
+        "operationId": "shipment_list_vehicles_vehicles_get",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shipment_VehicleStatus"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lặp lại được",
+              "title": "Status"
+            },
+            "description": "Lặp lại được"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shipment_VehicleOut"
+                  },
+                  "title": "Response List Vehicles Vehicles Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /vehicles` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/shipment/vehicles/{vehicle_id}/status": {
+      "patch": {
+        "tags": [
+          "Shipment"
+        ],
+        "summary": "Chuyển trạng thái hợp lệ (thả xong: nhập tồn; rời kho: xuất tồn)",
+        "operationId": "shipment_change_status_vehicles__vehicle_id__status_patch",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shipment_VehicleStatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_VehicleOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu sai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai vai trò",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Inventory lỗi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Inventory quá hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment_ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `PATCH /vehicles/{vehicle_id}/status` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "AUTHORIZED_STAFF",
+          "MANAGER"
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Danh sách người dùng (chỉ quản lý)",
+        "operationId": "auth_list_users_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Auth_UserOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Users Users Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Auth_ErrorOut"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "**Gateway** cho qua: Chỉ vai trò: MANAGER. Chuyển tới `GET /users` của Auth Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "x-gateway-roles": [
+          "MANAGER"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Gateway"
+        ],
+        "summary": "Sức khỏe của Gateway",
+        "operationId": "gateway_health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Gateway đang chạy"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Auth_ErrorOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorOut"
+      },
+      "Auth_LoginIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginIn"
+      },
+      "Auth_Role": {
+        "type": "string",
+        "enum": [
+          "MANAGER",
+          "STAFF",
+          "AUTHORIZED_STAFF"
+        ],
+        "title": "Role"
+      },
+      "Auth_TokenOut": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Số giây token còn hiệu lực"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Auth_UserOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "TokenOut"
+      },
+      "Auth_UserOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Auth_Role"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "full_name",
+          "role",
+          "created_at"
+        ],
+        "title": "UserOut"
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Error",
+        "description": "Dạng lỗi chung của Gateway và mọi service",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "FORBIDDEN"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "description": "Thông tin thêm, có thể null"
+          }
+        }
+      },
+      "Inventory_AdjustmentRequest": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id",
+            "description": "ID của yêu cầu xử lý"
+          },
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id",
+            "description": "ID mặt hàng có vấn đề"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "'DAMAGE_WRITE_OFF' hoặc 'FLAG'"
+          },
+          "boxes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boxes",
+            "description": "Số thùng hỏng cần trừ khỏi tồn thực tế (nếu là DAMAGE_WRITE_OFF)",
+            "default": 0
+          },
+          "flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flag",
+            "description": "Loại cờ gắn: SLOW_MOVING, NO_OUTBOUND, OTHER"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Ghi chú hướng xử lý của Quản lý"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "item_id",
+          "action"
+        ],
+        "title": "AdjustmentRequest"
+      },
+      "Inventory_ItemFlagResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "flag": {
+            "type": "string",
+            "title": "Flag"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "item_id",
+          "flag",
+          "request_id",
+          "created_at"
+        ],
+        "title": "ItemFlagResponse"
+      },
+      "Inventory_ItemResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sku",
+          "name",
+          "category",
+          "unit"
+        ],
+        "title": "ItemResponse"
+      },
+      "Inventory_ReservationCreateRequest": {
+        "properties": {
+          "assignment_id": {
+            "type": "string",
+            "title": "Assignment Id",
+            "description": "Mã định danh lần gán hàng từ Shipment Service"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Inventory_ReservationLineCreate"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Lines",
+            "description": "Danh sách các dòng hàng cần giữ chỗ trọn gói"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assignment_id",
+          "lines"
+        ],
+        "title": "ReservationCreateRequest"
+      },
+      "Inventory_ReservationLineCreate": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "boxes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Boxes",
+            "description": "Số thùng cần giữ chỗ (lớn hơn 0)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "boxes"
+        ],
+        "title": "ReservationLineCreate"
+      },
+      "Inventory_ReservationResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "assignment_id": {
+            "type": "string",
+            "title": "Assignment Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "assignment_id",
+          "status",
+          "created_at"
+        ],
+        "title": "ReservationResponse"
+      },
+      "Inventory_StockDetailResponse": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "on_hand": {
+            "type": "integer",
+            "title": "On Hand",
+            "description": "Tồn thực tế hiện có trong kho"
+          },
+          "incoming": {
+            "type": "integer",
+            "title": "Incoming",
+            "description": "Hàng trên xe đến nhưng chưa hoàn thành thả hàng"
+          },
+          "allocated": {
+            "type": "integer",
+            "title": "Allocated",
+            "description": "Hàng đã gán cho xe đi nhưng chưa rời kho"
+          },
+          "reserved": {
+            "type": "integer",
+            "title": "Reserved",
+            "description": "Hàng đang giữ chỗ tạm thời (chờ duyệt/xác nhận)"
+          },
+          "projected_stock": {
+            "type": "integer",
+            "title": "Projected Stock",
+            "description": "Tồn dự đoán = on_hand + incoming - allocated"
+          },
+          "available_stock": {
+            "type": "integer",
+            "title": "Available Stock",
+            "description": "Khả dụng = on_hand - allocated - reserved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "sku",
+          "name",
+          "category",
+          "unit",
+          "on_hand",
+          "incoming",
+          "allocated",
+          "reserved",
+          "projected_stock",
+          "available_stock"
+        ],
+        "title": "StockDetailResponse"
+      },
+      "Inventory_StockMovementResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "boxes": {
+            "type": "integer",
+            "title": "Boxes"
+          },
+          "ref_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Type"
+          },
+          "ref_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "item_id",
+          "type",
+          "boxes",
+          "ref_type",
+          "ref_id",
+          "created_at"
+        ],
+        "title": "StockMovementResponse"
+      },
+      "Inventory_TripDepartureRequest": {
+        "properties": {
+          "trip_id": {
+            "type": "string",
+            "title": "Trip Id",
+            "description": "Mã lượt xe xuất kho đã rời khỏi kho"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Inventory_TripLineItem"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_id",
+          "lines"
+        ],
+        "title": "TripDepartureRequest"
+      },
+      "Inventory_TripLineItem": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "boxes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Boxes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "boxes"
+        ],
+        "title": "TripLineItem"
+      },
+      "Inventory_TripReceiptRequest": {
+        "properties": {
+          "trip_id": {
+            "type": "string",
+            "title": "Trip Id",
+            "description": "Mã lượt xe đến hoàn thành dỡ hàng"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Inventory_TripLineItem"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_id",
+          "lines"
+        ],
+        "title": "TripReceiptRequest"
+      },
+      "Request_RequestApprove": {
+        "properties": {
+          "response_note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Response Note",
+            "description": "Chỉ dẫn hoặc lý do phê duyệt (bắt buộc)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response_note"
+        ],
+        "title": "RequestApprove"
+      },
+      "Request_RequestCreate": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Item Id",
+            "description": "Mã mặt hàng cần xử lý"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Request_RequestType",
+            "description": "Loại yêu cầu: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Content",
+            "description": "Nội dung mô tả ngắn gọn vấn đề"
+          },
+          "boxes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boxes",
+            "description": "Số thùng liên quan (ví dụ số thùng hỏng)",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "type",
+          "content"
+        ],
+        "title": "RequestCreate"
+      },
+      "Request_RequestHistoryResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "to_status": {
+            "type": "string",
+            "title": "To Status"
+          },
+          "changed_by": {
+            "type": "string",
+            "title": "Changed By"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "changed_at": {
+            "type": "string",
+            "title": "Changed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "from_status",
+          "to_status",
+          "changed_by",
+          "note",
+          "changed_at"
+        ],
+        "title": "RequestHistoryResponse"
+      },
+      "Request_RequestReject": {
+        "properties": {
+          "response_note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Response Note",
+            "description": "Lý do từ chối yêu cầu (bắt buộc)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response_note"
+        ],
+        "title": "RequestReject"
+      },
+      "Request_RequestResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "boxes": {
+            "type": "integer",
+            "title": "Boxes"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "response_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Note"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "suspend_deadline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspend Deadline"
+          },
+          "auto_decided": {
+            "type": "integer",
+            "title": "Auto Decided",
+            "default": 0
+          },
+          "effect_status": {
+            "type": "string",
+            "title": "Effect Status"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Request_RequestHistoryResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "item_id",
+          "type",
+          "content",
+          "boxes",
+          "status",
+          "created_by",
+          "effect_status",
+          "created_at"
+        ],
+        "title": "RequestResponse"
+      },
+      "Request_RequestSuspend": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Ghi chú khi chuyển sang trạng thái Treo"
+          }
+        },
+        "type": "object",
+        "title": "RequestSuspend"
+      },
+      "Request_RequestType": {
+        "type": "string",
+        "enum": [
+          "DAMAGED",
+          "SLOW_MOVING",
+          "NO_OUTBOUND",
+          "OTHER"
+        ],
+        "title": "RequestType"
+      },
+      "Shipment_ApprovalType": {
+        "type": "string",
+        "enum": [
+          "MANUAL",
+          "TIMEOUT"
+        ],
+        "title": "ApprovalType"
+      },
+      "Shipment_AssignmentIn": {
+        "properties": {
+          "vehicle_id": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Vehicle Id"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination",
+            "description": "Vị trí đích"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Shipment_LineSchema"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "destination",
+          "lines"
+        ],
+        "title": "AssignmentIn"
+      },
+      "Shipment_AssignmentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "plate": {
+            "type": "string",
+            "title": "Plate"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "creator_role": {
+            "$ref": "#/components/schemas/Shipment_Role"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Shipment_AssignmentStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "title": "Expires At"
+          },
+          "server_time": {
+            "type": "string",
+            "title": "Server Time",
+            "description": "Giờ server, để frontend đếm ngược không phụ thuộc đồng hồ máy người dùng"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Shipment_Decision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Khác null khi status = PENDING: đã quyết định, đang chờ Inventory"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "approval_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Shipment_ApprovalType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsible_user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible User"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Shipment_LineSchema"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "vehicle_id",
+          "plate",
+          "destination",
+          "created_by",
+          "creator_role",
+          "status",
+          "created_at",
+          "expires_at",
+          "server_time",
+          "decision",
+          "decided_by",
+          "decided_at",
+          "approval_type",
+          "responsible_user",
+          "lines"
+        ],
+        "title": "AssignmentOut"
+      },
+      "Shipment_AssignmentStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "CONFIRMED",
+          "REJECTED",
+          "WITHDRAWN",
+          "AUTO_APPROVED"
+        ],
+        "title": "AssignmentStatus"
+      },
+      "Shipment_Decision": {
+        "type": "string",
+        "enum": [
+          "CONFIRMED",
+          "AUTO_APPROVED",
+          "REJECTED",
+          "WITHDRAWN",
+          "CANCELLED"
+        ],
+        "title": "Decision",
+        "description": "A decision that has claimed a PENDING assignment, before Inventory has committed / released.\n\nThe first four values match the final states. CANCELLED is internal only: it is unknown whether\nInventory reserved stock, so it is released to be safe and the record is deleted. Users never saw it."
+      },
+      "Shipment_ErrorOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorOut"
+      },
+      "Shipment_LineSchema": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Item Id",
+            "description": "ID mặt hàng bên Inventory"
+          },
+          "boxes": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Boxes",
+            "description": "Số thùng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "boxes"
+        ],
+        "title": "LineSchema"
+      },
+      "Shipment_Role": {
+        "type": "string",
+        "enum": [
+          "MANAGER",
+          "STAFF",
+          "AUTHORIZED_STAFF"
+        ],
+        "title": "Role"
+      },
+      "Shipment_TripDirection": {
+        "type": "string",
+        "enum": [
+          "IN",
+          "OUT"
+        ],
+        "title": "TripDirection"
+      },
+      "Shipment_TripOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "vehicle_id": {
+            "type": "integer",
+            "title": "Vehicle Id"
+          },
+          "plate": {
+            "type": "string",
+            "title": "Plate"
+          },
+          "driver_name": {
+            "type": "string",
+            "title": "Driver Name"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Shipment_TripDirection"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Shipment_LineSchema"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "vehicle_id",
+          "plate",
+          "driver_name",
+          "direction",
+          "destination",
+          "assignment_id",
+          "created_at",
+          "closed_at",
+          "lines"
+        ],
+        "title": "TripOut"
+      },
+      "Shipment_VehicleGroup": {
+        "type": "string",
+        "enum": [
+          "INBOUND",
+          "IDLE",
+          "OUTBOUND"
+        ],
+        "title": "VehicleGroup"
+      },
+      "Shipment_VehicleOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "plate": {
+            "type": "string",
+            "title": "Plate"
+          },
+          "driver_name": {
+            "type": "string",
+            "title": "Driver Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Shipment_VehicleStatus"
+          },
+          "group": {
+            "$ref": "#/components/schemas/Shipment_VehicleGroup"
+          },
+          "next_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Shipment_VehicleStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Assignment Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plate",
+          "driver_name",
+          "status",
+          "group",
+          "next_status",
+          "pending_assignment_id"
+        ],
+        "title": "VehicleOut"
+      },
+      "Shipment_VehicleStatus": {
+        "type": "string",
+        "enum": [
+          "ARRIVING",
+          "WAITING_UNLOAD",
+          "UNLOADING",
+          "IDLE",
+          "WAITING_LOAD",
+          "LOADING",
+          "DEPARTED"
+        ],
+        "title": "VehicleStatus"
+      },
+      "Shipment_VehicleStatusIn": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Shipment_VehicleStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "VehicleStatusIn"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
