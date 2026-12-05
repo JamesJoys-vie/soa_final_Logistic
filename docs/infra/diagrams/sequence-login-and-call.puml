@@ -1,0 +1,49 @@
+@startuml sequence-login-and-call
+footer Trần Hồng Nhật Duy
+title SD-A. Đăng nhập và một lời gọi qua API Gateway
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+actor "Người dùng" as U
+participant "Frontend" as FE
+participant "API Gateway" as GW
+participant "Auth" as AUTH
+database "auth.db" as DB
+participant "Request" as REQ
+
+== Đăng nhập ==
+U -> FE : tên đăng nhập, mật khẩu
+FE -> GW : POST /api/auth/login (không cần token)
+GW -> AUTH : POST /auth/login
+AUTH -> DB : tìm người dùng
+AUTH -> AUTH : so mật khẩu với bcrypt hash
+alt sai tên hoặc mật khẩu
+  AUTH --> FE : 401 INVALID_CREDENTIALS
+else đúng
+  AUTH -> AUTH : ký JWT HS256 (sub, username, role, exp)
+  AUTH --> FE : 200 { access_token, expires_in, user }
+  FE -> FE : lưu phiên; menu theo vai trò trong user
+end
+
+== Gọi API ==
+U -> FE : Duyệt yêu cầu #12
+FE -> GW : POST /api/requests/12/approve\nAuthorization: Bearer JWT\n(client có tự gửi X-User-Role cũng vô ích)
+GW -> GW : kiểm chữ ký và hạn của JWT
+alt thiếu, sai hoặc hết hạn token
+  GW --> FE : 401 UNAUTHORIZED / INVALID_TOKEN / TOKEN_EXPIRED
+  FE -> FE : xóa phiên, về trang đăng nhập
+else vai trò không được vào nhóm route
+  GW --> FE : 403 FORBIDDEN
+else hợp lệ
+  GW -> GW : bỏ mọi X-User-*, X-Internal-Key của client;\ngắn X-User-Id, X-User-Name, X-User-Role từ JWT, X-Request-Id
+  GW -> REQ : POST /requests/12/approve
+  REQ -> REQ : X-User-Role phải là MANAGER
+  alt không phải Quản lý
+    REQ --> GW : 403 FORBIDDEN
+  else Quản lý
+    REQ --> GW : 200
+  end
+  GW --> FE : trả nguyên mã và nội dung của service
+end
+@enduml

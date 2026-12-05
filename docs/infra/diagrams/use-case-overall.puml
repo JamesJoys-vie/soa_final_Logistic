@@ -1,0 +1,84 @@
+@startuml use-case-overall
+footer Trần Hồng Nhật Duy
+title Use Case tổng thể (BẢN NHÁP, chờ cả nhóm thống nhất)
+' Whole system, 3 roles. Detailed per-service diagrams: docs/shipment (Bính), docs/BAO_CAO_NGHIEP_VU_HIEU.md (Hiệu).
+' UML 2.5: association = plain line; include / extend = dashed open arrow; generalization = hollow triangle.
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Nhân viên kho" as NV
+actor "Nhân viên có\nthẩm quyền" as NVTQ
+actor "Quản lý kho" as QL
+actor "Thời gian" as TIME
+NVTQ --|> NV
+
+rectangle "Hệ thống quản lý kho" {
+  package "Auth" {
+    usecase "UC-A01\nĐăng nhập" as A01
+    usecase "UC-A02\nXem danh sách người dùng" as A02
+  }
+  package "Inventory" {
+    usecase "UC-I01\nXem tồn kho, tồn dự đoán,\ntồn khả dụng" as I01
+    usecase "UC-I02\nXem lịch sử nhập / xuất\nvà cờ cảnh báo" as I02
+    usecase "UC-I03\nGiữ chỗ hàng trọn gói" as I03
+    usecase "UC-I04\nCập nhật tồn khi xe\nthả hàng / rời kho" as I04
+    usecase "UC-I05\nĐiều chỉnh tồn, cắm cờ" as I05
+  }
+  package "Shipment" {
+    usecase "UC-S01\nXem lượt xe đến / đi" as S01
+    usecase "UC-S02\nXem và cập nhật\ntrạng thái xe" as S02
+    usecase "UC-S06\nGán hàng cho xe trống" as S06
+    usecase "UC-S08\nDuyệt lần gán của\nNV có thẩm quyền" as S08
+    usecase "UC-S09\nTheo dõi, rút lần gán\ncủa mình" as S09
+    usecase "UC-S11\nXử lý lần gán quá hạn" as S11
+  }
+  package "Request" {
+    usecase "UC-R01\nTạo yêu cầu xử lý" as R01
+    usecase "UC-R02\nXem yêu cầu và lịch sử" as R02
+    usecase "UC-R03\nTreo yêu cầu (4 giờ)" as R03
+    usecase "UC-R04\nChấp thuận (kèm chỉ dẫn)" as R04
+    usecase "UC-R05\nTừ chối (kèm lý do)" as R05
+    usecase "UC-R06\nTự động từ chối\nkhi hết hạn Treo" as R06
+  }
+}
+
+NV -- A01
+NV -- I01
+NV -- R01
+NV -- R02
+NVTQ -- S02
+NVTQ -- S06
+NVTQ -- S09
+
+A01 -- QL
+A02 -- QL
+I01 -- QL
+I02 -- QL
+S01 -- QL
+S02 -- QL
+S06 -- QL
+S08 -- QL
+R02 -- QL
+R03 -- QL
+R04 -- QL
+R05 -- QL
+
+S11 -- TIME
+R06 -- TIME
+
+S06 ..> I03 : <<include>>
+S02 <.. I04 : <<extend>>\n(thả hàng xong,\nxe rời kho)
+R04 ..> I05 : <<include>>
+
+note as N1
+  Mọi use case khác đều cần đăng nhập trước.
+  Quản lý gán hàng: xác nhận trong 30 giây.
+  NV có thẩm quyền gán: chờ duyệt 2 phút, quá hạn tự chấp thuận.
+  Nhân viên chỉ xem yêu cầu của mình; Quản lý xem tất cả.
+end note
+@enduml

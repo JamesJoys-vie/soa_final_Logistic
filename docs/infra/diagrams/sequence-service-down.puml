@@ -1,0 +1,41 @@
+@startuml sequence-service-down
+footer Trần Hồng Nhật Duy
+title SD-B. Một service bị dừng: Gateway trả 502 nhanh, service khác không bị ảnh hưởng
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+participant "Frontend" as FE
+participant "API Gateway" as GW
+participant "DNS của Docker" as DNS
+participant "Inventory\n(đã dừng)" as INV
+participant "Shipment" as SHIP
+
+FE -> GW : GET /api/inventory/stock
+GW -> DNS : tra tên "inventory"
+note right of DNS : container đã dừng:\nkhoảng 8 giây mới báo không có tên
+GW -> GW : quá CONNECT_TIMEOUT_SEC (2 giây)\nkhông thử lại (chỉ thử lại khi bị từ chối ngay)
+GW -> GW : đánh dấu inventory không gọi được\ntrong UPSTREAM_COOLDOWN_SEC (10 giây)
+GW --> FE : 502 UPSTREAM_ERROR (sau 2 giây)
+
+FE -> GW : GET /api/inventory/items (trong 10 giây)
+GW --> FE : 502 UPSTREAM_ERROR ngay, không gọi Inventory
+
+FE -> GW : GET /api/shipment/vehicles
+GW -> SHIP : GET /vehicles
+SHIP --> GW : 200
+GW --> FE : 200 (không bị chậm)
+
+... Inventory chạy lại, hết 10 giây ...
+FE -> GW : GET /api/inventory/items
+GW -> INV : GET /items
+INV --> GW : 200
+GW -> GW : bỏ đánh dấu
+GW --> FE : 200
+
+note over GW
+  Cả lời gọi, tính luôn lần thử lại, không quá HTTP_TIMEOUT_SEC (10 giây),
+  luôn sớm hơn hạn chờ 15 giây của frontend.
+  Mỗi lần lỗi đều được đếm vào inter_service_errors_total{target}.
+end note
+@enduml

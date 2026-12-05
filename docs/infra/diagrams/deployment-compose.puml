@@ -1,0 +1,73 @@
+@startuml deployment-compose
+footer Trần Hồng Nhật Duy
+' Deployment with Docker Compose (docker-compose.yml at the repo root): 8 containers on one network.
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam node {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam folder {
+  BackgroundColor White
+  BorderColor Black
+}
+
+cloud "Internet" as NET
+node "Máy chạy Docker" as HOST {
+  folder "backend/data/" as DATA {
+    database "auth/auth.db" as V_AUTH
+    database "inventory/inventory.db" as V_INV
+    database "shipment/shipment.db" as V_SHIP
+    database "request/request.db" as V_REQ
+  }
+  folder "backend/seed/seed.json\n(chỉ đọc)" as SEED
+  folder "backend/monitoring/\nprometheus.yml, dashboards" as MON
+  database "volume grafana-data" as V_GRAF
+
+  node "mạng warehouse-net" as NETWORK {
+    node "ngrok\n(profile ngrok)" as C_NGROK
+    node "gateway\n0.0.0.0:8000" as C_GW
+    node "auth :8001" as C_AUTH
+    node "inventory :8002" as C_INV
+    node "shipment :8003" as C_SHIP
+    node "request :8004" as C_REQ
+    node "prometheus\n0.0.0.0:9090" as C_PROM
+    node "grafana\n0.0.0.0:3000" as C_GRAF
+  }
+}
+
+NET --> C_NGROK : HTTPS
+C_NGROK --> C_GW : http gateway:8000
+C_GW --> C_AUTH
+C_GW --> C_INV
+C_GW --> C_SHIP
+C_GW --> C_REQ
+C_SHIP --> C_INV
+C_REQ --> C_INV
+C_PROM ..> C_GW : scrape
+C_GRAF --> C_PROM
+
+C_AUTH --> V_AUTH : /data
+C_INV --> V_INV : /data
+C_SHIP --> V_SHIP : /data
+C_REQ --> V_REQ : /data
+C_AUTH ..> SEED : /seed
+C_INV ..> SEED : /seed
+C_SHIP ..> SEED : /seed
+C_PROM ..> MON
+C_GRAF ..> MON
+C_GRAF --> V_GRAF
+
+note right of NETWORK
+  Thứ tự khởi động theo healthcheck (/health):
+  inventory -> shipment, request -> gateway
+  (gateway chờ cả auth) -> prometheus -> grafana.
+  Chỉ gateway, prometheus, grafana mở cổng ra máy;
+  inspector của ngrok ở 127.0.0.1:4040.
+  Mỗi service một worker uvicorn.
+end note
+@enduml

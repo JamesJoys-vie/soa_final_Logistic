@@ -1,0 +1,71 @@
+@startuml architecture-components
+footer Trần Hồng Nhật Duy
+' Overall architecture: one entry point (API Gateway), 4 services, each with its own SQLite database.
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam defaultTextAlignment center
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam node {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BorderColor #555555
+}
+
+actor "Quản lý\nNV có thẩm quyền\nNhân viên" as USER
+node "Trình duyệt\n(React + Ant Design)" as WEB
+cloud "ngrok\n(HTTPS công khai)" as NGROK
+
+rectangle "Hệ thống (mạng warehouse-net)" as APP {
+  component "API Gateway :8000\nkiểm JWT, vai trò theo nhóm route\nbỏ X-User-* của client, gắn lại từ JWT\nphục vụ bản build frontend" as GW
+
+  component "Auth :8001\nđăng nhập, cấp JWT\nngười dùng" as AUTH
+  component "Shipment :8003\nxe, lượt xe\nlần gán hàng" as SHIP
+  component "Inventory :8002\ntồn kho, giữ chỗ\nđiều chỉnh" as INV
+  component "Request :8004\nyêu cầu xử lý\nTreo 4 giờ" as REQ
+
+  database "auth.db" as DB_AUTH
+  database "shipment.db" as DB_SHIP
+  database "inventory.db" as DB_INV
+  database "request.db" as DB_REQ
+}
+
+component "Prometheus :9090\nlấy /metrics mỗi 5 giây\ncủa Gateway và 4 service" as PROM
+component "Grafana :3000\n3 dashboard" as GRAF
+
+USER -down-> WEB
+WEB -down-> GW : HTTP /api/*\nAuthorization: Bearer JWT
+NGROK -down-> GW : chuyển tiếp
+
+GW -down-> AUTH : /auth/*, /users
+GW -down-> SHIP : /vehicles, /trips,\n/assignments
+GW -down-> INV : /items, /stock
+GW -down-> REQ : /requests
+
+SHIP -right-> INV : /internal/reservations,\n/receipts, /departures\n+ X-Internal-Key
+REQ -left-> INV : /internal/adjustments\n+ X-Internal-Key
+
+AUTH -down-> DB_AUTH
+SHIP -down-> DB_SHIP
+INV -down-> DB_INV
+REQ -down-> DB_REQ
+
+PROM .left.> APP
+GRAF -up-> PROM : PromQL
+
+note left of GW
+  Chặn /internal, /metrics, /health
+  của service (trả 404).
+  Mỗi service kiểm lại người gọi:
+  Auth, Shipment kiểm JWT;
+  Inventory, Request kiểm X-User-*.
+end note
+@enduml
