@@ -19,6 +19,7 @@ soa_final_Logistic/
 │   └── seed/seed.json     # dữ liệu seed dùng chung
 ├── frontend/              # React (JavaScript) + Vite
 ├── scripts/reset-data.ps1 # dừng Compose và xóa dữ liệu, quay về seed
+├── tests/newman/          # kịch bản demo chạy qua Gateway (Newman / Postman CLI), xem README trong thư mục
 └── docs/                  # Use Case, ERD, sơ đồ, OpenAPI, báo cáo
 ```
 
@@ -52,4 +53,12 @@ Quay về dữ liệu seed:
 
 ```powershell
 .\scripts\reset-data.ps1
+```
+
+## Kiểm thử liên service
+
+Chạy kịch bản demo qua Gateway trên hệ thống Docker thật (cần Newman hoặc Postman CLI):
+
+```powershell
+.\tests\newman\run.ps1 -ResetData
 ```

@@ -1,0 +1,1846 @@
+{
+  "info": {
+    "_postman_id": "2210f67a-5189-5cd9-b25a-fc11efdf3d6b",
+    "name": "Warehouse - kịch bản demo qua Gateway",
+    "description": "Kịch bản demo (mục 7 của kế hoạch) chạy qua API Gateway. Chạy bằng tests/newman/run.ps1: script rút ngắn các hạn (5 / 8 / 10 giây), chạy thư mục \"Kịch bản demo\", rồi dừng Inventory và chạy thư mục \"Inventory dừng\".",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Kịch bản demo",
+      "description": "Bước 1 đến 7 của kịch bản demo, chạy theo thứ tự.",
+      "item": [
+        {
+          "name": "1. Quản lý xem lượt xe và 3 nhóm xe",
+          "description": "Đăng nhập Quản lý, xem lượt xe đến / đi và xe theo 3 nhóm.",
+          "item": [
+            {
+              "name": "Đăng nhập manager",
+              "id": "d2647646-f410-5f4e-8a61-9537e3d47c6d",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{managerUsername}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 và có access_token', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    pm.expect(pm.response.json().access_token).to.be.a('string');",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.collectionVariables.set('managerToken', body.access_token);",
+                      "pm.collectionVariables.set('managerId', String(body.user.id));",
+                      "pm.test('vai trò đúng', () => pm.expect(body.user.role).to.eql('MANAGER'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Đăng nhập staff",
+              "id": "4d9b151f-5c46-5a8e-b53c-4d1f782caede",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{staffUsername}}\",\n  \"password\": \"{{staffPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 và có access_token', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    pm.expect(pm.response.json().access_token).to.be.a('string');",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.collectionVariables.set('staffToken', body.access_token);",
+                      "pm.collectionVariables.set('staffId', String(body.user.id));",
+                      "pm.test('vai trò đúng', () => pm.expect(body.user.role).to.eql('AUTHORIZED_STAFF'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lượt xe đến",
+              "id": "0efe1503-c748-531f-8b4a-c28b448de42a",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/trips?direction=IN",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "direction",
+                      "value": "IN"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 và chỉ có lượt đến', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    const trips = pm.response.json();",
+                      "    pm.expect(trips.length).to.be.above(0);",
+                      "    trips.forEach(t => pm.expect(t.direction).to.eql('IN'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lượt xe đi",
+              "id": "fffcb702-ac5e-5642-8f82-91f48ae254d6",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/trips?direction=OUT",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "direction",
+                      "value": "OUT"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 và chỉ có lượt đi', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    pm.response.json().forEach(t => pm.expect(t.direction).to.eql('OUT'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Xe theo 3 nhóm",
+              "id": "ba21e85e-cc22-5e40-a877-20c9297561c0",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 và đủ 3 nhóm: lượt đến, đang trống, lượt đi', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    const groups = new Set(pm.response.json().map(v => v.group));",
+                      "    pm.expect([...groups].sort()).to.eql(['IDLE', 'INBOUND', 'OUTBOUND']);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2. Xe thả hàng xong: tồn tăng, xe thành đang trống",
+          "description": "Chọn một xe lượt đến, chuyển từng bước tới Đang trống. Tồn thực tế của mọi dòng hàng trên lượt tăng đúng số thùng.",
+          "item": [
+            {
+              "name": "Chọn xe lượt đến",
+              "id": "b5c305d4-ba1a-573e-be35-d8382ceaa6a4",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const order = { UNLOADING: 0, WAITING_UNLOAD: 1, ARRIVING: 2 };",
+                      "const inbound = pm.response.json().filter(v => v.group === 'INBOUND').sort((a, b) => order[a.status] - order[b.status]);",
+                      "pm.test('có ít nhất một xe lượt đến', () => pm.expect(inbound.length, 'không còn xe lượt đến: chạy lại với -ResetData').to.be.above(0));",
+                      "pm.collectionVariables.set('inboundVehicleId', inbound[0].id);",
+                      "pm.collectionVariables.set('nextStatus', inbound[0].next_status);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Hàng trên lượt đến của xe",
+              "id": "a88c7083-0b65-5aa5-bf45-c7cf6917c3fa",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/trips?direction=IN",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "direction",
+                      "value": "IN"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const vehicleId = Number(pm.collectionVariables.get('inboundVehicleId'));",
+                      "const trip = pm.response.json().find(t => t.vehicle_id === vehicleId && t.closed_at === null);",
+                      "pm.test('xe có lượt đến đang mở', () => pm.expect(trip).to.be.an('object'));",
+                      "pm.collectionVariables.set('inboundTripId', trip.id);",
+                      "pm.collectionVariables.set('inboundLines', JSON.stringify(trip.lines));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tồn trước khi thả hàng",
+              "id": "c1f640ad-26ce-5eb1-b436-3a56e522b9e6",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/stock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "stock"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.response.to.have.status(200);",
+                      "const before = {};",
+                      "pm.response.json().forEach(s => before[s.item_id] = { on_hand: s.on_hand, incoming: s.incoming });",
+                      "pm.collectionVariables.set('stockBefore', JSON.stringify(before));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Chuyển xe sang bước kế tiếp",
+              "id": "6362d025-dadc-5ee6-9aa8-f6f76dc499a4",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles/{{inboundVehicleId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles",
+                    "{{inboundVehicleId}}",
+                    "status"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"{{nextStatus}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200 khi chuyển ' + pm.collectionVariables.get('nextStatus'), () => pm.response.to.have.status(200));",
+                      "const vehicle = pm.response.json();",
+                      "if (vehicle.status !== 'IDLE' && vehicle.next_status) {",
+                      "    pm.collectionVariables.set('nextStatus', vehicle.next_status);",
+                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "} else {",
+                      "    pm.test('xe thành Đang trống, nhóm IDLE', () => {",
+                      "        pm.expect(vehicle.status).to.eql('IDLE');",
+                      "        pm.expect(vehicle.group).to.eql('IDLE');",
+                      "    });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tồn sau khi thả hàng",
+              "id": "7320433b-9781-57a3-90a4-77a0ca462125",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/stock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "stock"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const before = JSON.parse(pm.collectionVariables.get('stockBefore'));",
+                      "const after = {};",
+                      "pm.response.json().forEach(s => after[s.item_id] = s);",
+                      "JSON.parse(pm.collectionVariables.get('inboundLines')).forEach(line => {",
+                      "    pm.test(`mặt hàng ${line.item_id}: tồn thực tế +${line.boxes}, hàng chờ nhập -${line.boxes}`, () => {",
+                      "        pm.expect(after[line.item_id].on_hand).to.eql(before[line.item_id].on_hand + line.boxes);",
+                      "        pm.expect(after[line.item_id].incoming).to.eql(before[line.item_id].incoming - line.boxes);",
+                      "    });",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Lượt đến đã đóng",
+              "id": "7154077b-ef2d-5f68-8488-7b40a2d0cf0e",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/trips/{{inboundTripId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "trips",
+                    "{{inboundTripId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('lượt đến có closed_at', () => pm.expect(pm.response.json().closed_at).to.be.a('string'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3. Quản lý gán hàng và xác nhận trong hạn",
+          "description": "Quản lý giữ gần hết một mặt hàng (chừa 3 thùng) rồi xác nhận ngay: xe sang Chờ lên hàng, có lượt đi mới.",
+          "item": [
+            {
+              "name": "Chọn mặt hàng và 2 xe trống",
+              "id": "99cdd829-3ef1-5535-90c7-9c035d77a0a6",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/stock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "stock"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const stock = pm.response.json();",
+                      "const tight = stock.filter(s => s.available_stock >= 6).sort((a, b) => a.available_stock - b.available_stock)[0];",
+                      "const plenty = stock.filter(s => s.item_id !== (tight && tight.item_id)).sort((a, b) => b.available_stock - a.available_stock)[0];",
+                      "pm.test('có mặt hàng còn ít nhất 6 thùng khả dụng', () => pm.expect(tight, 'thiếu hàng: chạy lại với -ResetData').to.be.an('object'));",
+                      "pm.collectionVariables.set('tightItemId', tight.item_id);",
+                      "pm.collectionVariables.set('tightAvailable', tight.available_stock);",
+                      "pm.collectionVariables.set('managerBoxes', tight.available_stock - 3);",
+                      "pm.collectionVariables.set('plentyItemId', plenty.item_id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Xe đang trống",
+              "id": "3b70de91-19d8-5a40-98fd-362436c0687c",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles?status=IDLE",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "IDLE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const idle = pm.response.json().filter(v => v.pending_assignment_id === null);",
+                      "pm.test('có ít nhất 2 xe đang trống', () => pm.expect(idle.length, 'thiếu xe trống: chạy lại với -ResetData').to.be.at.least(2));",
+                      "pm.collectionVariables.set('managerVehicleId', idle[0].id);",
+                      "pm.collectionVariables.set('staffVehicleId', idle[1].id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Quản lý tạo lần gán",
+              "id": "026d53c6-a398-593a-a59c-7e981e8dcdd1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/assignments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "assignments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vehicle_id\": \"{{managerVehicleId}}\",\n  \"destination\": \"Phường Bến Nghé, Quận 1\",\n  \"lines\": [\n    {\n      \"item_id\": \"{{tightItemId}}\",\n      \"boxes\": \"{{managerBoxes}}\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Postman thay {{biến}} thành chuỗi: đổi lại thành số cho đúng kiểu",
+                      "pm.request.body.raw = JSON.stringify({",
+                      "    vehicle_id: Number(pm.collectionVariables.get('managerVehicleId')),",
+                      "    destination: 'Phường Bến Nghé, Quận 1',",
+                      "    lines: [{ item_id: Number(pm.collectionVariables.get('tightItemId')), boxes: Number(pm.collectionVariables.get('managerBoxes')) }]",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201, chờ xác nhận', () => {",
+                      "    pm.response.to.have.status(201);",
+                      "    pm.expect(pm.response.json().status).to.eql('PENDING');",
+                      "});",
+                      "pm.collectionVariables.set('managerAssignmentId', pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Quản lý xác nhận",
+              "id": "1d34f95d-dd68-5c32-9183-45b252aa63a2",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/assignments/{{managerAssignmentId}}/confirm",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "assignments",
+                    "{{managerAssignmentId}}",
+                    "confirm"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, đã xác nhận, Quản lý chịu trách nhiệm', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    const a = pm.response.json();",
+                      "    pm.expect(a.status).to.eql('CONFIRMED');",
+                      "    pm.expect(a.approval_type).to.eql('MANUAL');",
+                      "    pm.expect(a.responsible_user).to.eql(pm.collectionVariables.get('managerId'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Xe sang Chờ lên hàng",
+              "id": "eaf22cd1-a558-572f-aecf-67eac0d71878",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles?status=WAITING_LOAD",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "WAITING_LOAD"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const id = Number(pm.collectionVariables.get('managerVehicleId'));",
+                      "pm.test('xe đã gán ở trạng thái Chờ lên hàng', () => pm.expect(pm.response.json().map(v => v.id)).to.include(id));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Có lượt đi mới cho lần gán",
+              "id": "d0ec7766-e8da-585c-9bec-803703ae5fd4",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/trips?direction=OUT",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "direction",
+                      "value": "OUT"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const assignmentId = Number(pm.collectionVariables.get('managerAssignmentId'));",
+                      "const trip = pm.response.json().find(t => t.assignment_id === assignmentId);",
+                      "pm.test('lượt đi mới đang mở, đúng hàng', () => {",
+                      "    pm.expect(trip).to.be.an('object');",
+                      "    pm.expect(trip.closed_at).to.eql(null);",
+                      "    pm.expect(trip.lines).to.eql([{ item_id: Number(pm.collectionVariables.get('tightItemId')), boxes: Number(pm.collectionVariables.get('managerBoxes')) }]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Tồn khả dụng còn 3 thùng",
+              "id": "c3f0ce7e-17fc-5b55-9572-1a522447bff0",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/stock/{{tightItemId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "stock",
+                    "{{tightItemId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('khả dụng còn 3 thùng sau khi gán', () => pm.expect(pm.response.json().available_stock).to.eql(3));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4. NV có thẩm quyền gán trùng hàng: 409 kèm dòng thiếu",
+          "description": "Mặt hàng chỉ còn 3 thùng khả dụng, NV có thẩm quyền xin 5 thùng: 409, không giữ chỗ gì, xe vẫn trống.",
+          "item": [
+            {
+              "name": "NV có thẩm quyền gán 5 thùng",
+              "id": "f4da7e16-d8a0-5e5d-8c38-736a0813ab3f",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/assignments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "assignments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vehicle_id\": \"{{staffVehicleId}}\",\n  \"destination\": \"Phường Đa Kao, Quận 1\",\n  \"lines\": [\n    {\n      \"item_id\": \"{{tightItemId}}\",\n      \"boxes\": 5\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.request.body.raw = JSON.stringify({",
+                      "    vehicle_id: Number(pm.collectionVariables.get('staffVehicleId')),",
+                      "    destination: 'Phường Đa Kao, Quận 1',",
+                      "    lines: [{ item_id: Number(pm.collectionVariables.get('tightItemId')), boxes: 5 }]",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('409 STOCK_INSUFFICIENT', () => {",
+                      "    pm.response.to.have.status(409);",
+                      "    pm.expect(pm.response.json().code).to.eql('STOCK_INSUFFICIENT');",
+                      "});",
+                      "pm.test('details có dòng thiếu: xin 5, còn 3, thiếu 2', () => {",
+                      "    const line = pm.response.json().details.find(d => d.item_id === Number(pm.collectionVariables.get('tightItemId')));",
+                      "    pm.expect(line).to.include({ requested: 5, available: 3, missing: 2 });",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Xe vẫn trống, không bị khóa",
+              "id": "a8d6263b-a5f7-5e11-b2f8-d6280f38fb44",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles?status=IDLE",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "IDLE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const vehicle = pm.response.json().find(v => v.id === Number(pm.collectionVariables.get('staffVehicleId')));",
+                      "pm.test('xe vẫn Đang trống và không có lần gán chờ', () => {",
+                      "    pm.expect(vehicle).to.be.an('object');",
+                      "    pm.expect(vehicle.pending_assignment_id).to.eql(null);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Không có giữ chỗ dư",
+              "id": "0a291334-152b-5ff9-bb7c-693fc3ae8070",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/stock/{{tightItemId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "stock",
+                    "{{tightItemId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('khả dụng vẫn 3 thùng (giữ chỗ trọn gói, không giữ một phần)', () => pm.expect(pm.response.json().available_stock).to.eql(3));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5. NV có thẩm quyền gán, không ai duyệt: tự động chấp thuận",
+          "description": "Hết hạn duyệt (ASSIGN_APPROVAL_TTL_SEC) thì lần gán tự chấp thuận, người chịu trách nhiệm là NV có thẩm quyền.",
+          "item": [
+            {
+              "name": "NV có thẩm quyền gán 1 thùng",
+              "id": "9a18838b-8846-5607-8352-b8c68ec102e7",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/assignments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "assignments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"vehicle_id\": \"{{staffVehicleId}}\",\n  \"destination\": \"Phường Đa Kao, Quận 1\",\n  \"lines\": [\n    {\n      \"item_id\": \"{{plentyItemId}}\",\n      \"boxes\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.request.body.raw = JSON.stringify({",
+                      "    vehicle_id: Number(pm.collectionVariables.get('staffVehicleId')),",
+                      "    destination: 'Phường Đa Kao, Quận 1',",
+                      "    lines: [{ item_id: Number(pm.collectionVariables.get('plentyItemId')), boxes: 1 }]",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('201, chờ Quản lý duyệt', () => {",
+                      "    pm.response.to.have.status(201);",
+                      "    const a = pm.response.json();",
+                      "    pm.expect(a.status).to.eql('PENDING');",
+                      "    pm.expect(a.creator_role).to.eql('AUTHORIZED_STAFF');",
+                      "});",
+                      "pm.collectionVariables.set('staffAssignmentId', pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Chờ tự động chấp thuận",
+              "id": "5e85ad69-699a-5e12-b9ea-c2d94f271363",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/assignments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "assignments"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (Number(pm.collectionVariables.get('pollCount') || 0) > 0) {",
+                      "    setTimeout(() => {}, 1000);",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const tries = Number(pm.collectionVariables.get('pollCount') || 0);",
+                      "const done = (body.find(a => a.id === Number(pm.collectionVariables.get('staffAssignmentId'))) || {}).status === 'AUTO_APPROVED';",
+                      "if (!done && tries < 30) {",
+                      "    pm.collectionVariables.set('pollCount', tries + 1);",
+                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "} else {",
+                      "    pm.collectionVariables.set('pollCount', 0);",
+                      "    pm.test('lần gán được tự động chấp thuận', () => pm.expect(done, 'still not done after 30 seconds').to.be.true);",
+                      "",
+                      "    const a = body.find(x => x.id === Number(pm.collectionVariables.get('staffAssignmentId')));",
+                      "    pm.test('tự động chấp thuận do hết hạn, NV có thẩm quyền chịu trách nhiệm', () => {",
+                      "        pm.expect(a.approval_type).to.eql('TIMEOUT');",
+                      "        pm.expect(a.responsible_user).to.eql(pm.collectionVariables.get('staffId'));",
+                      "    });",
+                      "",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Xe của NV sang Chờ lên hàng",
+              "id": "539dd36c-c45d-5c11-a599-834d510c4840",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/vehicles?status=WAITING_LOAD",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "vehicles"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "WAITING_LOAD"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('xe đã gán ở trạng thái Chờ lên hàng', () =>",
+                      "    pm.expect(pm.response.json().map(v => v.id)).to.include(Number(pm.collectionVariables.get('staffVehicleId'))));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "6. Yêu cầu bị Treo quá hạn: tự động từ chối",
+          "description": "Hết hạn Treo (REQUEST_SUSPEND_TTL_SEC) thì scheduler từ chối với lý do mặc định.",
+          "item": [
+            {
+              "name": "NV tạo yêu cầu xử lý",
+              "id": "2cfeaf78-be57-5946-83f5-24c35f06427e",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"item_id\": \"{{plentyItemId}}\",\n  \"type\": \"OTHER\",\n  \"content\": \"Kiểm tra tự động: chờ quá hạn\",\n  \"boxes\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.request.body.raw = JSON.stringify({",
+                      "    item_id: Number(pm.collectionVariables.get('plentyItemId')), type: 'OTHER',",
+                      "    content: 'Kiểm tra tự động: chờ quá hạn', boxes: 0",
+                      "});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, Chờ xử lý', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    pm.expect(pm.response.json().status).to.eql('PENDING');",
+                      "});",
+                      "pm.collectionVariables.set('requestId', pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Quản lý chuyển sang Treo",
+              "id": "d5b33255-fb23-5791-ae72-ca4959309398",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/requests/{{requestId}}/suspend",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "requests",
+                    "{{requestId}}",
+                    "suspend"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Chờ kiểm tra thêm\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('200, Treo, có hạn', () => {",
+                      "    pm.response.to.have.status(200);",
+                      "    pm.expect(pm.response.json().status).to.eql('SUSPENDED');",
+                      "    pm.expect(pm.response.json().suspend_deadline).to.be.a('string');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Chờ tự động từ chối",
+              "id": "ab08b8e4-f89d-5202-b99e-067d7a6a3b18",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "requests",
+                    "{{requestId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (Number(pm.collectionVariables.get('pollCount') || 0) > 0) {",
+                      "    setTimeout(() => {}, 1000);",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const tries = Number(pm.collectionVariables.get('pollCount') || 0);",
+                      "const done = body.status === 'REJECTED';",
+                      "if (!done && tries < 40) {",
+                      "    pm.collectionVariables.set('pollCount', tries + 1);",
+                      "    pm.execution.setNextRequest(pm.info.requestName);",
+                      "} else {",
+                      "    pm.collectionVariables.set('pollCount', 0);",
+                      "    pm.test('yêu cầu bị tự động từ chối', () => pm.expect(done, 'still not done after 40 seconds').to.be.true);",
+                      "",
+                      "    pm.test('từ chối tự động với lý do mặc định', () => {",
+                      "        pm.expect(body.response_note).to.eql('Chưa có hướng xử lý từ phía quản lý');",
+                      "        pm.expect(body.decided_by).to.eql('SYSTEM');",
+                      "        pm.expect(body.auto_decided).to.eql(1);",
+                      "    });",
+                      "",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "7. Bảo mật: 401 không token, 403 sai vai trò",
+          "description": "Gateway và service kiểm vai trò từ JWT; header tự gửi không có tác dụng.",
+          "item": [
+            {
+              "name": "Không có token: 401",
+              "id": "ee55cd7c-1ee4-56c3-9ef0-25116340b488",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/items",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 UNAUTHORIZED', () => {",
+                      "    pm.response.to.have.status(401);",
+                      "    pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'details');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Token giả: 401",
+              "id": "9e0db0d8-e623-589a-abf9-e4831345fe98",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer khong-phai-jwt"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/items",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('401 INVALID_TOKEN', () => {",
+                      "    pm.response.to.have.status(401);",
+                      "    pm.expect(pm.response.json().code).to.eql('INVALID_TOKEN');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "NV xem lượt xe (chỉ Quản lý): 403",
+              "id": "f5d211a8-9c4c-53b4-9a5f-3d1862922427",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shipment/trips?direction=IN",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shipment",
+                    "trips"
+                  ],
+                  "query": [
+                    {
+                      "key": "direction",
+                      "value": "IN"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "NV xem danh sách người dùng: 403",
+              "id": "89d205d4-8426-5abd-932d-f160b2b2f350",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "NV tự gắn X-User-Role MANAGER để chấp thuận: 403",
+              "id": "2c0a97fc-97cf-50ef-9da5-98dcd67b1aa8",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{staffToken}}"
+                  },
+                  {
+                    "key": "X-User-Role",
+                    "value": "MANAGER"
+                  },
+                  {
+                    "key": "X-User-Name",
+                    "value": "manager"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/requests/{{requestId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "requests",
+                    "{{requestId}}",
+                    "approve"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"response_note\": \"Tự duyệt\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('403 FORBIDDEN: Gateway bỏ header giả, dùng vai trò trong JWT', () => {",
+                      "    pm.response.to.have.status(403);",
+                      "    pm.expect(pm.response.json().code).to.eql('FORBIDDEN');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "API nội bộ qua Gateway: 404",
+              "id": "847ca7e3-9320-5ff6-8124-bb98a88de943",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/inventory/internal/adjustments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "inventory",
+                    "internal",
+                    "adjustments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('404: /internal không đi qua Gateway được', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Thiếu chỉ dẫn khi chấp thuận: 400",
+              "id": "84575fdd-8555-5054-af87-d7fc2050d2b3",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{managerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/requests/{{requestId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "requests",
+                    "{{requestId}}",
+                    "approve"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"response_note\": \"   \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('400 VALIDATION_ERROR', () => {",
+                      "    pm.response.to.have.status(400);",
+                      "    pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inventory dừng",
+      "description": "Chạy riêng sau khi dừng container inventory (run.ps1 làm việc này): Gateway trả 502 hoặc 504.",
+      "item": [
+        {
+          "name": "Đăng nhập manager",
+          "id": "3f32e72b-c68b-5073-9fee-0806cd226fbf",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{managerUsername}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 và có access_token', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().access_token).to.be.a('string');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('managerToken', body.access_token);",
+                  "pm.collectionVariables.set('managerId', String(body.user.id));",
+                  "pm.test('vai trò đúng', () => pm.expect(body.user.role).to.eql('MANAGER'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Danh mục hàng khi Inventory dừng",
+          "id": "d0b3e81a-7fd5-59ce-a09b-2b76b0eabe79",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inventory/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "items"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('502 hoặc 504 theo dạng lỗi chung', () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([502, 504]);",
+                  "    pm.expect(pm.response.json()).to.have.all.keys('code', 'message', 'details');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tồn kho khi Inventory dừng",
+          "id": "f068a465-8318-5bca-a48d-2992d52d3346",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inventory/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inventory",
+                "stock"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('502 hoặc 504', () => pm.expect(pm.response.code).to.be.oneOf([502, 504]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shipment vẫn chạy khi Inventory dừng",
+          "id": "9c880a2f-c9a1-59cd-83b4-0a9c95209393",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipment/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipment",
+                "vehicles"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: service khác không bị ảnh hưởng', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "pollCount",
+      "value": "0"
+    }
+  ]
+}
