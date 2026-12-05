@@ -25,6 +25,12 @@ class Settings:
     upstreams: dict[str, str] = field(default_factory=_default_upstreams)
     frontend_dist: str = "/app/frontend_dist"
     timeout_sec: float = 10.0  # longer than Shipment -> Inventory (3 s + retry), so the gateway times out last
+    # On the Compose network a running service connects in milliseconds. A stopped one fails slowly: Docker's DNS
+    # takes about 8 s to give up on its name. This bound keeps that failure short.
+    connect_timeout_sec: float = 2.0
+    # After a failed connect, answer 502 at once for this long instead of calling again. Longer than Docker's
+    # ~8 s failed name lookup, so dead lookups never pile up (see UnreachableUpstreams).
+    upstream_cooldown_sec: float = 10.0
     max_body_bytes: int = 1_000_000
 
     @classmethod
@@ -42,5 +48,7 @@ class Settings:
             upstreams=upstreams,
             frontend_dist=env.get("FRONTEND_DIST", cls.frontend_dist),
             timeout_sec=float(env.get("HTTP_TIMEOUT_SEC", cls.timeout_sec)),
+            connect_timeout_sec=float(env.get("CONNECT_TIMEOUT_SEC", cls.connect_timeout_sec)),
+            upstream_cooldown_sec=float(env.get("UPSTREAM_COOLDOWN_SEC", cls.upstream_cooldown_sec)),
             max_body_bytes=int(env.get("MAX_BODY_BYTES", cls.max_body_bytes)),
         )

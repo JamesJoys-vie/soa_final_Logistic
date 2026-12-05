@@ -88,11 +88,15 @@ def test_post_to_a_page_is_405(client, dist):
 
 def test_config_from_env():
     settings = Settings.from_env({"JWT_SECRET": "x" * 32, "SHIPMENT_URL": "http://localhost:8003/",
-                                  "HTTP_TIMEOUT_SEC": "4"})
+                                  "HTTP_TIMEOUT_SEC": "4", "CONNECT_TIMEOUT_SEC": "1.5",
+                                  "UPSTREAM_COOLDOWN_SEC": "20"})
 
     assert settings.upstreams["shipment"] == "http://localhost:8003"
     assert settings.upstreams["auth"] == "http://auth:8001"
     assert settings.timeout_sec == 4.0
+    assert settings.connect_timeout_sec == 1.5
+    assert settings.upstream_cooldown_sec == 20.0
+    assert Settings.from_env({"JWT_SECRET": "x" * 32}).connect_timeout_sec == 2.0
 
 
 @pytest.mark.parametrize("env", [{}, {"JWT_SECRET": "short"}])

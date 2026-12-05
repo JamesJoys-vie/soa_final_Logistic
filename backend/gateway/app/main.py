@@ -25,7 +25,10 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     """`transport` lets tests replace the network with httpx.MockTransport."""
     settings = settings or Settings.from_env()
     metrics = Metrics()
-    client = httpx.AsyncClient(timeout=settings.timeout_sec, transport=transport, follow_redirects=False)
+    # Each attempt: connecting (name lookup included) gets connect_timeout_sec, the rest timeout_sec.
+    # The Forwarder also caps the whole call, retry included, at timeout_sec.
+    timeout = httpx.Timeout(settings.timeout_sec, connect=settings.connect_timeout_sec)
+    client = httpx.AsyncClient(timeout=timeout, transport=transport, follow_redirects=False)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -38,7 +41,8 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     app.state.settings = settings
     app.state.metrics = metrics
     app.state.verifier = TokenVerifier(settings.jwt_secret)
-    app.state.forwarder = Forwarder(client, settings.upstreams, metrics)
+    app.state.forwarder = Forwarder(client, settings.upstreams, metrics, total_timeout_sec=settings.timeout_sec,
+                                    cooldown_sec=settings.upstream_cooldown_sec)
     _install_error_handlers(app)
 
     @app.middleware("http")

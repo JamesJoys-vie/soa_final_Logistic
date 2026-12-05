@@ -34,8 +34,14 @@ Theo mẫu `{ code, message, details }`.
 | 403 `FORBIDDEN` | Vai trò không được gọi nhóm route này |
 | 404 `ROUTE_NOT_FOUND` | Không có route, hoặc là đường dẫn nội bộ |
 | 413 `PAYLOAD_TOO_LARGE` | Body lớn hơn `MAX_BODY_BYTES` |
-| 502 `UPSTREAM_ERROR` | Không kết nối được service (đã thử lại 1 lần) |
+| 502 `UPSTREAM_ERROR` | Không kết nối được service: bị từ chối (đã thử lại 1 lần) hoặc quá `CONNECT_TIMEOUT_SEC` |
 | 504 `UPSTREAM_TIMEOUT` | Service không trả lời trong `HTTP_TIMEOUT_SEC`. Không gửi lại, vì service có thể đã xử lý |
+
+**Service bị dừng.** Docker mất khoảng 8 giây mới báo không tìm thấy tên của container đã dừng, và lần tra tên đó vẫn chạy tiếp sau khi Gateway thôi chờ. Vì vậy:
+
+- Lời gọi đầu tiên tới service bị dừng trả 502 sau `CONNECT_TIMEOUT_SEC` (2 giây), không thử lại.
+- Trong `UPSTREAM_COOLDOWN_SEC` (10 giây) sau đó, Gateway trả 502 ngay mà không gọi service, để các lần tra tên hỏng không chặn lời gọi tới service khác. Hết thời gian này, lời gọi kế tiếp thử lại; service đã chạy lại thì trả lời bình thường.
+- Cả lời gọi, tính luôn lần thử lại, không quá `HTTP_TIMEOUT_SEC`, nên luôn sớm hơn hạn chờ 15 giây của frontend.
 
 Lỗi do service trả về (400, 409, ...) được chuyển nguyên cho client.
 
@@ -45,7 +51,10 @@ Lỗi do service trả về (400, 409, ...) được chuyển nguyên cho client
 |---|---|
 | `JWT_SECRET` | (bắt buộc, ít nhất 32 byte) |
 | `AUTH_URL`, `INVENTORY_URL`, `SHIPMENT_URL`, `REQUEST_URL` | `http://auth:8001`, `http://inventory:8002`, `http://shipment:8003`, `http://request:8004` |
-| `HTTP_TIMEOUT_SEC` | `10` (dài hơn hạn Shipment gọi Inventory, để gateway hết giờ sau cùng) |
+| `HTTP_TIMEOUT_SEC` | `10` (dài hơn hạn Shipment gọi Inventory, để gateway hết giờ sau cùng; giới hạn cả lời gọi) |
+| `CONNECT_TIMEOUT_SEC` | `2` (thời gian kết nối, gồm cả tra tên) |
+| `UPSTREAM_COOLDOWN_SEC` | `10` (sau khi không kết nối được, trả 502 ngay trong khoảng này; nên dài hơn 8 giây tra tên hỏng của Docker) |
+| `UV_THREADPOOL_SIZE` | `32` trong image (uvloop tra tên trên thread pool của libuv, mặc định chỉ 4 thread) |
 | `MAX_BODY_BYTES` | `1000000` |
 | `FRONTEND_DIST` | `/app/frontend_dist` |
 

@@ -1,4 +1,5 @@
 """Forward one checked request to a service with httpx, and copy the answer back."""
+import asyncio
 import logging
 import time
 
@@ -36,14 +37,48 @@ def request_headers(request: Request, user: CurrentUser | None) -> dict[str, str
     return headers
 
 
+class UnreachableUpstreams:
+    """Remembers services the gateway could not connect to, for `cooldown_sec`.
+
+    A stopped container fails slowly: Docker's DNS takes about 8 s to give up on its name, and the lookup keeps
+    running after the gateway stops waiting. uvloop runs lookups on libuv's small thread pool, so a few of these
+    dead lookups would block every other lookup, and calls to healthy services would fail too.
+    While a service is marked, the gateway answers 502 at once and starts no new connection to it.
+    The first call after the cooldown tries again."""
+
+    def __init__(self, cooldown_sec: float, clock=time.monotonic):
+        self._cooldown_sec = cooldown_sec
+        self._clock = clock
+        self._until: dict[str, float] = {}
+
+    def is_marked(self, upstream: str) -> bool:
+        until = self._until.get(upstream)
+        return until is not None and self._clock() < until
+
+    def mark(self, upstream: str) -> None:
+        self._until[upstream] = self._clock() + self._cooldown_sec
+
+    def clear(self, upstream: str) -> None:
+        self._until.pop(upstream, None)
+
+
 class Forwarder:
-    def __init__(self, client: httpx.AsyncClient, upstreams: dict[str, str], metrics: Metrics):
+    def __init__(self, client: httpx.AsyncClient, upstreams: dict[str, str], metrics: Metrics,
+                 total_timeout_sec: float = 10.0, cooldown_sec: float = 10.0):
         self._client = client
         self._upstreams = upstreams
         self._metrics = metrics
+        self._total_timeout_sec = total_timeout_sec  # the whole call, retry included
+        self._unreachable = UnreachableUpstreams(cooldown_sec)
 
     async def forward(self, request: Request, body: bytes, upstream: str, target_path: str,
                       user: CurrentUser | None) -> Response:
+        unreachable = UpstreamError(f"Không gọi được service {upstream}", details={"target": upstream})
+        if self._unreachable.is_marked(upstream):
+            self._metrics.upstream_error(upstream)
+            log.warning("upstream still unreachable, not calling", extra={"fields": {"target": upstream}})
+            raise unreachable
+
         url = self._upstreams[upstream] + target_path
         if request.url.query:
             url += "?" + request.url.query  # pass the query string on exactly as the client sent it
@@ -51,14 +86,22 @@ class Forwarder:
                                               content=body)
         started = time.perf_counter()
         try:
-            answer = await self._send_with_one_retry(outgoing)
-        except httpx.TimeoutException as exc:
+            # Without this cap, two slow connect failures could take twice HTTP_TIMEOUT_SEC,
+            # longer than the frontend waits, so the user would never see the gateway's error.
+            async with asyncio.timeout(self._total_timeout_sec):
+                answer = await self._send_with_one_retry(outgoing)
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:  # never connected: the service is down, not slow
+            self._unreachable.mark(upstream)
+            self._fail(upstream, "unreachable", started, exc)
+            raise unreachable from exc
+        except (httpx.TimeoutException, TimeoutError) as exc:
             self._fail(upstream, "timeout", started, exc)
             raise UpstreamTimeout(f"Service {upstream} không phản hồi kịp", details={"target": upstream}) from exc
         except httpx.RequestError as exc:
             self._fail(upstream, "unreachable", started, exc)
-            raise UpstreamError(f"Không gọi được service {upstream}", details={"target": upstream}) from exc
+            raise unreachable from exc
 
+        self._unreachable.clear(upstream)  # it answered, even if with an error: it is reachable
         elapsed = time.perf_counter() - started
         self._metrics.upstream_call(upstream, answer.status_code, elapsed)
         if answer.status_code >= 500:
@@ -69,8 +112,10 @@ class Forwarder:
     async def _send_with_one_retry(self, outgoing: httpx.Request) -> httpx.Response:
         try:
             return await self._client.send(outgoing)
-        except (httpx.ConnectError, httpx.ConnectTimeout):
-            # The request never reached the service, so sending it again is safe even for POST.
+        except httpx.ConnectError:
+            # Refused at once: the request never reached the service, so sending it again is safe even for POST.
+            # A ConnectTimeout is not retried: it already took CONNECT_TIMEOUT_SEC and would only start
+            # another slow name lookup.
             log.warning("upstream connect failed, retrying once", extra={"fields": {"url": str(outgoing.url)}})
             return await self._client.send(outgoing)
 
