@@ -120,7 +120,7 @@ services:
   # Public HTTPS URL for the gateway. Starts only when COMPOSE_PROFILES includes "ngrok" (see .env.example).
   # The URL is printed in `docker compose logs ngrok` and shown at http://localhost:4040.
   ngrok:
-    image: ngrok/ngrok:latest
+    image: ngrok/ngrok:3
     profiles: [ngrok]
     restart: on-failure:5
     networks: [warehouse-net]
