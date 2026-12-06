@@ -73,7 +73,7 @@ class Forwarder:
 
     async def forward(self, request: Request, body: bytes, upstream: str, target_path: str,
                       user: CurrentUser | None) -> Response:
-        unreachable = UpstreamError(f"Không gọi được service {upstream}", details={"target": upstream})
+        unreachable = UpstreamError(f"Cannot reach service {upstream}", details={"target": upstream})
         if self._unreachable.is_marked(upstream):
             self._metrics.upstream_error(upstream)
             log.warning("upstream still unreachable, not calling", extra={"fields": {"target": upstream}})
@@ -96,7 +96,7 @@ class Forwarder:
             raise unreachable from exc
         except (httpx.TimeoutException, TimeoutError) as exc:
             self._fail(upstream, "timeout", started, exc)
-            raise UpstreamTimeout(f"Service {upstream} không phản hồi kịp", details={"target": upstream}) from exc
+            raise UpstreamTimeout(f"Service {upstream} timed out", details={"target": upstream}) from exc
         except httpx.RequestError as exc:
             self._fail(upstream, "unreachable", started, exc)
             raise unreachable from exc

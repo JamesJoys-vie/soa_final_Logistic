@@ -1,4 +1,4 @@
-"""Thiếu INTERNAL_API_KEY thì Request Service phải dừng ngay khi nạp cấu hình, không dùng khóa mặc định."""
+"""Without INTERNAL_API_KEY the Request Service must fail at config load, with no default key."""
 import os
 import subprocess
 import sys
@@ -16,7 +16,7 @@ def import_config(internal_key):
     env["PYTHONUTF8"] = "1"
     if internal_key is not None:
         env["INTERNAL_API_KEY"] = internal_key
-    # Chạy trong tiến trình mới để không đụng tới module app đã nạp của các test khác
+    # Fresh process so other tests' imported app module is untouched
     return subprocess.run([sys.executable, "-c", "from app.config import settings; print(settings.INTERNAL_API_KEY)"],
                           cwd=SERVICE_ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
 

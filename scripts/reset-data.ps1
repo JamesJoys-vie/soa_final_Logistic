@@ -1,6 +1,6 @@
-# Đưa hệ thống về dữ liệu seed: dừng Compose rồi xóa file SQLite của mọi service trong backend/data/.
-# Lần `docker compose up` sau, mỗi service tạo lại CSDL và nạp lại backend/seed/seed.json.
-# Không đụng tới Grafana (volume riêng) và .env.
+# Reset to seed data: stop Compose and delete every service's SQLite file in backend/data/.
+# On the next `docker compose up` each service recreates its DB from backend/seed/seed.json.
+# Grafana (own volume) and .env are left alone.
 #   .\scripts\reset-data.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot

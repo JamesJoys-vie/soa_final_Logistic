@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-# Đảm bảo đường dẫn gốc của service được đưa vào sys.path để chạy được dù gọi từ thư mục gốc hay bên trong service
+# Put the service root on sys.path so it runs from the repo root or the service folder
 SERVICE_ROOT = Path(__file__).resolve().parent.parent
 if str(SERVICE_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVICE_ROOT))
@@ -19,11 +19,11 @@ from app.error_handlers import install_error_handlers
 from app.services.scheduler import start_scheduler, stop_scheduler
 
 # --- Prometheus Metrics ---
-HTTP_REQUESTS_TOTAL = Counter("http_requests_total", "Tổng số request HTTP", ["method", "endpoint", "status"])
-REQUESTS_BY_STATUS = Gauge("requests_by_status", "Số lượng yêu cầu theo từng trạng thái", ["status"])
+HTTP_REQUESTS_TOTAL = Counter("http_requests_total", "Total HTTP requests", ["method", "endpoint", "status"])
+REQUESTS_BY_STATUS = Gauge("requests_by_status", "Requests per status", ["status"])
 
 def update_request_metrics():
-    """Cập nhật Gauge số lượng yêu cầu theo từng trạng thái cho Prometheus"""
+    """Refresh the requests-per-status gauge for Prometheus."""
     try:
         conn = get_connection()
         cur = conn.execute("SELECT status, COUNT(*) as count FROM requests GROUP BY status")
@@ -32,21 +32,21 @@ def update_request_metrics():
             REQUESTS_BY_STATUS.labels(status=st).set(counts.get(st, 0))
         conn.close()
     except Exception as e:
-        print(f"[Request Metrics] Lỗi cập nhật metric: {e}")
+        print(f"[Request Metrics] Metric update failed: {e}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("[Request Service] Khởi tạo CSDL...")
+    print("[Request Service] Initializing DB...")
     init_db()
     update_request_metrics()
     start_scheduler()
     yield
-    print("[Request Service] Đang tắt scheduler và dịch vụ...")
+    print("[Request Service] Stopping scheduler and service...")
     stop_scheduler()
 
 app = FastAPI(
-    title="Request Service - Dịch vụ Quản lý Yêu cầu Xử lý",
-    description="Quản lý vòng đời yêu cầu xử lý từ nhân viên (Chờ xử lý -> Treo 4 giờ -> Chấp thuận / Từ chối).",
+    title="Request Service",
+    description="Lifecycle of staff requests (Pending -> Suspended 4 hours -> Approved / Rejected).",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -59,14 +59,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Lỗi trả về dạng chung { code, message, details }; dữ liệu sai trả 400
+# Errors use { code, message, details }; invalid data returns 400
 install_error_handlers(app)
 
-# Gắn Prometheus ASGI app vào /metrics
+# Prometheus metrics at /metrics
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
 
-# Đăng ký router
+# Routers
 app.include_router(requests.router)
 
 @app.middleware("http")
@@ -79,7 +79,7 @@ async def metrics_middleware(request: Request, call_next):
     ).inc()
     return response
 
-@app.get("/health", summary="Kiểm tra tình trạng sức khỏe dịch vụ")
+@app.get("/health", summary="Service health check")
 def health_check():
     try:
         conn = get_connection()

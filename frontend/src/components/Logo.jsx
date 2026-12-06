@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Logo hệ thống: khối hàng 3D trên nền gradient xanh ngọc - xanh dương
+// App logo: 3D box on a teal-blue gradient
 export default function Logo({ size = 44 }) {
   return (
     <svg
@@ -17,15 +17,15 @@ export default function Logo({ size = 44 }) {
         </linearGradient>
       </defs>
 
-      {/* Nền bo góc */}
+      {/* Rounded background */}
       <rect width = "48" height = "48" rx = "12" fill = "url(#logoBackground)" />
 
-      {/* Ba mặt của khối hàng */}
+      {/* Three faces of the box */}
       <polygon points = "24,9 38,16 24,23 10,16" fill = "#ffffff" />
       <polygon points = "10,16 24,23 24,39 10,32" fill = "#ffffff" fillOpacity = "0.72" />
       <polygon points = "38,16 24,23 24,39 38,32" fill = "#ffffff" fillOpacity = "0.45" />
 
-      {/* Băng keo màu cam trên nắp thùng */}
+      {/* Orange tape on the lid */}
       <polygon points = "24,9 28.5,11.25 14.5,18.25 10,16" fill = "#f97316" />
     </svg>
   );

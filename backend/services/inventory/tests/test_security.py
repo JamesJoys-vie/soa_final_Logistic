@@ -1,4 +1,4 @@
-"""Khóa nội bộ: bắt buộc khi khởi động, và được kiểm tra trước khi đọc body của /internal/*."""
+"""Internal key: required at startup and checked before reading /internal/* bodies."""
 import os
 import subprocess
 import sys
@@ -11,7 +11,7 @@ SERVICE_ROOT = Path(__file__).resolve().parents[1]
 if str(SERVICE_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVICE_ROOT))
 
-# Chạy cùng test_inventory.py thì dùng lại cấu hình của file đó; chạy riêng thì dùng CSDL tạm bên dưới
+# Reuses test_inventory.py's setup when run together; otherwise uses the temp DB below
 temp_dir = tempfile.TemporaryDirectory()
 os.environ.setdefault("DB_PATH", str(Path(temp_dir.name) / "test_security.db"))
 os.environ.setdefault("INTERNAL_API_KEY", "test_internal_key_123")
@@ -50,7 +50,7 @@ def test_valid_key_reaches_body_validation(client):
     assert response.json()["code"] == "VALIDATION_ERROR"
 
 
-# --- API công khai (/items, /stock): bắt buộc X-User-Name và X-User-Role hợp lệ do Gateway gắn ---
+# --- Public API (/items, /stock): requires valid Gateway-set X-User-Name and X-User-Role ---
 
 PUBLIC_GETS = ["/items", "/stock", "/stock/1", "/stock/movements", "/stock/flags"]
 
@@ -90,7 +90,7 @@ def import_config(internal_key):
     env["PYTHONUTF8"] = "1"
     if internal_key is not None:
         env["INTERNAL_API_KEY"] = internal_key
-    # Tiến trình mới để không đụng tới module app đã nạp ở trên
+    # Fresh process so the already-imported app module is untouched
     return subprocess.run([sys.executable, "-c", "from app.config import settings; print(settings.INTERNAL_API_KEY)"],
                           cwd=SERVICE_ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
 
@@ -108,7 +108,7 @@ def test_internal_key_is_read_from_env():
     assert result.stdout.strip() == "key-from-env"
 
 
-# --- Dạng lỗi chung { code, message, details }; dữ liệu sai trả 400 ---
+# --- Shared error shape { code, message, details }; invalid data returns 400 ---
 
 USER = {"X-User-Name": "manager_lan", "X-User-Role": "MANAGER"}
 
@@ -128,13 +128,13 @@ def test_bad_path_parameter_gives_400(client):
 
 
 def test_unknown_route_gives_shared_404(client):
-    response = client.get("/khong-ton-tai", headers=USER)
+    response = client.get("/does-not-exist", headers=USER)
     assert response.status_code == 404
     assert response.json() == {"code": "HTTP_404", "message": "Not Found", "details": None}
 
 
 def test_stock_shortage_keeps_the_short_lines(client):
-    # Shipment đọc code và details của lỗi 409 này để báo dòng hàng thiếu
+    # Shipment reads this 409's code and details to report short lines
     response = client.post("/internal/reservations",
                            json={"assignment_id": "shape-test", "lines": [{"item_id": 1, "boxes": 10**9}]},
                            headers={"X-Internal-Key": settings.INTERNAL_API_KEY})

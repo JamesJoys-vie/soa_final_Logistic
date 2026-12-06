@@ -4,6 +4,6 @@ from fastapi import APIRouter
 router = APIRouter(tags=["System"])
 
 
-@router.get("/health", summary="Kiểm tra sức khỏe của gateway")
+@router.get("/health", summary="Gateway health check")
 def health():
     return {"status": "ok", "service": "gateway"}

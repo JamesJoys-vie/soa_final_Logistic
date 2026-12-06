@@ -2,18 +2,18 @@ import { shipmentRoutes } from '../features/shipment';
 
 const ALL_ROLES = [ 'MANAGER', 'AUTHORIZED_STAFF', 'STAFF' ];
 
-// Trang của Hiệu: mọi vai trò đã đăng nhập đều xem được (Gateway cũng chỉ yêu cầu đăng nhập)
+// Core pages: open to every signed-in role
 export const corePages = [
   { path: '/inventory', labelKey: 'nav.inventory', roles: ALL_ROLES },
   { path: '/requests', labelKey: 'nav.requests', roles: ALL_ROLES }
 ];
 
-// Trang Shipment của Bính mà vai trò này được vào (vai trò khai báo trong routes.jsx của Bính)
+// Shipment pages this role may open (roles declared in shipment/routes.jsx)
 export function shipmentRoutesFor( role ) {
   return shipmentRoutes.filter( ( route ) => route.roles.includes( role ) );
 }
 
-// Menu theo vai trò lấy từ token. Nhãn Shipment dịch theo đường dẫn, chưa có bản dịch thì dùng nhãn của Bính
+// Menu for the token's role. Shipment labels are translated by path, falling back to the route label
 export function menuFor( role, t ) {
   const core = corePages
     .filter( ( page ) => page.roles.includes( role ) )

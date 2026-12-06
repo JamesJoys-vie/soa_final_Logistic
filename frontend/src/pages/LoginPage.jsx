@@ -7,7 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getErrorText } from '../utils/errorHelper';
 
-// Trang đăng nhập: gọi POST /api/auth/login qua Gateway, vai trò lấy từ phản hồi của Auth Service
+// Login: POST /api/auth/login via the Gateway; the role comes from the Auth Service response
 export default function LoginPage() {
 
   const { user, login } = useAuth();
@@ -16,7 +16,7 @@ export default function LoginPage() {
   const [ errorText, setErrorText ] = useState( null );
   const [ submitting, setSubmitting ] = useState( false );
 
-  // Đã đăng nhập: quay lại trang đang mở trước đó (hoặc trang chủ)
+  // Already signed in: return to the previous page (or home)
   if ( user ) {
     return <Navigate to = { location.state?.from || '/' } replace />;
   }

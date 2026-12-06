@@ -1,7 +1,7 @@
 {
   "uid": "warehouse-overview",
-  "title": "1. Tổng quan dịch vụ",
-  "description": "Lưu lượng, tỉ lệ lỗi và độ trễ p95 của từng service, đo tại API Gateway",
+  "title": "1. Service overview",
+  "description": "Traffic, error rate and p95 latency per service, measured at the API Gateway",
   "tags": [
     "warehouse",
     "overview"
@@ -26,7 +26,7 @@
     {
       "id": 1,
       "type": "row",
-      "title": "Toàn hệ thống",
+      "title": "Whole system",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -38,8 +38,8 @@
     },
     {
       "type": "stat",
-      "title": "Service đang chạy",
-      "description": "Số target Prometheus đang trả lời (up == 1); đủ 5 là màu xanh",
+      "title": "Services up",
+      "description": "Prometheus targets responding (up == 1); green when all 5 are up",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -106,8 +106,8 @@
     },
     {
       "type": "stat",
-      "title": "Request/giây qua Gateway",
-      "description": "Mọi request Gateway chuyển tới các service, trung bình 1 phút",
+      "title": "Requests/sec through Gateway",
+      "description": "All requests the Gateway forwards to services, 1-minute average",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -170,8 +170,8 @@
     },
     {
       "type": "stat",
-      "title": "Tỉ lệ lỗi",
-      "description": "Phần trăm lời gọi tới service bị lỗi trong 5 phút: phản hồi 5xx, quá hạn hoặc không gọi được (Gateway đo)",
+      "title": "Error rate",
+      "description": "Percent of failed service calls over 5 minutes: 5xx, timeouts or unreachable (measured by Gateway)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -242,8 +242,8 @@
     },
     {
       "type": "stat",
-      "title": "p95 toàn hệ thống",
-      "description": "95% request được service trả lời nhanh hơn mức này (5 phút)",
+      "title": "System p95",
+      "description": "95% of requests are answered faster than this (5 minutes)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -314,8 +314,8 @@
     },
     {
       "type": "stat",
-      "title": "Gateway chặn (1 giờ)",
-      "description": "Request bị Gateway từ chối trước khi tới service: thiếu hoặc sai token, sai vai trò, đường dẫn bị chặn",
+      "title": "Gateway rejections (1 hour)",
+      "description": "Requests rejected by the Gateway before reaching a service: missing/invalid token, wrong role, blocked path",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -378,8 +378,8 @@
     },
     {
       "type": "stat",
-      "title": "Trạng thái từng service",
-      "description": "up = 1 khi Prometheus lấy được /metrics của service",
+      "title": "Status per service",
+      "description": "up = 1 when Prometheus can scrape the service's /metrics",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -461,7 +461,7 @@
     {
       "id": 8,
       "type": "row",
-      "title": "Theo từng service (đo tại Gateway)",
+      "title": "Per service (measured at Gateway)",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -473,8 +473,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Request/giây theo service",
-      "description": "rate 1 phút của số request Gateway chuyển tới từng service",
+      "title": "Requests/sec per service",
+      "description": "1-minute rate of requests the Gateway forwards to each service",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -532,8 +532,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Tỉ lệ lỗi theo service",
-      "description": "Phần lời gọi bị lỗi (5xx, quá hạn, không gọi được) trên tổng số lời gọi Gateway gửi tới từng service (1 phút)",
+      "title": "Error rate per service",
+      "description": "Failed calls (5xx, timeouts, unreachable) over all Gateway calls per service (1 minute)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -591,8 +591,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Độ trễ p95 theo service",
-      "description": "95% request tới service nhanh hơn mức này (cửa sổ 5 phút)",
+      "title": "p95 latency per service",
+      "description": "95% of requests to the service are faster than this (5-minute window)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -650,8 +650,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Phản hồi theo nhóm mã",
-      "description": "Request/giây theo service và nhóm mã trạng thái (2xx, 4xx, 5xx)",
+      "title": "Responses by status class",
+      "description": "Requests/sec by service and status class (2xx, 4xx, 5xx)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

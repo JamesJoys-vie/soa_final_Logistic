@@ -19,6 +19,6 @@ export function ShipmentProvider({ http, user, children }) {
 
 export function useShipment() {
   const value = useContext(ShipmentContext);
-  if (!value) throw new Error('Thiếu ShipmentProvider');
+  if (!value) throw new Error('Missing ShipmentProvider');
   return value;
 }

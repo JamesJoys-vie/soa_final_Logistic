@@ -22,7 +22,7 @@ def install_error_handlers(app: FastAPI) -> None:
         # Never echo the submitted input back: it may contain a password.
         details = [{"field": ".".join(str(part) for part in error["loc"][1:]), "message": error["msg"]}
                    for error in exc.errors()]
-        return JSONResponse({"code": "VALIDATION_ERROR", "message": "Dữ liệu không hợp lệ", "details": details},
+        return JSONResponse({"code": "VALIDATION_ERROR", "message": "Invalid data", "details": details},
                             status_code=400)
 
     @app.exception_handler(HTTPException)  # also covers the 404 / 405 raised by the router
@@ -33,4 +33,4 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def on_unexpected(_: Request, exc: Exception):
         log.error("unhandled error", exc_info=exc)
-        return JSONResponse({"code": "INTERNAL_ERROR", "message": "Lỗi hệ thống", "details": None}, status_code=500)
+        return JSONResponse({"code": "INTERNAL_ERROR", "message": "Internal error", "details": None}, status_code=500)

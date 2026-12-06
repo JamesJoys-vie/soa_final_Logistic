@@ -22,12 +22,12 @@ class Settings:
         env = os.environ if env is None else env
         secret = env.get("JWT_SECRET", "")
         if not secret:
-            raise ConfigError("Thiếu biến môi trường bắt buộc: JWT_SECRET")
+            raise ConfigError("Missing required environment variable: JWT_SECRET")
         if len(secret.encode("utf-8")) < MIN_SECRET_BYTES:
-            raise ConfigError(f"JWT_SECRET phải dài ít nhất {MIN_SECRET_BYTES} byte")
+            raise ConfigError(f"JWT_SECRET must be at least {MIN_SECRET_BYTES} bytes")
         ttl = int(env.get("JWT_TTL_SEC", cls.jwt_ttl_sec))
         if ttl <= 0:
-            raise ConfigError("JWT_TTL_SEC phải lớn hơn 0")
+            raise ConfigError("JWT_TTL_SEC must be greater than 0")
         return cls(
             jwt_secret=secret,
             db_path=env.get("DB_PATH", cls.db_path),

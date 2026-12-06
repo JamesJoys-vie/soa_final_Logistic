@@ -44,5 +44,5 @@ class AssignmentPolicies:
     def for_role(self, role: Role) -> AssignmentPolicy:
         policy = self._by_role.get(role)
         if policy is None:
-            raise Forbidden("Vai trò không được phép gán hàng", details={"role": role})
+            raise Forbidden("Role is not allowed to assign goods", details={"role": role})
         return policy

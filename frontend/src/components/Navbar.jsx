@@ -3,9 +3,9 @@ import { NavLink } from 'react-router-dom';
 import Logo from './Logo';
 import { useLanguage } from '../i18n/LanguageContext';
 
-// Thanh điều hướng: logo, các trang theo vai trò, đổi ngôn ngữ, người đang đăng nhập và nút đăng xuất
-// - menu: [ { path, label } ] đã lọc theo vai trò trong token (xem app/menu.js)
-// - user: { username, fullName, role } lấy từ phản hồi đăng nhập, người dùng không tự chọn vai trò được
+// Navbar: logo, role-based pages, language switch, current user and sign out
+// - menu: [ { path, label } ] filtered by the token's role (see app/menu.js)
+// - user: { username, fullName, role } from the login response
 export default function Navbar({ menu, user, onLogout }) {
 
   const { language, setLanguage, t } = useLanguage();
@@ -13,7 +13,7 @@ export default function Navbar({ menu, user, onLogout }) {
   return (
     <header className = "warehouse-navbar">
 
-      {/* Logo và tên hệ thống */}
+      {/* Logo and app name */}
       <div className = "navbar-brand-box">
         <Logo size = { 44 } />
         <div>
@@ -22,7 +22,7 @@ export default function Navbar({ menu, user, onLogout }) {
         </div>
       </div>
 
-      {/* Các trang chức năng theo vai trò */}
+      {/* Role-based pages */}
       <nav className = "navbar-menu-tabs">
         { menu.map( ( item ) => (
           <NavLink
@@ -35,7 +35,7 @@ export default function Navbar({ menu, user, onLogout }) {
         ) ) }
       </nav>
 
-      {/* Đổi ngôn ngữ, người đang đăng nhập và đăng xuất */}
+      {/* Language, current user, sign out */}
       <div className = "navbar-user-panel">
         <div className = "language-switch">
           <button

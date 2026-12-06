@@ -40,15 +40,15 @@ def resolve(path: str, method: str) -> tuple[Route, str]:
     """Return the route and the path to call on the service. Unknown or blocked paths give 404."""
     route = next((r for r in ROUTES if r.matches(path, method)), None)
     if route is None:
-        raise NotFound("Không tìm thấy API", code="ROUTE_NOT_FOUND")
+        raise NotFound("API not found", code="ROUTE_NOT_FOUND")
 
     segments = [segment for segment in path[len(route.public_prefix):].split("/") if segment]
     if any(segment in (".", "..") for segment in segments):
-        raise NotFound("Không tìm thấy API", code="ROUTE_NOT_FOUND")
+        raise NotFound("API not found", code="ROUTE_NOT_FOUND")
     target = route.target_prefix + "".join("/" + segment for segment in segments)
     target = target or "/"
 
     lowered = target.lower()
     if any(lowered == blocked or lowered.startswith(blocked + "/") for blocked in BLOCKED_TARGETS):
-        raise NotFound("Không tìm thấy API", code="ROUTE_NOT_FOUND")  # 404, not 403: do not reveal it exists
+        raise NotFound("API not found", code="ROUTE_NOT_FOUND")  # 404, not 403: do not reveal it exists
     return route, target

@@ -9,9 +9,9 @@ const { MANAGER, AUTHORIZED_STAFF } = ROLES;
 
 // The app shell uses roles to build the menu and guard routes by role.
 export const shipmentRoutes = [
-  { path: '/shipment/trips', label: 'Lượt xe đến / đi', roles: [MANAGER], element: <TripsPage /> },
-  { path: '/shipment/vehicles', label: 'Trạng thái xe', roles: [MANAGER, AUTHORIZED_STAFF], element: <VehiclesPage /> },
-  { path: '/shipment/assign', label: 'Gán hàng', roles: [MANAGER, AUTHORIZED_STAFF], element: <AssignPage /> },
-  { path: '/shipment/approvals', label: 'Hộp thư duyệt', roles: [MANAGER], element: <ApprovalInboxPage /> },
-  { path: '/shipment/my-assignments', label: 'Lần gán của tôi', roles: [AUTHORIZED_STAFF], element: <MyAssignmentsPage /> },
+  { path: '/shipment/trips', label: 'Arrivals & departures', roles: [MANAGER], element: <TripsPage /> },
+  { path: '/shipment/vehicles', label: 'Vehicles', roles: [MANAGER, AUTHORIZED_STAFF], element: <VehiclesPage /> },
+  { path: '/shipment/assign', label: 'Assign goods', roles: [MANAGER, AUTHORIZED_STAFF], element: <AssignPage /> },
+  { path: '/shipment/approvals', label: 'Approval inbox', roles: [MANAGER], element: <ApprovalInboxPage /> },
+  { path: '/shipment/my-assignments', label: 'My assignments', roles: [AUTHORIZED_STAFF], element: <MyAssignmentsPage /> },
 ];

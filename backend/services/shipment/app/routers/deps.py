@@ -22,7 +22,7 @@ ContainerDep = Annotated[Container, Depends(get_container)]
 def current_user(container: ContainerDep,
                  credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> CurrentUser:
     if credentials is None:
-        raise Unauthorized("Thiếu token Bearer")
+        raise Unauthorized("Missing Bearer token")
     return container.token_verifier.verify(credentials.credentials)
 
 
@@ -32,7 +32,7 @@ class RequireRoles:
 
     def __call__(self, user: Annotated[CurrentUser, Depends(current_user)]) -> CurrentUser:
         if user.role not in self._roles:
-            raise Forbidden("Vai trò không được phép thực hiện thao tác này",
+            raise Forbidden("Role is not allowed to perform this action",
                             details={"role": user.role, "allowed": sorted(self._roles)})
         return user
 

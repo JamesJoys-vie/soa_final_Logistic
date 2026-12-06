@@ -25,7 +25,7 @@ class Settings:
         env = os.environ if env is None else env
         missing = [name for name in ("JWT_SECRET", "INTERNAL_API_KEY") if not env.get(name)]
         if missing:
-            raise ConfigError(f"Thiếu biến môi trường bắt buộc: {', '.join(missing)}")
+            raise ConfigError(f"Missing required environment variables: {', '.join(missing)}")
         return cls(
             jwt_secret=env["JWT_SECRET"],
             internal_api_key=env["INTERNAL_API_KEY"],

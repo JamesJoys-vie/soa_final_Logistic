@@ -3,19 +3,19 @@ import { requestApi } from '../api/requestApi';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getErrorText } from '../utils/errorHelper';
 
-// Popup xử lý của quản lý: Treo (4 giờ) / Chấp thuận / Từ chối
+// Manager action popup: Suspend (4 hours) / Approve / Reject
 export default function ActionRequestModal({ isOpen, onClose, request, actionType, onSuccess }) {
 
   const { t, tItem } = useLanguage();
 
-  // 1. State lưu chỉ dẫn / lý do của quản lý
+  // 1. Manager's instruction / reason
   const [ noteText, setNoteText ] = useState( '' );
   const [ isProcessing, setIsProcessing ] = useState( false );
   const [ errorMessage, setErrorMessage ] = useState( null );
 
   if ( !isOpen || !request ) return null;
 
-  // 2. Cấu hình giao diện theo từng hành động
+  // 2. UI config per action
   const actionConfigs = {
     SUSPEND: { buttonClass: 'wms-btn-warning', isRequiredNote: false },
     APPROVE: { buttonClass: 'wms-btn-success', isRequiredNote: true },
@@ -24,11 +24,11 @@ export default function ActionRequestModal({ isOpen, onClose, request, actionTyp
 
   const currentConfig = actionConfigs[ actionType ] || actionConfigs.APPROVE;
 
-  // 3. Gửi quyết định lên backend
+  // 3. Submit the decision
   const handleConfirmAction = async ( event ) => {
     event.preventDefault();
 
-    // Chấp thuận và Từ chối bắt buộc phải có chỉ dẫn / lý do
+    // Approve and Reject require an instruction / reason
     if ( currentConfig.isRequiredNote && !noteText.trim() ) {
       setErrorMessage( t( 'action.noteRequired' ) );
       return;
@@ -60,7 +60,7 @@ export default function ActionRequestModal({ isOpen, onClose, request, actionTyp
     <div className = "modal-overlay" onClick = { onClose }>
       <div className = "modal-dialog" onClick = { ( event ) => event.stopPropagation() }>
 
-        {/* Tiêu đề */}
+        {/* Title */}
         <div className = "modal-header-bar">
           <div className = "modal-header-title">{ t( `action.${ actionType }.title` ) }</div>
           <button className = "modal-close-icon" onClick = { onClose }>&times;</button>
@@ -69,7 +69,7 @@ export default function ActionRequestModal({ isOpen, onClose, request, actionTyp
         <form onSubmit = { handleConfirmAction }>
           <div className = "modal-content-body">
 
-            {/* Tóm tắt yêu cầu đang xem xét */}
+            {/* Request summary */}
             <div className = "info-box">
               <div><strong>{ t( 'action.infoId' ) }:</strong> #{ request.id } ({ t( `type.${ request.type }` ) })</div>
               <div>
@@ -80,7 +80,7 @@ export default function ActionRequestModal({ isOpen, onClose, request, actionTyp
               <div><strong>{ t( 'action.infoContent' ) }:</strong> { request.content }</div>
             </div>
 
-            {/* Quy tắc nghiệp vụ */}
+            {/* Business rule */}
             { actionType === 'SUSPEND' && (
               <div className = "notice-box notice-warning">{ t( 'action.suspendRule' ) }</div>
             ) }
@@ -95,7 +95,7 @@ export default function ActionRequestModal({ isOpen, onClose, request, actionTyp
               <div className = "notice-box notice-error">{ errorMessage }</div>
             ) }
 
-            {/* Ô nhập chỉ dẫn / lý do */}
+            {/* Instruction / reason input */}
             <div className = "form-field-group">
               <label className = "form-field-label">
                 { t( `action.${ actionType }.label` ) }

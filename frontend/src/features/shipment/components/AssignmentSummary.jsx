@@ -3,7 +3,7 @@ import { totalBoxes } from '../utils/format';
 export default function AssignmentSummary({ assignment }) {
   return (
     <span>
-      Xe <b>{assignment.plate}</b>, đến <b>{assignment.destination}</b>, tổng <b>{totalBoxes(assignment.lines)}</b> thùng
+      Vehicle <b>{assignment.plate}</b> to <b>{assignment.destination}</b>, <b>{totalBoxes(assignment.lines)}</b> boxes in total
     </span>
   );
 }

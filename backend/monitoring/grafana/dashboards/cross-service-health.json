@@ -1,7 +1,7 @@
 {
   "uid": "warehouse-cross-service",
-  "title": "3. Sức khỏe liên service",
-  "description": "Lỗi khi các service gọi nhau, request bị Gateway chặn và lịch sử lên/xuống của từng service",
+  "title": "3. Cross-service health",
+  "description": "Inter-service call errors, Gateway rejections and per-service up/down history",
   "tags": [
     "warehouse",
     "health"
@@ -26,7 +26,7 @@
     {
       "id": 1,
       "type": "row",
-      "title": "Lỗi gọi giữa các service",
+      "title": "Inter-service call errors",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -38,8 +38,8 @@
     },
     {
       "type": "stat",
-      "title": "Lỗi liên service (từ lúc khởi động)",
-      "description": "inter_service_errors_total theo service gọi → service bị gọi",
+      "title": "Inter-service errors (since startup)",
+      "description": "inter_service_errors_total by caller → callee",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -106,8 +106,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Lỗi liên service mỗi phút",
-      "description": "increase(inter_service_errors_total[1m]): lỗi 5xx, quá hạn hoặc không gọi được, theo service gọi → service bị gọi",
+      "title": "Inter-service errors per minute",
+      "description": "increase(inter_service_errors_total[1m]): 5xx, timeouts or unreachable, by caller → callee",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -166,8 +166,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Gateway chặn theo lý do",
-      "description": "increase(gateway_rejected_total[1m]) theo lý do (mã lỗi)",
+      "title": "Gateway rejections by reason",
+      "description": "increase(gateway_rejected_total[1m]) by reason (error code)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -227,7 +227,7 @@
     {
       "id": 5,
       "type": "row",
-      "title": "Sẵn sàng",
+      "title": "Availability",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -239,8 +239,8 @@
     },
     {
       "type": "state-timeline",
-      "title": "Service lên / xuống",
-      "description": "up theo thời gian: đỏ là lúc Prometheus không lấy được số liệu của service",
+      "title": "Service up / down",
+      "description": "up over time: red when Prometheus could not scrape the service",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

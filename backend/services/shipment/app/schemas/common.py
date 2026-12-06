@@ -8,8 +8,8 @@ PositiveInt = Annotated[int, Field(gt=0, le=2**63 - 1)]
 
 class LineSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    item_id: PositiveInt = Field(description="ID mặt hàng bên Inventory")
-    boxes: PositiveInt = Field(description="Số thùng")
+    item_id: PositiveInt = Field(description="Item ID in Inventory")
+    boxes: PositiveInt = Field(description="Number of boxes")
 
 
 class ErrorOut(BaseModel):

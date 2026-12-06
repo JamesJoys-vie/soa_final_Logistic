@@ -8,12 +8,12 @@ import { usePolling } from '../hooks/usePolling';
 import { formatTime, totalBoxes } from '../utils/format';
 
 const DIRECTIONS = [
-  { value: 'IN', label: 'Lượt xe đến (nhập kho)' },
-  { value: 'OUT', label: 'Lượt xe đi (xuất kho)' },
+  { value: 'IN', label: 'Inbound trips (stock in)' },
+  { value: 'OUT', label: 'Outbound trips (stock out)' },
 ];
 
-const OPEN_LABEL = { IN: 'Chưa thả xong', OUT: 'Chưa rời kho' };
-const CLOSED_LABEL = { IN: 'Đã thả hàng', OUT: 'Đã rời kho' };
+const OPEN_LABEL = { IN: 'Not unloaded yet', OUT: 'Not departed yet' };
+const CLOSED_LABEL = { IN: 'Unloaded', OUT: 'Departed' };
 
 /** Managers follow inbound / outbound trips and the goods on each trip. */
 export default function TripsPage() {
@@ -25,7 +25,7 @@ export default function TripsPage() {
   const trips = data?.filter((trip) => trip.direction === direction);
 
   return (
-    <Card title="Lượt xe đến / đi" extra={<Segmented options={DIRECTIONS} value={direction} onChange={setDirection} />}>
+    <Card title="Arrivals & departures" extra={<Segmented options={DIRECTIONS} value={direction} onChange={setDirection} />}>
       <LoadError error={error} />
       <Table
         rowKey="id"
@@ -35,14 +35,14 @@ export default function TripsPage() {
         scroll={{ x: true }}
         expandable={{ expandedRowRender: (trip) => <LinesTable lines={trip.lines} nameOf={nameOf} /> }}
         columns={[
-          { title: 'Lượt', dataIndex: 'id' },
-          { title: 'Biển số', dataIndex: 'plate' },
-          { title: 'Tài xế', dataIndex: 'driver_name' },
-          ...(direction === 'OUT' ? [{ title: 'Vị trí đích', dataIndex: 'destination' }] : []),
-          { title: 'Số dòng hàng', dataIndex: 'lines', align: 'right', render: (lines) => lines.length },
-          { title: 'Tổng thùng', dataIndex: 'lines', align: 'right', render: totalBoxes, key: 'boxes' },
+          { title: 'Trip', dataIndex: 'id' },
+          { title: 'Plate', dataIndex: 'plate' },
+          { title: 'Driver', dataIndex: 'driver_name' },
+          ...(direction === 'OUT' ? [{ title: 'Destination', dataIndex: 'destination' }] : []),
+          { title: 'Lines', dataIndex: 'lines', align: 'right', render: (lines) => lines.length },
+          { title: 'Total boxes', dataIndex: 'lines', align: 'right', render: totalBoxes, key: 'boxes' },
           {
-            title: 'Tình trạng',
+            title: 'State',
             dataIndex: 'closed_at',
             render: (closedAt) => (closedAt
               ? <Tag>{CLOSED_LABEL[direction]} {formatTime(closedAt)}</Tag>

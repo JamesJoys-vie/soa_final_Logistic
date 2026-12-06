@@ -1,8 +1,8 @@
--- Khởi tạo CSDL cho Request Service (Thành viên C: Nguyễn Đức Hiệu)
+-- Request Service schema (member C: Nguyễn Đức Hiệu)
 PRAGMA journal_mode = WAL;
 PRAGMA busy_timeout = 5000;
 
--- 1. Bảng quản lý yêu cầu xử lý hàng hóa từ nhân viên
+-- 1. Staff requests about goods
 CREATE TABLE IF NOT EXISTS requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     item_id INTEGER NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS requests (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- 2. Bảng lưu vết lịch sử chuyển đổi trạng thái (Audit trail)
+-- 2. Status change history (audit trail)
 CREATE TABLE IF NOT EXISTS request_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     request_id INTEGER NOT NULL,

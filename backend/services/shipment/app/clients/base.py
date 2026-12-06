@@ -43,7 +43,7 @@ class ServiceClient:
         try:
             response = self._http.post(path, json=payload or {}, headers=headers)
         except httpx.TimeoutException as exc:
-            raise UpstreamTimeout(f"{self.target} phản hồi quá hạn", code=f"{self.target.upper()}_TIMEOUT",
+            raise UpstreamTimeout(f"{self.target} timed out", code=f"{self.target.upper()}_TIMEOUT",
                                   details={"path": path}) from exc
         except httpx.TransportError as exc:
             raise self._unavailable(path) from exc
@@ -51,12 +51,12 @@ class ServiceClient:
             return
         if response.status_code == 409:  # a business answer, not an infrastructure failure: no retry
             body = self._error_body(response)
-            raise Conflict(body.get("message", "Xung đột"), code=body.get("code"), details=body.get("details"))
+            raise Conflict(body.get("message", "Conflict"), code=body.get("code"), details=body.get("details"))
         if not response.is_success:
             raise self._unavailable(path, response.status_code)
 
     def _unavailable(self, path: str, status: int | None = None) -> UpstreamError:
-        return UpstreamError(f"Gọi {self.target} không thành công", code=f"{self.target.upper()}_ERROR",
+        return UpstreamError(f"Call to {self.target} failed", code=f"{self.target.upper()}_ERROR",
                              details={"path": path, "status": status})
 
     @staticmethod

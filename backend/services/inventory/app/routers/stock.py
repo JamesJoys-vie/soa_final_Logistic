@@ -4,21 +4,21 @@ from app.security import require_user
 from app.services.inventory_service import InventoryService
 from app.schemas import StockDetailResponse, StockMovementResponse, ItemFlagResponse
 
-# Mọi vai trò đã đăng nhập đều được xem; thiếu người dùng trả 401
+# Any signed-in role may read; no user -> 401
 router = APIRouter(prefix="/stock", tags=["Stock"], dependencies=[Depends(require_user)])
 
-@router.get("", response_model=List[StockDetailResponse], summary="Lấy danh sách tồn kho, tồn dự đoán và tồn khả dụng")
+@router.get("", response_model=List[StockDetailResponse], summary="List on-hand, projected and available stock")
 def get_all_stock():
     return InventoryService.get_all_stock()
 
-@router.get("/movements", response_model=List[StockMovementResponse], summary="Lịch sử biến động nhập/xuất/điều chỉnh kho")
+@router.get("/movements", response_model=List[StockMovementResponse], summary="Stock movement history (in/out/adjustments)")
 def get_movements(limit: int = 50):
     return InventoryService.get_movements(limit)
 
-@router.get("/flags", response_model=List[ItemFlagResponse], summary="Danh sách hàng hóa bị cắm cờ do có vấn đề")
+@router.get("/flags", response_model=List[ItemFlagResponse], summary="Flagged items")
 def get_flags():
     return InventoryService.get_flags()
 
-@router.get("/{item_id}", response_model=StockDetailResponse, summary="Lấy chi tiết tồn kho của một mặt hàng")
+@router.get("/{item_id}", response_model=StockDetailResponse, summary="Stock details for one item")
 def get_stock_by_item(item_id: int):
     return InventoryService.get_stock_by_item(item_id)

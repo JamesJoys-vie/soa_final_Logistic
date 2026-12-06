@@ -23,7 +23,7 @@ def create_app(container: Container | None = None, *, run_workers: bool = True) 
         container.stop()
 
     app = FastAPI(title="Shipment Service", version="1.0.0", lifespan=lifespan,
-                  description="Xe, lượt xe đến/đi và lần gán hàng xuất kho (xác nhận 30 giây, duyệt 2 phút).")
+                  description="Vehicles, trips and outbound assignments (30 s confirmation, 2 min approval).")
     app.state.container = container
     app.add_middleware(RequestIdMiddleware)
     install_error_handlers(app)

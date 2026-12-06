@@ -7,7 +7,7 @@ MAX_PASSWORD_BYTES = 72  # bcrypt cannot use more than 72 bytes (bcrypt 5 reject
 def hash_password(password: str) -> str:
     raw = password.encode("utf-8")
     if len(raw) > MAX_PASSWORD_BYTES:
-        raise ValueError(f"Mật khẩu dài quá {MAX_PASSWORD_BYTES} byte")
+        raise ValueError(f"Password is longer than {MAX_PASSWORD_BYTES} bytes")
     return bcrypt.hashpw(raw, bcrypt.gensalt()).decode("ascii")
 
 

@@ -27,7 +27,7 @@ class UserOut(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    expires_in: int = Field(description="Số giây token còn hiệu lực")
+    expires_in: int = Field(description="Seconds until the token expires")
     user: UserOut
 
 

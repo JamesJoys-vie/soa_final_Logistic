@@ -6,8 +6,8 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      // Mọi API đi qua API Gateway (cổng 8000), giống hệt khi Gateway phục vụ bản build.
-      // Gateway kiểm tra JWT, gắn X-User-* rồi chuyển tiếp tới Auth, Inventory, Shipment, Request.
+      // All API calls go through the API Gateway (port 8000), same as when it serves the build.
+      // The Gateway checks the JWT, sets X-User-* and forwards to Auth, Inventory, Shipment, Request.
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true

@@ -29,26 +29,26 @@ export default function VehiclesPage() {
     <Space>
       {vehicle.next_status && (
         <Popconfirm
-          title={`Chuyển ${vehicle.plate} sang "${VEHICLE_STATUS[vehicle.next_status].label}"?`}
-          okText="Chuyển"
-          cancelText="Hủy"
+          title={`Move ${vehicle.plate} to "${VEHICLE_STATUS[vehicle.next_status].label}"?`}
+          okText="Move"
+          cancelText="Cancel"
           onConfirm={() => moveToNext(vehicle)}
         >
-          <Button size="small">Chuyển sang {VEHICLE_STATUS[vehicle.next_status].label}</Button>
+          <Button size="small">Move to {VEHICLE_STATUS[vehicle.next_status].label}</Button>
         </Popconfirm>
       )}
       {vehicle.status === 'IDLE' && (vehicle.pending_assignment_id
-        ? <Tag color="processing">Đang chờ lần gán #{vehicle.pending_assignment_id}</Tag>
+        ? <Tag color="processing">Waiting on assignment #{vehicle.pending_assignment_id}</Tag>
         : (
           <Button size="small" type="primary" onClick={() => navigate('/shipment/assign', { state: { vehicle_id: vehicle.id } })}>
-            Gán hàng
+            Assign goods
           </Button>
         ))}
     </Space>
   );
 
   return (
-    <Card title="Trạng thái xe" extra={<Segmented options={VEHICLE_GROUPS} value={group} onChange={setGroup} />}>
+    <Card title="Vehicle status" extra={<Segmented options={VEHICLE_GROUPS} value={group} onChange={setGroup} />}>
       <LoadError error={error} />
       <Table
         rowKey="id"
@@ -57,10 +57,10 @@ export default function VehiclesPage() {
         pagination={false}
         scroll={{ x: true }}
         columns={[
-          { title: 'Biển số', dataIndex: 'plate' },
-          { title: 'Tài xế', dataIndex: 'driver_name' },
-          { title: 'Trạng thái', dataIndex: 'status', render: (s) => <StatusTag statuses={VEHICLE_STATUS} value={s} /> },
-          { title: 'Thao tác', render: renderActions },
+          { title: 'Plate', dataIndex: 'plate' },
+          { title: 'Driver', dataIndex: 'driver_name' },
+          { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag statuses={VEHICLE_STATUS} value={s} /> },
+          { title: 'Actions', render: renderActions },
         ]}
       />
     </Card>

@@ -8,9 +8,9 @@ from prometheus_client.core import GaugeMetricFamily
 class Metrics:
     def __init__(self) -> None:
         self.registry = CollectorRegistry()
-        self._assignments = Counter("assignments_total", "Số lần gán theo trạng thái", ["status"],
+        self._assignments = Counter("assignments_total", "Assignments by status", ["status"],
                                     registry=self.registry)
-        self._upstream_errors = Counter("inter_service_errors_total", "Số lỗi khi gọi service khác", ["target"],
+        self._upstream_errors = Counter("inter_service_errors_total", "Errors when calling other services", ["target"],
                                         registry=self.registry)
 
     def assignment_entered(self, status: str) -> None:
@@ -40,4 +40,4 @@ class _VehiclesByStatus:
 
     @staticmethod
     def _family() -> GaugeMetricFamily:
-        return GaugeMetricFamily("vehicles_by_status", "Số xe theo trạng thái", labels=["status"])
+        return GaugeMetricFamily("vehicles_by_status", "Vehicles by status", labels=["status"])

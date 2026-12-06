@@ -29,7 +29,7 @@ def _authorize(verifier, access, authorization: str | None) -> CurrentUser | Non
         return None
     user = verifier.verify(authorization)
     if access != SIGNED_IN and user.role not in access:
-        raise Forbidden("Vai trò không được phép gọi API này",
+        raise Forbidden("Role is not allowed to call this API",
                         details={"role": user.role, "allowed": sorted(access)})
     return user
 
@@ -37,10 +37,10 @@ def _authorize(verifier, access, authorization: str | None) -> CurrentUser | Non
 async def _read_body(request: Request, limit: int) -> bytes:
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
-        raise PayloadTooLarge(f"Body vượt quá {limit} byte")
+        raise PayloadTooLarge(f"Body exceeds {limit} bytes")
     body = b""
     async for chunk in request.stream():
         body += chunk
         if len(body) > limit:
-            raise PayloadTooLarge(f"Body vượt quá {limit} byte")
+            raise PayloadTooLarge(f"Body exceeds {limit} bytes")
     return body

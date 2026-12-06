@@ -15,6 +15,6 @@ USERS = {"MANAGER": "1", "AUTHORIZED_STAFF": "2", "STAFF": "3"}
 if __name__ == "__main__":
     role = sys.argv[1] if len(sys.argv) > 1 else "MANAGER"
     if role not in USERS:
-        sys.exit(f"Vai trò phải là một trong: {', '.join(USERS)}")
+        sys.exit(f"Role must be one of: {', '.join(USERS)}")
     claims = {"sub": USERS[role], "role": role, "exp": int(time.time()) + 8 * 3600}
     print(jwt.encode(claims, os.environ["JWT_SECRET"], algorithm="HS256"))

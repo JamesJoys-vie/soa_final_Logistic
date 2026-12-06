@@ -1,7 +1,7 @@
 /** Error in the team's shared shape: { code, message, details }. */
 export class ApiError extends Error {
   constructor(status, body) {
-    super(body?.message ?? 'Không gọi được máy chủ');
+    super(body?.message ?? 'Cannot reach the server');
     this.status = status;
     this.code = body?.code;
     this.details = body?.details;

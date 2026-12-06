@@ -11,7 +11,7 @@ export function useItems() {
   }, [inventory]);
 
   const nameOf = useCallback(
-    (id) => items.find((item) => item.id === id)?.name ?? `Mặt hàng #${id}`,
+    (id) => items.find((item) => item.id === id)?.name ?? `Item #${id}`,
     [items],
   );
   return { items, nameOf };

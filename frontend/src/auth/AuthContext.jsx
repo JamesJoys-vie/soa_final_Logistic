@@ -4,7 +4,7 @@ import { clearSession, getSession, saveSession } from './session';
 
 const AuthContext = createContext( null );
 
-// Giữ người dùng đang đăng nhập cho toàn bộ ứng dụng: { id, username, fullName, role } hoặc null
+// Current user for the whole app: { id, username, fullName, role } or null
 export function AuthProvider( { children } ) {
 
   const [ session, setSession ] = useState( () => getSession() );
@@ -19,13 +19,13 @@ export function AuthProvider( { children } ) {
     setSession( saveSession( data ) );
   }, [] );
 
-  // API trả 401 ở bất kỳ trang nào: client.js đã xóa phiên, ở đây chỉ cần cập nhật giao diện
+  // Any 401: client.js already cleared the session, just update the UI
   useEffect( () => {
     setUnauthorizedHandler( () => setSession( null ) );
     return () => setUnauthorizedHandler( null );
   }, [] );
 
-  // Tự đăng xuất đúng lúc token hết hạn, kể cả khi người dùng không bấm gì
+  // Sign out exactly when the token expires, even when idle
   useEffect( () => {
     if ( !session ) {
       return undefined;
@@ -45,7 +45,7 @@ export function AuthProvider( { children } ) {
 export function useAuth() {
   const value = useContext( AuthContext );
   if ( !value ) {
-    throw new Error( 'Thiếu AuthProvider' );
+    throw new Error( 'Missing AuthProvider' );
   }
   return value;
 }

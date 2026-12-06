@@ -1,15 +1,15 @@
-﻿# Chạy kịch bản demo qua API Gateway bằng Newman (hoặc Postman CLI).
-#   .\tests\newman\run.ps1                 dùng dữ liệu hiện có
-#   .\tests\newman\run.ps1 -ResetData      xóa backend/data trước, chạy từ seed (nên dùng khi chạy nhiều lần)
-#   .\tests\newman\run.ps1 -Runner postman dùng Postman CLI thay cho Newman
+﻿# Run the demo scenario through the API Gateway with Newman (or Postman CLI).
+#   .\tests\newman\run.ps1                 use the current data
+#   .\tests\newman\run.ps1 -ResetData      wipe backend/data first and start from the seed (best for repeated runs)
+#   .\tests\newman\run.ps1 -Runner postman use Postman CLI instead of Newman
 #
-# Script rút ngắn các hạn cho lần chạy (xác nhận 5 giây, duyệt 8 giây, Treo 10 giây), chạy thư mục "Kịch bản demo",
-# rồi dừng container inventory để chạy thư mục "Inventory dừng" (502 / 504), cuối cùng bật lại inventory
-# và trả các hạn về giá trị trong .env. Kết quả JUnit ghi vào tests/newman/results/.
+# Shortens the deadlines (confirm 5s, approval 8s, suspend 10s), runs the "Demo scenario" folder,
+# stops the inventory container to run "Inventory down" (502 / 504), then restarts inventory
+# and restores the .env deadlines. JUnit results go to tests/newman/results/.
 param(
     [switch]$ResetData,
     [ValidateSet('newman', 'postman')][string]$Runner = 'newman',
-    # File biến môi trường cho Compose; mặc định là .env ở thư mục gốc
+    # Compose env file; defaults to .env in the repo root
     [string]$EnvFile
 )
 $ErrorActionPreference = 'Stop'
@@ -21,19 +21,19 @@ $results = Join-Path $here 'results'
 
 $compose = @('compose')
 if ($EnvFile) { $compose += @('--env-file', (Resolve-Path $EnvFile)) }
-elseif (-not (Test-Path (Join-Path $root '.env'))) { throw 'Thiếu .env: sao chép .env.example thành .env và điền khóa bí mật' }
+elseif (-not (Test-Path (Join-Path $root '.env'))) { throw 'Missing .env: copy .env.example to .env and fill in the secrets' }
 
 function Invoke-Compose {
-    # Docker và Newman in tiến trình ra stderr: với 'Stop', Windows PowerShell 5.1 coi đó là lỗi khi output bị chuyển hướng.
-    # Ở đây chỉ dựa vào mã thoát.
+    # Docker and Newman write progress to stderr, which 'Stop' treats as an error in Windows PowerShell 5.1
+    # when output is redirected. Rely on the exit code instead.
     $ErrorActionPreference = 'Continue'
     & docker @compose @args | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "docker compose $args thất bại" }
+    if ($LASTEXITCODE -ne 0) { throw "docker compose $args failed" }
 }
 
 function Invoke-Collection([string]$folder, [string]$report) {
     $ErrorActionPreference = 'Continue'
-    # Out-Host: in kết quả ra màn hình, không để lẫn vào giá trị trả về của hàm
+    # Out-Host: print output without mixing it into the return value
     if ($Runner -eq 'newman') {
         & newman run $collection -e $environment --folder $folder --reporters 'cli,junit' --reporter-junit-export (Join-Path $results $report) | Out-Host
     } else {
@@ -42,7 +42,7 @@ function Invoke-Collection([string]$folder, [string]$report) {
     return $LASTEXITCODE
 }
 
-# Các hạn ngắn cho lần chạy này: biến của shell được ưu tiên hơn giá trị trong .env
+# Short deadlines for this run: shell variables override .env
 $ttl = @{ ASSIGN_CONFIRM_TTL_SEC = '5'; ASSIGN_APPROVAL_TTL_SEC = '8'; REQUEST_SUSPEND_TTL_SEC = '10' }
 
 Push-Location $root
@@ -53,30 +53,30 @@ try {
     if ($ResetData) {
         Invoke-Compose down
         if (Test-Path 'backend\data') { Remove-Item -Recurse -Force 'backend\data' }
-        Write-Host 'Đã xóa backend/data: chạy từ dữ liệu seed'
+        Write-Host 'Deleted backend/data: running from seed data'
     }
     foreach ($name in $ttl.Keys) { Set-Item "env:$name" $ttl[$name] }
-    # Chỉ cần Gateway và 4 service (Compose tự bật các service mà gateway phụ thuộc)
+    # Only the Gateway and its 4 services are needed (Compose starts its dependencies)
     Invoke-Compose up -d --build --wait gateway
 
-    $demoExit = Invoke-Collection 'Kịch bản demo' 'demo.xml'
+    $demoExit = Invoke-Collection 'Demo scenario' 'demo.xml'
 
     Invoke-Compose stop inventory
     try {
-        $downExit = Invoke-Collection 'Inventory dừng' 'inventory-down.xml'
+        $downExit = Invoke-Collection 'Inventory down' 'inventory-down.xml'
     } finally {
         Invoke-Compose start inventory
     }
 } finally {
     foreach ($name in $ttl.Keys) { Remove-Item "env:$name" -ErrorAction SilentlyContinue }
-    # Trả các hạn về giá trị trong .env (tạo lại shipment và request)
-    try { Invoke-Compose up -d --wait gateway } catch { Write-Warning "Không trả được các hạn về giá trị trong .env: $_" }
+    # Restore the .env deadlines (recreates shipment and request)
+    try { Invoke-Compose up -d --wait gateway } catch { Write-Warning "Could not restore the .env deadlines: $_" }
     Pop-Location
 }
 
 if ($demoExit -eq 0 -and $downExit -eq 0) {
-    Write-Host 'Tất cả kiểm thử đều đạt' -ForegroundColor Green
+    Write-Host 'All tests passed' -ForegroundColor Green
     exit 0
 }
-Write-Host "Có kiểm thử không đạt (kịch bản demo: $demoExit, Inventory dừng: $downExit)" -ForegroundColor Red
+Write-Host "Some tests failed (demo scenario: $demoExit, inventory down: $downExit)" -ForegroundColor Red
 exit 1

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-// Thông báo nổi ở góc phải, tự tắt sau 3 giây
+// Corner toast, auto-hides after 3 seconds
 export default function Toast({ message, onClose }) {
 
   useEffect( () => {

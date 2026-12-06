@@ -6,7 +6,7 @@ from tests.support import AUTHORIZED, MANAGER, OTHER_AUTHORIZED, auth
 LINES = [{"item_id": 3, "boxes": 50}, {"item_id": 1, "boxes": 100}]
 
 
-def create(client, user=MANAGER, vehicle_id=5, lines=LINES, destination="Phường 7, Quận 3"):
+def create(client, user=MANAGER, vehicle_id=5, lines=LINES, destination="Ward 7, District 3"):
     return client.post("/assignments", headers=auth(user),
                        json={"vehicle_id": vehicle_id, "destination": destination, "lines": lines})
 
@@ -97,7 +97,7 @@ def test_manager_confirms(client, inventory):
     assert vehicle(client)["status"] == "WAITING_LOAD"
     trips = client.get("/trips", params={"direction": "OUT"}, headers=auth(MANAGER)).json()
     trip = next(t for t in trips if t["assignment_id"] == assignment["id"])
-    assert trip["destination"] == "Phường 7, Quận 3" and trip["closed_at"] is None
+    assert trip["destination"] == "Ward 7, District 3" and trip["closed_at"] is None
     assert trip["lines"] == sorted(LINES, key=lambda line: line["item_id"])
 
 

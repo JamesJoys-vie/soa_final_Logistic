@@ -1,34 +1,34 @@
 import apiClient from './client';
 
-// Luôn gọi qua API Gateway: apiClient có baseURL '/api', Gateway chuyển /api/inventory/* tới Inventory Service
+// Via the API Gateway: /api/inventory/* goes to the Inventory Service
 const BASE_URL = '/inventory';
 
 export const inventoryApi = {
-  // Lấy danh mục tất cả mặt hàng
+  // All items
   getItems: async () => {
     const res = await apiClient.get(`${BASE_URL}/items`);
     return res.data;
   },
 
-  // Lấy bảng tồn kho kèm tồn dự đoán và khả dụng
+  // Stock with projected and available
   getStock: async () => {
     const res = await apiClient.get(`${BASE_URL}/stock`);
     return res.data;
   },
 
-  // Lấy chi tiết tồn kho 1 mặt hàng
+  // Stock for one item
   getStockItem: async (itemId) => {
     const res = await apiClient.get(`${BASE_URL}/stock/${itemId}`);
     return res.data;
   },
 
-  // Lấy lịch sử biến động kho gần đây
+  // Recent stock movements
   getMovements: async () => {
     const res = await apiClient.get(`${BASE_URL}/stock/movements`);
     return res.data;
   },
 
-  // Lấy danh sách hàng hóa đang bị cắm cờ cảnh báo
+  // Flagged items
   getFlags: async () => {
     const res = await apiClient.get(`${BASE_URL}/stock/flags`);
     return res.data;

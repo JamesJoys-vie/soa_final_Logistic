@@ -1,4 +1,4 @@
-"""Mọi lỗi trả về JSON theo dạng chung của nhóm: { code, message, details } (giống Shipment, Auth và Gateway)."""
+"""Every error is returned as the shared JSON shape { code, message, details }."""
 import logging
 
 from fastapi import FastAPI, Request
@@ -10,7 +10,7 @@ log = logging.getLogger("inventory.errors")
 
 
 def _field_error(error: dict) -> dict:
-    # loc[0] là nơi chứa dữ liệu (body, query, path); phần còn lại là tên trường
+    # loc[0] is the source (body, query, path); the rest is the field name
     message = error["msg"].removeprefix("Value error, ")
     return {"field": ".".join(str(part) for part in error["loc"][1:]), "message": message}
 
@@ -18,14 +18,14 @@ def _field_error(error: dict) -> dict:
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def on_validation_error(_: Request, exc: RequestValidationError):
-        # Dữ liệu sai trả 400 (quy ước API của nhóm), không dùng 422 mặc định của FastAPI
+        # Invalid data returns 400 (team convention) instead of FastAPI's 422
         details = [_field_error(error) for error in exc.errors()]
-        return JSONResponse({"code": "VALIDATION_ERROR", "message": "Dữ liệu không hợp lệ", "details": details},
+        return JSONResponse({"code": "VALIDATION_ERROR", "message": "Invalid data", "details": details},
                             status_code=400)
 
-    @app.exception_handler(HTTPException)  # gồm cả 404 / 405 do router tự sinh
+    @app.exception_handler(HTTPException)  # includes router-generated 404 / 405
     async def on_http_error(_: Request, exc: HTTPException):
-        # HTTPException(detail={"code", "message", "details"?}) được gỡ khỏi lớp "detail" của FastAPI
+        # Unwrap HTTPException(detail={"code", "message", "details"?}) from FastAPI's "detail"
         if isinstance(exc.detail, dict) and "code" in exc.detail:
             body = {"code": exc.detail["code"], "message": exc.detail.get("message", ""),
                     "details": exc.detail.get("details")}
@@ -36,4 +36,4 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def on_unexpected(_: Request, exc: Exception):
         log.error("unhandled error", exc_info=exc)
-        return JSONResponse({"code": "INTERNAL_ERROR", "message": "Lỗi hệ thống", "details": None}, status_code=500)
+        return JSONResponse({"code": "INTERNAL_ERROR", "message": "Internal error", "details": None}, status_code=500)

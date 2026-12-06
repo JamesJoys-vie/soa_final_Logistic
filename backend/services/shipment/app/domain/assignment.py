@@ -45,12 +45,12 @@ class Assignment:
 
     def ensure_withdrawable_by(self, user: CurrentUser) -> None:
         if self.creator_role != Role.AUTHORIZED_STAFF or self.created_by != user.id:
-            raise Forbidden("Chỉ nhân viên có thẩm quyền đã tạo lần gán mới được rút")
+            raise Forbidden("Only the authorized staff who created the assignment can withdraw it")
 
     def conflict(self) -> Conflict:
         """Why a late caller can no longer decide (409)."""
         if not self.is_pending or self.decision is not None:
-            return Conflict("Lần gán đã được quyết định trước đó", code="ASSIGNMENT_ALREADY_DECIDED",
+            return Conflict("Assignment was already decided", code="ASSIGNMENT_ALREADY_DECIDED",
                             details={"assignment_id": self.id, "status": self.status, "decision": self.decision})
-        return Conflict("Lần gán đã hết hạn", code="ASSIGNMENT_EXPIRED",
+        return Conflict("Assignment has expired", code="ASSIGNMENT_EXPIRED",
                         details={"assignment_id": self.id, "expires_at": self.expires_at})

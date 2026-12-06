@@ -1,4 +1,4 @@
-"""Mọi API /requests phải có X-User-Name và X-User-Role hợp lệ do Gateway gắn; thiếu hoặc sai trả 401."""
+"""Every /requests API needs valid Gateway-set X-User-Name and X-User-Role; otherwise 401."""
 import os
 import sys
 import tempfile
@@ -10,8 +10,8 @@ service_root = Path(__file__).resolve().parents[1]
 if str(service_root) not in sys.path:
     sys.path.insert(0, str(service_root))
 
-# Không xóa module app.* đã nạp: nạp lại sẽ đăng ký trùng metric Prometheus.
-# Chạy riêng file này thì dùng CSDL tạm bên dưới; chạy cùng test_request.py thì dùng CSDL tạm của file đó.
+# Keep loaded app.* modules: reloading would re-register Prometheus metrics.
+# Alone, uses the temp DB below; with test_request.py, uses that file's temp DB.
 temp_dir = tempfile.TemporaryDirectory()
 os.environ.setdefault("DB_PATH", str(Path(temp_dir.name) / "test_user_headers.db"))
 os.environ.setdefault("INVENTORY_SERVICE_URL", "http://mock-inventory")
@@ -22,7 +22,7 @@ from app.main import app  # noqa: E402
 
 STAFF = {"X-User-Name": "staff_nam", "X-User-Role": "STAFF"}
 MANAGER = {"X-User-Name": "manager_lan", "X-User-Role": "MANAGER"}
-NEW_REQUEST = {"item_id": 1, "type": "DAMAGED", "content": "Thùng bị móp", "boxes": 1}
+NEW_REQUEST = {"item_id": 1, "type": "DAMAGED", "content": "Box is dented", "boxes": 1}
 
 
 @pytest.fixture(scope="module")
@@ -55,8 +55,8 @@ def test_every_route_rejects_missing_or_invalid_user(client, request_id, headers
         ("get", "/requests", None),
         ("get", f"/requests/{request_id}", None),
         ("post", f"/requests/{request_id}/suspend", None),
-        ("post", f"/requests/{request_id}/approve", {"response_note": "Tiêu hủy"}),
-        ("post", f"/requests/{request_id}/reject", {"response_note": "Không hợp lệ"}),
+        ("post", f"/requests/{request_id}/approve", {"response_note": "Dispose"}),
+        ("post", f"/requests/{request_id}/reject", {"response_note": "Invalid"}),
     ]
     for method, path, body in calls:
         response = client.request(method.upper(), path, json=body, headers=headers)
@@ -90,7 +90,7 @@ def test_health_stays_open(client):
     assert client.get("/health").status_code == 200
 
 
-# --- Xem chi tiết: Nhân viên chỉ xem yêu cầu của mình, Quản lý xem tất cả ---
+# --- Details: staff see their own, manager sees all ---
 
 OTHER_STAFF = {"X-User-Name": "staff_binh", "X-User-Role": "STAFF"}
 OTHER_AUTHORIZED = {"X-User-Name": "auth_staff_an", "X-User-Role": "AUTHORIZED_STAFF"}
@@ -100,7 +100,7 @@ OTHER_AUTHORIZED = {"X-User-Name": "auth_staff_an", "X-User-Role": "AUTHORIZED_S
 def test_other_staff_cannot_read_the_request(client, request_id, headers):
     response = client.get(f"/requests/{request_id}", headers=headers)
     assert response.status_code == 404
-    # Giống hệt yêu cầu không tồn tại, để không lộ là id này có thật
+    # Same as a missing request, so the id's existence isn't leaked
     missing = client.get("/requests/999999", headers=headers)
     assert response.json()["code"] == missing.json()["code"] == "REQUEST_NOT_FOUND"
 
@@ -116,7 +116,7 @@ def test_detail_matches_list_visibility(client, request_id):
     assert request_id not in listed
 
 
-# --- Dạng lỗi chung { code, message, details }; dữ liệu sai trả 400 ---
+# --- Shared error shape { code, message, details }; invalid data returns 400 ---
 
 @pytest.mark.parametrize("action, body", [
     ("approve", {}),
@@ -137,7 +137,7 @@ def test_decision_without_note_gives_400(client, action, body):
 def test_blank_note_message_comes_from_the_validator(client):
     created = client.post("/requests", json=NEW_REQUEST, headers=STAFF).json()
     error = client.post(f"/requests/{created['id']}/approve", json={"response_note": "   "}, headers=MANAGER).json()
-    assert error["details"][0]["message"] == "Chấp thuận bắt buộc phải có chỉ dẫn hoặc lý do cụ thể"
+    assert error["details"][0]["message"] == "Approval requires a specific instruction or reason"
 
 
 def test_errors_use_the_shared_shape(client):

@@ -5,12 +5,12 @@ import tempfile
 from pathlib import Path
 from fastapi import HTTPException
 
-# Thêm đường dẫn service vào sys.path
+# Put the service on sys.path
 service_root = Path(__file__).resolve().parents[1]
 if str(service_root) not in sys.path:
     sys.path.insert(0, str(service_root))
 
-# Thiết lập file CSDL tạm cho test
+# Temporary DB for the tests
 temp_dir = tempfile.TemporaryDirectory()
 temp_db_path = str(Path(temp_dir.name) / "test_inventory.db")
 os.environ["DB_PATH"] = temp_db_path
@@ -28,14 +28,11 @@ from app.schemas import (
 )
 from app.routers.internal import verify_internal_key
 
-# Khởi tạo DB tạm và seed dữ liệu trước khi chạy test
+# Init and seed the temporary DB
 init_db()
 
 def test_items_and_stock_formula():
-    """Kiểm tra danh mục hàng và công thức:
-       - Tồn dự đoán = on_hand + incoming - allocated
-       - Tồn khả dụng = on_hand - allocated - reserved
-    """
+    """Items list and the projected / available stock formulas."""
     items = InventoryService.get_all_items()
     assert len(items) >= 10
 
@@ -49,7 +46,7 @@ def test_items_and_stock_formula():
     assert first["available_stock"] == expected_available
 
 def test_reservation_flow_success():
-    """Kiểm tra luồng giữ chỗ trọn gói thành công và chốt giữ chỗ (commit)"""
+    """Successful all-or-nothing reservation, then commit."""
     item1 = InventoryService.get_stock_by_item(1)
     init_reserved = item1["reserved"]
     init_allocated = item1["allocated"]
@@ -62,16 +59,16 @@ def test_reservation_flow_success():
     res = InventoryService.create_reservation(req)
     assert res["status"] == "ACTIVE"
 
-    # Kiểm tra reserved đã tăng thêm 5
+    # reserved grew by 5
     after = InventoryService.get_stock_by_item(1)
     assert after["reserved"] == init_reserved + 5
 
-    # Idempotent: Gửi lại cùng assignment_id trả về đúng bản ghi không bị cộng dồn
+    # Idempotent: same assignment_id returns the same record, no double count
     retry = InventoryService.create_reservation(req)
     assert retry["status"] == "ACTIVE"
     assert InventoryService.get_stock_by_item(1)["reserved"] == init_reserved + 5
 
-    # Commit giữ chỗ: reserved giảm 5, allocated tăng 5
+    # Commit: reserved -5, allocated +5
     commit_res = InventoryService.commit_reservation(assign_id)
     assert commit_res["status"] == "COMMITTED"
 
@@ -80,7 +77,7 @@ def test_reservation_flow_success():
     assert committed["allocated"] == init_allocated + 5
 
 def test_reservation_insufficient_stock_fails():
-    """Kiểm tra thiếu hàng: bắn HTTPException 409 kèm chi tiết dòng thiếu"""
+    """Shortage raises 409 with the short lines."""
     item2 = InventoryService.get_stock_by_item(2)
     excess_boxes = item2["available_stock"] + 9999
 
@@ -98,7 +95,7 @@ def test_reservation_insufficient_stock_fails():
     assert err["details"][0]["item_id"] == 2
 
 def test_release_reservation():
-    """Kiểm tra nhả giữ chỗ khi lần gán bị từ chối hoặc rút: hoàn lại reserved"""
+    """Release on reject/withdraw returns reserved stock."""
     assign_id = "ASSIGN-RELEASE-001"
     item3 = InventoryService.get_stock_by_item(3)
     init_reserved = item3["reserved"]
@@ -110,18 +107,18 @@ def test_release_reservation():
     InventoryService.create_reservation(req)
     assert InventoryService.get_stock_by_item(3)["reserved"] == init_reserved + 10
 
-    # Nhả giữ chỗ
+    # Release
     rel = InventoryService.release_reservation(assign_id)
     assert rel["status"] == "RELEASED"
     assert InventoryService.get_stock_by_item(3)["reserved"] == init_reserved
 
 def test_receipt_and_departure():
-    """Kiểm tra xe đến thả hàng (incoming -> on_hand) và xe đi rời kho (trừ on_hand và allocated)"""
+    """Receipt (incoming -> on_hand) and departure (deduct on_hand and allocated)."""
     item4 = InventoryService.get_stock_by_item(4)
     init_on_hand = item4["on_hand"]
     init_incoming = item4["incoming"]
 
-    # Xe đến hoàn thành thả hàng 10 thùng
+    # Inbound vehicle unloads 10 boxes
     InventoryService.process_receipt(TripReceiptRequest(
         trip_id="TRIP-IN-001",
         lines=[TripLineItem(item_id=4, boxes=10)]
@@ -130,7 +127,7 @@ def test_receipt_and_departure():
     assert after_rec["on_hand"] == init_on_hand + 10
     assert after_rec["incoming"] == max(0, init_incoming - 10)
 
-    # Xe xuất kho rời khỏi kho 5 thùng
+    # Outbound vehicle leaves with 5 boxes
     init_allocated = after_rec["allocated"]
     InventoryService.process_departure(TripDepartureRequest(
         trip_id="TRIP-OUT-001",
@@ -141,7 +138,7 @@ def test_receipt_and_departure():
     assert after_dep["allocated"] == max(0, init_allocated - 5)
 
 def test_damage_write_off_adjustment():
-    """Kiểm tra điều chỉnh trừ tồn thực tế khi yêu cầu Hỏng hóc được Chấp thuận"""
+    """Approved damage request deducts on-hand stock."""
     item5 = InventoryService.get_stock_by_item(5)
     init_on_hand = item5["on_hand"]
 
@@ -150,13 +147,13 @@ def test_damage_write_off_adjustment():
         item_id=5,
         action="DAMAGE_WRITE_OFF",
         boxes=4,
-        note="Tiêu hủy hàng lỗi theo chỉ dẫn quản lý"
+        note="Dispose of damaged goods per manager instruction"
     ))
     assert adj_res["action"] == "DAMAGE_WRITE_OFF"
     assert InventoryService.get_stock_by_item(5)["on_hand"] == init_on_hand - 4
 
 def test_internal_key_security():
-    """Kiểm tra bảo mật API nội bộ qua header X-Internal-Key"""
+    """Internal API is protected by X-Internal-Key."""
     with pytest.raises(HTTPException) as exc_info:
         verify_internal_key(x_internal_key="wrong_key")
     assert exc_info.value.status_code == 403

@@ -35,7 +35,7 @@ def create_app(store: FakeInventory | None = None, internal_api_key: str | None 
 
     def call(x_internal_key: str | None, action, *args):
         if x_internal_key != key:      # the real Inventory returns 403 for a wrong internal key
-            raise HTTPException(403, detail={"code": "UNAUTHORIZED_SERVICE", "message": "Khóa dịch vụ không hợp lệ"})
+            raise HTTPException(403, detail={"code": "UNAUTHORIZED_SERVICE", "message": "Invalid service key"})
         try:
             action(*args)
         except AppError as exc:        # the real Inventory uses HTTPException, so errors sit in "detail"
@@ -57,7 +57,7 @@ def create_app(store: FakeInventory | None = None, internal_api_key: str | None 
     @app.post("/internal/reservations/{assignment_id}/release")
     def release(assignment_id: str, x_internal_key: str | None = Header(None)):
         if store.status_of(int(assignment_id)) is None and x_internal_key == key:
-            raise HTTPException(404, detail={"code": "RESERVATION_NOT_FOUND", "message": "Không tìm thấy giữ chỗ"})
+            raise HTTPException(404, detail={"code": "RESERVATION_NOT_FOUND", "message": "Reservation not found"})
         call(x_internal_key, store.release, int(assignment_id))
         return {"assignment_id": assignment_id, "status": "RELEASED"}
 

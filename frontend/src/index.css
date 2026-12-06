@@ -1,9 +1,9 @@
 /* ==========================================================================
-   GIAO DIỆN HỆ THỐNG QUẢN LÝ KHO HÀNG (LOGISTICS WAREHOUSE)
-   Tông màu: xanh navy + xanh ngọc + cam nhấn (màu đặc trưng của kho vận)
+   LOGISTICS WAREHOUSE UI
+   Palette: navy + teal with orange accents
    ========================================================================== */
 
-/* 1. Khai báo biến màu dùng chung */
+/* 1. Shared color variables */
 :root {
   --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
@@ -24,19 +24,19 @@
   --purple: #7c3aed;
 }
 
-/* 2. Reset cơ bản */
+/* 2. Basic reset */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-/* Luôn hiện thanh cuộn để 2 trang không bị xô lệch sang trái / phải khi chuyển tab */
+/* Always show the scrollbar so pages don't shift when switching tabs */
 html {
   overflow-y: scroll;
 }
 
-/* 3. Background toàn trang: gradient nhạt + lưới chấm */
+/* 3. Page background: light gradient + dot grid */
 body {
   font-family: var(--font-family);
   color: var(--text-main);
@@ -50,7 +50,7 @@ body {
   background-attachment: fixed;
 }
 
-/* Logo mờ làm hình nền ở góc dưới bên phải */
+/* Faded logo watermark, bottom right */
 body::before {
   content: '';
   position: fixed;
@@ -73,7 +73,7 @@ body::before {
   flex-direction: column;
 }
 
-/* Khung nội dung chung cho cả 2 trang: cùng chiều rộng, cùng lề */
+/* Shared content container: same width and margins */
 .main-container {
   max-width: 1560px;
   width: 100%;
@@ -82,7 +82,7 @@ body::before {
   flex: 1;
 }
 
-/* Các khối trong một trang xếp dọc, cách đều nhau 20px */
+/* Page blocks stacked 20px apart */
 .page-content {
   display: flex;
   flex-direction: column;
@@ -93,17 +93,16 @@ body::before {
   margin-bottom: 0;
 }
 
-/* Nhóm tab / thanh lọc / bảng: cách đều nhau 16px */
+/* Tabs / filters / table spaced 16px apart */
 .tab-section {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* 4. Thanh điều hướng */
-/* Thanh điều hướng chia 3 cột: logo | tab (luôn ở chính giữa) | khu vực người dùng
-   Nhờ vậy khi chiều rộng khu vực bên phải thay đổi (đổi vai trò, đổi ngôn ngữ)
-   thì các tab ở giữa vẫn đứng yên một chỗ */
+/* 4. Navbar */
+/* Three columns: logo | tabs (centered) | user area,
+   so the tabs stay put when the right side changes width */
 .warehouse-navbar {
   background: linear-gradient(90deg, var(--navy) 0%, var(--navy-light) 100%);
   color: #ffffff;
@@ -167,7 +166,7 @@ body::before {
   background: rgba(255, 255, 255, 0.14);
 }
 
-/* Gạch chân cam cho tab đang chọn */
+/* Orange underline on the active tab */
 .nav-tab-button.is-active::after {
   content: '';
   position: absolute;
@@ -186,7 +185,7 @@ body::before {
   gap: 12px;
 }
 
-/* Nút chuyển ngôn ngữ VI | EN */
+/* VI | EN language switch */
 .language-switch {
   display: flex;
   background: rgba(255, 255, 255, 0.12);
@@ -250,7 +249,7 @@ body::before {
   text-overflow: ellipsis;
 }
 
-/* Tab là liên kết (NavLink): bỏ gạch chân mặc định; nhiều tab thì tự xuống dòng */
+/* NavLink tabs: no default underline; wrap when many */
 .navbar-menu-tabs {
   flex-wrap: wrap;
   justify-content: center;
@@ -267,7 +266,7 @@ a.nav-tab-button.is-active::after {
   right: 16px;
 }
 
-/* Người đang đăng nhập: tên ở trên, vai trò ở dưới */
+/* Current user: name above, role below */
 .navbar-user-info {
   display: flex;
   flex-direction: column;
@@ -299,7 +298,7 @@ a.nav-tab-button.is-active::after {
   color: #ffffff;
 }
 
-/* Trang đăng nhập */
+/* Login page */
 .login-screen {
   position: relative;
   z-index: 1;
@@ -352,7 +351,7 @@ a.nav-tab-button.is-active::after {
   margin-bottom: 16px;
 }
 
-/* Màn hình hẹp: quay về bố cục xếp hàng bình thường */
+/* Narrow screens: normal stacked layout */
 @media (max-width: 1250px) {
   .warehouse-navbar {
     display: flex;
@@ -361,7 +360,7 @@ a.nav-tab-button.is-active::after {
   }
 }
 
-/* 5. Banner tiêu đề trang (hero) có hình giá kệ kho hàng */
+/* 5. Page hero banner with warehouse shelving art */
 .page-hero {
   position: relative;
   overflow: hidden;
@@ -377,7 +376,7 @@ a.nav-tab-button.is-active::after {
   box-shadow: 0 10px 28px rgba(19, 78, 138, 0.25);
 }
 
-/* Hình giá kệ kho làm họa tiết nền */
+/* Shelving background pattern */
 .page-hero::after {
   content: '';
   position: absolute;
@@ -417,16 +416,16 @@ a.nav-tab-button.is-active::after {
   gap: 10px;
 }
 
-/* 6. Thẻ thống kê (KPI) có vạch màu bên trái */
+/* 6. KPI cards with a colored left bar */
 .warehouse-stats-grid {
   display: grid;
   gap: 16px;
 }
 
-/* Trang tồn kho: 6 thẻ chia đều 1 hàng (màn rộng) hoặc 2 hàng x 3 thẻ */
+/* Inventory: 6 cards in one row (wide) or 2 x 3 */
 .stats-grid-6 { grid-template-columns: repeat(6, 1fr); }
 
-/* Trang yêu cầu: 4 thẻ chia đều 1 hàng */
+/* Requests: 4 cards in one row */
 .stats-grid-4 { grid-template-columns: repeat(4, 1fr); }
 
 @media (max-width: 1500px) {
@@ -490,7 +489,7 @@ a.nav-tab-button.is-active::after {
   font-weight: 500;
 }
 
-/* 7. Thanh lọc và tìm kiếm */
+/* 7. Filter and search bar */
 .search-filter-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -548,7 +547,7 @@ a.nav-tab-button.is-active::after {
   cursor: pointer;
 }
 
-/* 8. Tab con trong trang tồn kho */
+/* 8. Inventory sub-tabs */
 .sub-tab-group {
   display: flex;
   gap: 4px;
@@ -578,7 +577,7 @@ a.nav-tab-button.is-active::after {
   border-bottom-color: var(--teal);
 }
 
-/* 9. Nút bấm */
+/* 9. Buttons */
 .wms-btn {
   display: inline-flex;
   align-items: center;
@@ -673,7 +672,7 @@ a.nav-tab-button.is-active::after {
   border-radius: 6px;
 }
 
-/* 10. Bảng dữ liệu */
+/* 10. Data tables */
 .warehouse-table-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -694,7 +693,7 @@ a.nav-tab-button.is-active::after {
   font-size: 13.5px;
 }
 
-/* Tiêu đề bảng nền navy */
+/* Navy table header */
 .wms-table th {
   background: var(--navy);
   color: #dbe7f5;
@@ -720,7 +719,7 @@ a.nav-tab-button.is-active::after {
   background: #e8f3f9;
 }
 
-/* Độ rộng tối thiểu của bảng: nhỏ hơn thì cuộn ngang thay vì bị bóp méo */
+/* Minimum table width: scroll horizontally instead of squeezing */
 .wms-table-stock { min-width: 1120px; }
 .wms-table-requests { min-width: 1320px; }
 
@@ -736,7 +735,7 @@ a.nav-tab-button.is-active::after {
 .text-projected { color: var(--green); font-weight: 800; font-size: 14.5px; }
 .text-available { color: var(--blue); font-weight: 800; font-size: 14.5px; }
 
-/* 11. Huy hiệu trạng thái (có chấm màu phía trước) */
+/* 11. Status badges (with a colored dot) */
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -768,7 +767,7 @@ a.nav-tab-button.is-active::after {
   50% { box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12); }
 }
 
-/* 12. Đồng hồ đếm ngược */
+/* 12. Countdown timer */
 .countdown-box {
   display: inline-flex;
   align-items: center;
@@ -797,7 +796,7 @@ a.nav-tab-button.is-active::after {
   50% { opacity: 0.25; }
 }
 
-/* 13. Cửa sổ popup */
+/* 13. Modals */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -862,7 +861,7 @@ a.nav-tab-button.is-active::after {
   gap: 10px;
 }
 
-/* Khối thông tin tóm tắt và các hộp thông báo trong popup */
+/* Modal summary block and notice boxes */
 .info-box {
   background: #f6f9fc;
   border: 1px solid var(--border);
@@ -926,7 +925,7 @@ textarea.form-field-input {
   resize: vertical;
 }
 
-/* 15. Dòng thời gian lịch sử */
+/* 15. History timeline */
 .timeline-track {
   position: relative;
   padding-left: 22px;
@@ -979,7 +978,7 @@ textarea.form-field-input {
 .timeline-step-body { font-size: 12.5px; color: #475569; margin-top: 4px; }
 .timeline-step-note { margin-top: 4px; font-style: italic; color: var(--text-main); }
 
-/* 16. Thông báo nổi (toast) */
+/* 16. Toasts */
 .toast-message {
   position: fixed;
   top: 84px;
@@ -997,14 +996,14 @@ textarea.form-field-input {
 }
 
 /* ==========================================================================
-   17. DROPDOWN TỰ THIẾT KẾ (thay cho thẻ select mặc định)
+   17. CUSTOM DROPDOWN (replaces the native select)
    ========================================================================== */
 .dropdown {
   position: relative;
   display: inline-block;
 }
 
-/* Trong popup: dropdown rộng bằng ô nhập liệu */
+/* In modals: full input width */
 .dropdown-form {
   display: block;
   width: 100%;
@@ -1039,7 +1038,7 @@ textarea.form-field-input {
   text-overflow: ellipsis;
 }
 
-/* Mũi tên vẽ bằng CSS, xoay ngược khi menu đang mở */
+/* CSS arrow, flipped while open */
 .dropdown-arrow {
   flex-shrink: 0;
   width: 7px;
@@ -1056,7 +1055,7 @@ textarea.form-field-input {
   margin-bottom: -2px;
 }
 
-/* Kiểu tối: dùng trên thanh điều hướng */
+/* Dark variant: navbar */
 .dropdown-dark .dropdown-trigger {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1071,7 +1070,7 @@ textarea.form-field-input {
   border-color: var(--orange);
 }
 
-/* Kiểu sáng: dùng trên thanh lọc */
+/* Light variant: filter bar */
 .dropdown-light .dropdown-trigger {
   background: #ffffff;
   border: 1px solid var(--border);
@@ -1079,7 +1078,7 @@ textarea.form-field-input {
   min-width: 210px;
 }
 
-/* Kiểu form: dùng trong popup */
+/* Form variant: modals */
 .dropdown-form .dropdown-trigger {
   height: 44px;
   background: #ffffff;
@@ -1099,7 +1098,7 @@ textarea.form-field-input {
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
 }
 
-/* Menu xổ xuống */
+/* Dropdown menu */
 .dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -1129,7 +1128,7 @@ textarea.form-field-input {
   right: 0;
 }
 
-/* Nút số mặt hàng trong lịch sử nhập / xuất và danh sách xổ ra */
+/* Item-count button in movement history and its popover */
 .item-count-trigger {
   display: inline-flex;
   align-items: center;
@@ -1255,7 +1254,7 @@ textarea.form-field-input {
   color: #0f766e;
 }
 
-/* Dấu tích vẽ bằng CSS ở mục đang chọn */
+/* CSS check mark on the selected option */
 .dropdown-option.is-selected::after {
   content: '';
   position: absolute;

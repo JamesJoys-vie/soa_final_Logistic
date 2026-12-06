@@ -3,7 +3,7 @@ from pathlib import Path
 from app.config import settings
 
 def get_connection() -> sqlite3.Connection:
-    """Tạo kết nối SQLite riêng cho Request Service"""
+    """Open the Request Service SQLite connection."""
     db_file = Path(settings.DB_PATH)
     db_file.parent.mkdir(parents=True, exist_ok=True)
     
@@ -15,10 +15,10 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 def init_db():
-    """Khởi tạo cấu trúc bảng từ init.sql"""
+    """Create tables from init.sql."""
     init_sql_path = Path(__file__).resolve().parents[1] / "init.sql"
     if not init_sql_path.exists():
-        raise FileNotFoundError(f"Không tìm thấy init.sql tại {init_sql_path}")
+        raise FileNotFoundError(f"init.sql not found at {init_sql_path}")
         
     with open(init_sql_path, "r", encoding="utf-8") as f:
         sql_script = f.read()
@@ -26,6 +26,6 @@ def init_db():
     conn = get_connection()
     try:
         conn.executescript(sql_script)
-        print("[Request] CSDL Request Service đã sẵn sàng")
+        print("[Request] Database ready")
     finally:
         conn.close()

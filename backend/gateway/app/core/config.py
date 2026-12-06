@@ -38,9 +38,9 @@ class Settings:
         env = os.environ if env is None else env
         secret = env.get("JWT_SECRET", "")
         if not secret:
-            raise ConfigError("Thiếu biến môi trường bắt buộc: JWT_SECRET")
+            raise ConfigError("Missing required environment variable: JWT_SECRET")
         if len(secret.encode("utf-8")) < MIN_SECRET_BYTES:
-            raise ConfigError(f"JWT_SECRET phải dài ít nhất {MIN_SECRET_BYTES} byte")
+            raise ConfigError(f"JWT_SECRET must be at least {MIN_SECRET_BYTES} bytes")
         upstreams = {name: env.get(f"{name.upper()}_URL", url).rstrip("/")
                      for name, url in _default_upstreams().items()}
         return cls(

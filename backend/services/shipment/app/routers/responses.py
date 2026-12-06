@@ -2,8 +2,8 @@
 from app.schemas.common import ErrorOut
 
 _DESCRIPTIONS = {
-    400: "Dữ liệu sai", 401: "Chưa đăng nhập", 403: "Sai vai trò", 404: "Không tìm thấy",
-    409: "Xung đột trạng thái hoặc thiếu hàng", 502: "Inventory lỗi", 504: "Inventory quá hạn",
+    400: "Invalid data", 401: "Not signed in", 403: "Wrong role", 404: "Not found",
+    409: "Status conflict or insufficient stock", 502: "Inventory error", 504: "Inventory timeout",
 }
 
 

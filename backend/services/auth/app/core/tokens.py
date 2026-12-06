@@ -40,6 +40,6 @@ class TokenService:
                                 options={"require": ["exp", "sub", "role", "username"]})
             return CurrentUser(id=int(claims["sub"]), username=claims["username"], role=Role(claims["role"]))
         except jwt.ExpiredSignatureError as exc:
-            raise Unauthorized("Phiên đăng nhập đã hết hạn", code="TOKEN_EXPIRED") from exc
+            raise Unauthorized("Session has expired", code="TOKEN_EXPIRED") from exc
         except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
-            raise Unauthorized("Token không hợp lệ", code="INVALID_TOKEN") from exc
+            raise Unauthorized("Invalid token", code="INVALID_TOKEN") from exc

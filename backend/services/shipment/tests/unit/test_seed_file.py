@@ -57,4 +57,4 @@ def test_every_status_is_valid_and_idle_vehicles_exist():
 
 def test_five_categories_of_the_assignment():
     assert {item["category"] for item in ITEMS.values()} == {
-        "Quần áo", "Đồ điện tử", "Đồ gia dụng", "Văn phòng phẩm", "Nội thất"}
+        "Clothing", "Electronics", "Home appliances", "Stationery", "Furniture"}

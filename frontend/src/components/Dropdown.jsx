@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// Dropdown tự thiết kế, thay cho thẻ <select> mặc định của trình duyệt
-// - options: danh sách dạng [ { value, label, description } ]
-// - variant: 'dark' (thanh điều hướng) | 'light' (thanh lọc) | 'form' (trong popup)
-// - align: 'left' | 'right' (menu mở sang bên nào)
+// Custom dropdown replacing the native <select>
+// - options: [ { value, label, description } ]
+// - variant: 'dark' (navbar) | 'light' (filter bar) | 'form' (popup)
+// - align: 'left' | 'right' (menu side)
 export default function Dropdown({ value, options, onChange, label, variant = 'light', align = 'left', menuWidth }) {
 
-  // 1. State đóng / mở menu và tham chiếu tới khung dropdown
+  // 1. Open state and container ref
   const [ isOpen, setIsOpen ] = useState( false );
   const wrapperRef = useRef( null );
 
-  // 2. Bấm ra ngoài hoặc nhấn phím Esc thì đóng menu
+  // 2. Close on outside click or Esc
   useEffect( () => {
     const handleClickOutside = ( event ) => {
       if ( wrapperRef.current && !wrapperRef.current.contains( event.target ) ) {
@@ -33,10 +33,10 @@ export default function Dropdown({ value, options, onChange, label, variant = 'l
     };
   }, [] );
 
-  // 3. Tìm lựa chọn đang được chọn (so sánh dạng chuỗi cho chắc chắn)
+  // 3. Current option (compared as strings)
   const selectedOption = options.find( ( option ) => String( option.value ) === String( value ) ) || options[ 0 ];
 
-  // 4. Khi chọn một mục thì báo cho component cha và đóng menu
+  // 4. Notify the parent and close on select
   const handleSelectOption = ( optionValue ) => {
     onChange( optionValue );
     setIsOpen( false );
@@ -45,7 +45,7 @@ export default function Dropdown({ value, options, onChange, label, variant = 'l
   return (
     <div className = { `dropdown dropdown-${ variant }` } ref = { wrapperRef }>
 
-      {/* Nút bấm hiển thị lựa chọn hiện tại */}
+      {/* Trigger showing the current option */}
       <button
         type = "button"
         className = { `dropdown-trigger ${ isOpen ? 'is-open' : '' }` }
@@ -58,7 +58,7 @@ export default function Dropdown({ value, options, onChange, label, variant = 'l
         <span className = "dropdown-arrow" />
       </button>
 
-      {/* Danh sách các lựa chọn */}
+      {/* Options */}
       { isOpen && (
         <ul
           className = { `dropdown-menu menu-align-${ align }` }

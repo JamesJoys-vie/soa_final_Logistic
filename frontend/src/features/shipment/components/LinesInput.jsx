@@ -9,23 +9,23 @@ export default function LinesInput({ items }) {
         <>
           {fields.map(({ key, name }) => (
             <Space key={key} align="baseline" wrap>
-              <Form.Item name={[name, 'item_id']} rules={[{ required: true, message: 'Chọn mặt hàng' }]}>
+              <Form.Item name={[name, 'item_id']} rules={[{ required: true, message: 'Select an item' }]}>
                 <Select
                   showSearch
                   optionFilterProp="label"
-                  placeholder="Mặt hàng"
+                  placeholder="Item"
                   style={{ width: 280 }}
                   options={items.map((item) => ({ value: item.id, label: `${item.name} (${item.sku})` }))}
                 />
               </Form.Item>
-              <Form.Item name={[name, 'boxes']} rules={[{ required: true, message: 'Nhập số thùng' }]}>
-                <InputNumber min={1} precision={0} placeholder="Số thùng" />
+              <Form.Item name={[name, 'boxes']} rules={[{ required: true, message: 'Enter the number of boxes' }]}>
+                <InputNumber min={1} precision={0} placeholder="Boxes" />
               </Form.Item>
-              {fields.length > 1 && <MinusCircleOutlined aria-label="Xóa dòng" onClick={() => remove(name)} />}
+              {fields.length > 1 && <MinusCircleOutlined aria-label="Remove line" onClick={() => remove(name)} />}
             </Space>
           ))}
           <Form.Item>
-            <Button type="dashed" icon={<PlusOutlined />} onClick={() => add()}>Thêm dòng hàng</Button>
+            <Button type="dashed" icon={<PlusOutlined />} onClick={() => add()}>Add line</Button>
           </Form.Item>
         </>
       )}

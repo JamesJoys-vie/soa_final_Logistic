@@ -1,10 +1,10 @@
 import apiClient from './client';
 
-// Luôn gọi qua API Gateway: apiClient có baseURL '/api', Gateway chuyển /api/requests/* tới Request Service
+// Via the API Gateway: /api/requests/* goes to the Request Service
 const BASE_URL = '/requests';
 
 export const requestApi = {
-  // Lấy danh sách yêu cầu (Nhân viên: của mình, Quản lý: tất cả)
+  // List requests (staff: own, manager: all)
   getRequests: async (filters = {}) => {
     const params = new URLSearchParams();
     if (filters.status) params.append('status', filters.status);
@@ -15,25 +15,25 @@ export const requestApi = {
     return res.data;
   },
 
-  // Chi tiết yêu cầu + lịch sử
+  // Request details + history
   getRequestById: async (id) => {
     const res = await apiClient.get(`${BASE_URL}/${id}`);
     return res.data;
   },
 
-  // Nhân viên tạo yêu cầu xử lý mới
+  // Staff creates a request
   createRequest: async (payload) => {
     const res = await apiClient.post(BASE_URL, payload);
     return res.data;
   },
 
-  // Quản lý chuyển sang trạng thái Treo (hạn 4 giờ)
+  // Manager suspends (4-hour deadline)
   suspendRequest: async (id, note) => {
     const res = await apiClient.post(`${BASE_URL}/${id}/suspend`, { note });
     return res.data;
   },
 
-  // Quản lý Chấp thuận yêu cầu (Bắt buộc có chỉ dẫn / lý do)
+  // Manager approves (instruction / reason required)
   approveRequest: async (id, responseNote) => {
     const res = await apiClient.post(`${BASE_URL}/${id}/approve`, {
       response_note: responseNote
@@ -41,7 +41,7 @@ export const requestApi = {
     return res.data;
   },
 
-  // Quản lý Từ chối yêu cầu (Bắt buộc có lý do)
+  // Manager rejects (reason required)
   rejectRequest: async (id, responseNote) => {
     const res = await apiClient.post(`${BASE_URL}/${id}/reject`, {
       response_note: responseNote

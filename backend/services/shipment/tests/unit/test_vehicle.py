@@ -13,7 +13,7 @@ ALLOWED = {(S.ARRIVING, S.WAITING_UNLOAD), (S.WAITING_UNLOAD, S.UNLOADING), (S.U
 
 
 def vehicle(status: VehicleStatus) -> Vehicle:
-    return Vehicle(1, "51C-123.45", "Tài xế", status)
+    return Vehicle(1, "51C-123.45", "Driver", status)
 
 
 @pytest.mark.parametrize(("source", "target"), list(itertools.product(S, S)))

@@ -13,41 +13,41 @@ from app.schemas import (
 )
 
 def verify_internal_key(x_internal_key: Optional[str] = Header(None)):
-    """Xác thực khóa bảo mật giữa các microservices nội bộ"""
-    # compare_digest: thời gian so sánh không phụ thuộc vào số ký tự đúng
+    """Verify the internal service key."""
+    # compare_digest: constant-time comparison
     if not x_internal_key or not hmac.compare_digest(x_internal_key.encode(), settings.INTERNAL_API_KEY.encode()):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"code": "UNAUTHORIZED_SERVICE", "message": "Truy cập API nội bộ bị từ chối: Khóa dịch vụ không hợp lệ"}
+            detail={"code": "UNAUTHORIZED_SERVICE", "message": "Internal API access denied: invalid service key"}
         )
 
-# Kiểm tra khóa ở mức router: chạy trước khi đọc body, nên thiếu khóa luôn trả 403 (không lộ cấu trúc body qua lỗi 422)
+# Router-level key check runs before body parsing, so a missing key is always 403 (no body shape leaked via 422)
 router = APIRouter(
     prefix="/internal",
     tags=["Internal APIs (Shipment & Request Calls)"],
     dependencies=[Depends(verify_internal_key)]
 )
 
-@router.post("/reservations", response_model=ReservationResponse, summary="Giữ chỗ hàng trọn gói cho lần gán")
+@router.post("/reservations", response_model=ReservationResponse, summary="Reserve all lines for an assignment")
 def create_reservation(data: ReservationCreateRequest):
     return InventoryService.create_reservation(data)
 
-@router.post("/reservations/{assignment_id}/commit", summary="Chốt giữ chỗ: reserved chuyển sang allocated")
+@router.post("/reservations/{assignment_id}/commit", summary="Commit reservation: reserved -> allocated")
 def commit_reservation(assignment_id: str):
     return InventoryService.commit_reservation(assignment_id)
 
-@router.post("/reservations/{assignment_id}/release", summary="Nhả giữ chỗ: hoàn lại reserved")
+@router.post("/reservations/{assignment_id}/release", summary="Release reservation: return reserved")
 def release_reservation(assignment_id: str):
     return InventoryService.release_reservation(assignment_id)
 
-@router.post("/receipts", summary="Xe lượt đến thả xong: incoming chuyển sang on_hand")
+@router.post("/receipts", summary="Inbound trip unloaded: incoming -> on_hand")
 def process_receipt(data: TripReceiptRequest):
     return InventoryService.process_receipt(data)
 
-@router.post("/departures", summary="Xe rời kho: trừ allocated và on_hand")
+@router.post("/departures", summary="Vehicle departed: deduct allocated and on_hand")
 def process_departure(data: TripDepartureRequest):
     return InventoryService.process_departure(data)
 
-@router.post("/adjustments", summary="Điều chỉnh tồn khi yêu cầu xử lý được Chấp thuận")
+@router.post("/adjustments", summary="Adjust stock when a request is approved")
 def process_adjustment(data: AdjustmentRequest):
     return InventoryService.process_adjustment(data)

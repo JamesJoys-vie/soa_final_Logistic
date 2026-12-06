@@ -19,7 +19,7 @@ export default function Countdown({ assignment, onExpire }) {
     <Progress
       percent={(remaining / total) * 100}
       status={remaining <= 10 ? 'exception' : 'active'}
-      format={() => `${Math.ceil(remaining)} giây`}
+      format={() => `${Math.ceil(remaining)} s`}
     />
   );
 }

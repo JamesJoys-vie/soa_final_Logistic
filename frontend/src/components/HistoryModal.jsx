@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 
-// Popup lịch sử chuyển đổi trạng thái của một yêu cầu (timeline)
+// Request status history popup (timeline)
 export default function HistoryModal({ isOpen, onClose, request }) {
 
   const { t, tNote } = useLanguage();
@@ -14,7 +14,7 @@ export default function HistoryModal({ isOpen, onClose, request }) {
     <div className = "modal-overlay" onClick = { onClose }>
       <div className = "modal-dialog" onClick = { ( event ) => event.stopPropagation() }>
 
-        {/* Tiêu đề */}
+        {/* Title */}
         <div className = "modal-header-bar">
           <div className = "modal-header-title">{ t( 'history.title', { id: request.id } ) }</div>
           <button className = "modal-close-icon" onClick = { onClose }>&times;</button>
@@ -22,7 +22,7 @@ export default function HistoryModal({ isOpen, onClose, request }) {
 
         <div className = "modal-content-body">
 
-          {/* Thông tin vắn tắt */}
+          {/* Summary */}
           <div className = "info-box">
             <div>
               <strong>{ t( 'history.item' ) }:</strong> #{ request.item_id }
@@ -41,7 +41,7 @@ export default function HistoryModal({ isOpen, onClose, request }) {
             { t( 'history.steps' ) }
           </div>
 
-          {/* Danh sách các bước */}
+          {/* Steps */}
           { historyList.length === 0 ? (
             <div className = "cell-empty">{ t( 'history.empty' ) }</div>
           ) : (

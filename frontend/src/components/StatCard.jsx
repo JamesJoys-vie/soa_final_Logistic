@@ -1,6 +1,6 @@
 import React from 'react';
 
-// Thẻ chỉ số (KPI): màu của vạch bên trái cho biết loại số liệu
+// KPI card: the left bar color marks the metric type
 export default function StatCard({ label, value, subtext, color = 'blue' }) {
   return (
     <div className = { `kpi-card kpi-${ color }` }>

@@ -50,7 +50,7 @@ class FakeInventory(InventoryGateway):
             if status == "ACTIVE":
                 return
             if status is not None:
-                raise Conflict(f"Lần gán {assignment_id} đã ở trạng thái {status}", code="ASSIGNMENT_ALREADY_PROCESSED")
+                raise Conflict(f"Assignment {assignment_id} is already {status}", code="ASSIGNMENT_ALREADY_PROCESSED")
             missing = []
             for line in sorted(lines, key=lambda x: x.item_id):
                 available = max(0, self.available(line.item_id))
@@ -58,7 +58,7 @@ class FakeInventory(InventoryGateway):
                     missing.append({"item_id": line.item_id, "requested": line.boxes, "available": available,
                                     "missing": line.boxes - available})
             if missing:
-                raise Conflict("Không đủ tồn kho khả dụng để thực hiện giữ chỗ trọn gói",
+                raise Conflict("Not enough available stock to reserve all lines",
                                code="STOCK_INSUFFICIENT", details=missing)
             for line in lines:
                 self.reserved[line.item_id] += line.boxes
@@ -68,11 +68,11 @@ class FakeInventory(InventoryGateway):
         with self._online():
             status = self.status_of(assignment_id)
             if status is None:
-                raise NotFound("Không tìm thấy giữ chỗ", code="RESERVATION_NOT_FOUND")
+                raise NotFound("Reservation not found", code="RESERVATION_NOT_FOUND")
             if status == "COMMITTED":
                 return
             if status != "ACTIVE":
-                raise Conflict(f"Không thể chốt giữ chỗ ở trạng thái {status}", code="INVALID_STATUS")
+                raise Conflict(f"Cannot commit a reservation in status {status}", code="INVALID_STATUS")
             lines = self.reservations[assignment_id][1]
             for line in lines:
                 self.reserved[line.item_id] -= line.boxes
@@ -85,7 +85,7 @@ class FakeInventory(InventoryGateway):
             if status is None or status == "RELEASED":  # never reserved: real API gives 404, client treats it as done
                 return
             if status != "ACTIVE":
-                raise Conflict(f"Không thể nhả giữ chỗ ở trạng thái {status}", code="INVALID_STATUS")
+                raise Conflict(f"Cannot release a reservation in status {status}", code="INVALID_STATUS")
             lines = self.reservations[assignment_id][1]
             for line in lines:
                 self.reserved[line.item_id] -= line.boxes
@@ -113,5 +113,5 @@ class FakeInventory(InventoryGateway):
 
     def _online(self) -> threading.Lock:
         if self.is_down:
-            raise UpstreamError("Inventory giả lập đang tắt", code="INVENTORY_ERROR")
+            raise UpstreamError("Fake Inventory is down", code="INVENTORY_ERROR")
         return self._lock

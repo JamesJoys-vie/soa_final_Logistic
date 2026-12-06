@@ -1,17 +1,17 @@
 export const VEHICLE_STATUS = {
-  ARRIVING: { label: 'Đang đến', color: 'blue' },
-  WAITING_UNLOAD: { label: 'Chờ thả hàng', color: 'geekblue' },
-  UNLOADING: { label: 'Đang thả hàng', color: 'purple' },
-  IDLE: { label: 'Đang trống', color: 'green' },
-  WAITING_LOAD: { label: 'Chờ tải hàng', color: 'gold' },
-  LOADING: { label: 'Đang tải hàng', color: 'orange' },
-  DEPARTED: { label: 'Đã rời kho', color: 'default' },
+  ARRIVING: { label: 'Arriving', color: 'blue' },
+  WAITING_UNLOAD: { label: 'Waiting to unload', color: 'geekblue' },
+  UNLOADING: { label: 'Unloading', color: 'purple' },
+  IDLE: { label: 'Idle', color: 'green' },
+  WAITING_LOAD: { label: 'Waiting to load', color: 'gold' },
+  LOADING: { label: 'Loading', color: 'orange' },
+  DEPARTED: { label: 'Departed', color: 'default' },
 };
 
 // The three display groups are three filters on one vehicle table.
 export const VEHICLE_GROUPS = [
-  { value: 'ALL', label: 'Tất cả' },
-  { value: 'INBOUND', label: 'Lượt đến' },
-  { value: 'IDLE', label: 'Đang trống tại kho' },
-  { value: 'OUTBOUND', label: 'Lượt đi' },
+  { value: 'ALL', label: 'All' },
+  { value: 'INBOUND', label: 'Inbound' },
+  { value: 'IDLE', label: 'Idle at warehouse' },
+  { value: 'OUTBOUND', label: 'Outbound' },
 ];

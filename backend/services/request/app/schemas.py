@@ -3,44 +3,44 @@ from typing import List, Optional
 from enum import Enum
 
 class RequestType(str, Enum):
-    DAMAGED = "DAMAGED"             # Hỏng hóc
-    SLOW_MOVING = "SLOW_MOVING"     # Hàng tồn quá lâu
-    NO_OUTBOUND = "NO_OUTBOUND"     # Không có lượt xuất kho
-    OTHER = "OTHER"                 # Khác
+    DAMAGED = "DAMAGED"             # Damaged
+    SLOW_MOVING = "SLOW_MOVING"     # Slow moving
+    NO_OUTBOUND = "NO_OUTBOUND"     # No outbound
+    OTHER = "OTHER"                 # Other
 
 class RequestStatus(str, Enum):
-    PENDING = "PENDING"             # Chờ xử lý (khởi tạo mặc định)
-    SUSPENDED = "SUSPENDED"         # Treo (hạn 4 giờ)
-    APPROVED = "APPROVED"           # Chấp thuận
-    REJECTED = "REJECTED"           # Từ chối
+    PENDING = "PENDING"             # Pending (initial)
+    SUSPENDED = "SUSPENDED"         # Suspended (4-hour deadline)
+    APPROVED = "APPROVED"           # Approved
+    REJECTED = "REJECTED"           # Rejected
 
 class RequestCreate(BaseModel):
-    item_id: int = Field(..., gt=0, description="Mã mặt hàng cần xử lý")
-    type: RequestType = Field(..., description="Loại yêu cầu: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER")
-    content: str = Field(..., min_length=3, description="Nội dung mô tả ngắn gọn vấn đề")
-    boxes: Optional[int] = Field(0, ge=0, description="Số thùng liên quan (ví dụ số thùng hỏng)")
+    item_id: int = Field(..., gt=0, description="Affected item ID")
+    type: RequestType = Field(..., description="Request type: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER")
+    content: str = Field(..., min_length=3, description="Short description of the issue")
+    boxes: Optional[int] = Field(0, ge=0, description="Boxes involved (e.g. damaged boxes)")
 
 class RequestSuspend(BaseModel):
-    note: Optional[str] = Field(None, description="Ghi chú khi chuyển sang trạng thái Treo")
+    note: Optional[str] = Field(None, description="Note when suspending")
 
 class RequestApprove(BaseModel):
-    response_note: str = Field(..., min_length=1, description="Chỉ dẫn hoặc lý do phê duyệt (bắt buộc)")
+    response_note: str = Field(..., min_length=1, description="Approval instruction or reason (required)")
     
     @field_validator("response_note")
     @classmethod
     def validate_not_blank(cls, v: str) -> str:
         if not v or not v.strip():
-            raise ValueError("Chấp thuận bắt buộc phải có chỉ dẫn hoặc lý do cụ thể")
+            raise ValueError("Approval requires a specific instruction or reason")
         return v.strip()
 
 class RequestReject(BaseModel):
-    response_note: str = Field(..., min_length=1, description="Lý do từ chối yêu cầu (bắt buộc)")
+    response_note: str = Field(..., min_length=1, description="Rejection reason (required)")
 
     @field_validator("response_note")
     @classmethod
     def validate_not_blank(cls, v: str) -> str:
         if not v or not v.strip():
-            raise ValueError("Từ chối bắt buộc phải có lý do cụ thể")
+            raise ValueError("Rejection requires a specific reason")
         return v.strip()
 
 class RequestHistoryResponse(BaseModel):

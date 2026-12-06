@@ -23,10 +23,10 @@ def load_seed_users(path: str) -> list[dict]:
     for user in users:
         missing = [name for name in REQUIRED_FIELDS if not user.get(name)]
         if missing:
-            raise SeedError(f"users[{user.get('id')}] thiếu trường: {', '.join(missing)}")
+            raise SeedError(f"users[{user.get('id')}] is missing fields: {', '.join(missing)}")
         Role(user["role"])  # raises ValueError on an unknown role
         if not user["password_hash"].startswith("$2"):
-            raise SeedError(f"users[{user['id']}] phải lưu bcrypt hash, không lưu mật khẩu gốc")
+            raise SeedError(f"users[{user['id']}] must store a bcrypt hash, not the plain password")
     return users
 
 

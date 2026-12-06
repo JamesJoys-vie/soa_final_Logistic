@@ -1,20 +1,18 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 
-// Nút hiển thị số mặt hàng, bấm vào thì xổ ra danh sách mã mặt hàng
-// - lines: danh sách dạng [ { key, item_id, label, boxes } ] (boxes không bắt buộc)
-// - countLabel: chữ trên nút (vd: "3 mặt hàng")
-// - title: tiêu đề của danh sách
-// - boxUnit: đơn vị thùng
-// Danh sách dùng position: fixed để không bị bảng (overflow) che mất
+// Item-count button that pops up the item list
+// - lines: [ { key, item_id, label, boxes } ] (boxes optional)
+// - countLabel: button text (e.g. "3 items"); title: list title; boxUnit: box unit label
+// The list is position: fixed so table overflow doesn't clip it
 export default function ItemListPopover({ lines, countLabel, title, boxUnit }) {
 
-  // 1. State đóng / mở và vị trí của danh sách
+  // 1. Open state and position
   const [ position, setPosition ] = useState( null );
   const buttonRef = useRef( null );
   const panelRef = useRef( null );
   const isOpen = position !== null;
 
-  // 2. Bấm ra ngoài, nhấn Esc, cuộn trang hoặc đổi kích thước cửa sổ thì đóng
+  // 2. Close on outside click, Esc, scroll or resize
   useEffect( () => {
     if ( !isOpen ) return undefined;
 
@@ -48,7 +46,7 @@ export default function ItemListPopover({ lines, countLabel, title, boxUnit }) {
     };
   }, [ isOpen ] );
 
-  // 3. Bấm nút: tính vị trí ngay dưới nút rồi mở, bấm lần nữa thì đóng
+  // 3. Toggle: open just below the button
   const handleToggle = () => {
     if ( isOpen ) {
       setPosition( null );
@@ -58,7 +56,7 @@ export default function ItemListPopover({ lines, countLabel, title, boxUnit }) {
     setPosition( { top: rect.bottom + 6, left: rect.left, anchorTop: rect.top, checked: false } );
   };
 
-  // 4. Sau khi hiện: nếu tràn mép dưới thì lật lên trên nút, tràn mép phải thì dịch sang trái
+  // 4. Flip above if it overflows the bottom, shift left if it overflows the right
   useLayoutEffect( () => {
     if ( !position || position.checked || !panelRef.current ) return;
     const panel = panelRef.current.getBoundingClientRect();

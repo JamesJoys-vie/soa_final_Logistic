@@ -5,11 +5,11 @@ from pathlib import Path
 from app.config import settings
 
 def get_connection() -> sqlite3.Connection:
-    """Tạo kết nối SQLite riêng cho Inventory Service, cấu hình WAL và timeout"""
+    """Open the Inventory SQLite connection (WAL, busy timeout)."""
     db_file = Path(settings.DB_PATH)
     db_file.parent.mkdir(parents=True, exist_ok=True)
     
-    # isolation_level=None để kiểm soát thủ công các transaction BEGIN IMMEDIATE
+    # isolation_level=None: transactions are managed manually with BEGIN IMMEDIATE
     conn = sqlite3.connect(str(db_file), timeout=10.0, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL;")
@@ -18,10 +18,10 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 def init_db():
-    """Khởi tạo cấu trúc bảng từ init.sql và seed dữ liệu nếu bảng trống"""
+    """Create tables from init.sql and load the seed when empty."""
     init_sql_path = Path(__file__).resolve().parents[1] / "init.sql"
     if not init_sql_path.exists():
-        raise FileNotFoundError(f"Không tìm thấy init.sql tại {init_sql_path}")
+        raise FileNotFoundError(f"init.sql not found at {init_sql_path}")
         
     with open(init_sql_path, "r", encoding="utf-8") as f:
         sql_script = f.read()
@@ -30,12 +30,12 @@ def init_db():
     try:
         conn.executescript(sql_script)
 
-        # CSDL tạo từ bản cũ chưa có cột item_flags.boxes thì bổ sung (CREATE TABLE IF NOT EXISTS không tự thêm)
+        # Older DBs lack item_flags.boxes; CREATE TABLE IF NOT EXISTS won't add it
         flag_columns = {r["name"] for r in conn.execute("PRAGMA table_info(item_flags)").fetchall()}
         if "boxes" not in flag_columns:
             conn.execute("ALTER TABLE item_flags ADD COLUMN boxes INTEGER NOT NULL DEFAULT 0")
 
-        # Kiểm tra xem đã có dữ liệu items chưa, nếu chưa thì nạp từ seed.json
+        # Load items from seed.json if the table is empty
         cursor = conn.execute("SELECT COUNT(*) as count FROM items")
         row = cursor.fetchone()
         if row and row["count"] == 0:
@@ -63,10 +63,10 @@ def init_db():
                             )
                         )
                     conn.execute("COMMIT")
-                    print(f"[Inventory] Đã khởi tạo {len(items)} mặt hàng mẫu từ seed.json")
+                    print(f"[Inventory] Seeded {len(items)} items from seed.json")
     except Exception as e:
         conn.execute("ROLLBACK")
-        print(f"[Inventory] Lỗi khi khởi tạo CSDL: {e}")
+        print(f"[Inventory] DB init failed: {e}")
         raise e
     finally:
         conn.close()

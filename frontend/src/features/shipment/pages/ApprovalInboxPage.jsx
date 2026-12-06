@@ -27,7 +27,7 @@ export default function ApprovalInboxPage() {
     try {
       await shipment[action](assignment.id);
     } catch (e) {
-      if (e.isWaitingForInventory) message.info('Đã ghi nhận. Inventory chưa phản hồi, hệ thống đang gọi lại');
+      if (e.isWaitingForInventory) message.info('Recorded. Inventory has not responded yet, retrying');
       else message.warning(e.message);
     }
     setBusyId(null);
@@ -40,14 +40,14 @@ export default function ApprovalInboxPage() {
       <List.Item
         key={assignment.id}
         actions={[
-          <Button key="confirm" type="primary" disabled={locked} onClick={() => decide(assignment, 'confirm')}>Chấp thuận</Button>,
-          <Button key="reject" danger disabled={locked} onClick={() => decide(assignment, 'reject')}>Từ chối</Button>,
+          <Button key="confirm" type="primary" disabled={locked} onClick={() => decide(assignment, 'confirm')}>Approve</Button>,
+          <Button key="reject" danger disabled={locked} onClick={() => decide(assignment, 'reject')}>Reject</Button>,
         ]}
       >
         <Space direction="vertical" style={{ width: '100%' }}>
-          <span><b>#{assignment.id}</b> <AssignmentSummary assignment={assignment} />. Người tạo: #{assignment.created_by}</span>
+          <span><b>#{assignment.id}</b> <AssignmentSummary assignment={assignment} />. Created by: #{assignment.created_by}</span>
           {assignment.decision
-            ? <Tag color="processing">Đã quyết định, đang chờ Inventory</Tag>
+            ? <Tag color="processing">Decided, waiting for Inventory</Tag>
             : <Countdown assignment={assignment} onExpire={reload} />}
           <LinesTable lines={assignment.lines} nameOf={nameOf} />
         </Space>
@@ -57,11 +57,11 @@ export default function ApprovalInboxPage() {
 
   return (
     <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      <Card title="Chờ duyệt (quá 2 phút sẽ tự động chấp thuận)">
+      <Card title="Awaiting approval (auto-approved after 2 minutes)">
         <LoadError error={error} />
-        {inbox.length ? <List dataSource={inbox} renderItem={renderPending} /> : <Empty description="Không có lần gán chờ duyệt" />}
+        {inbox.length ? <List dataSource={inbox} renderItem={renderPending} /> : <Empty description="No assignments awaiting approval" />}
       </Card>
-      <Card title="Đã xử lý">
+      <Card title="Processed">
         <Table
           rowKey="id"
           size="small"
@@ -70,13 +70,13 @@ export default function ApprovalInboxPage() {
           scroll={{ x: true }}
           columns={[
             { title: '#', dataIndex: 'id' },
-            { title: 'Xe', dataIndex: 'plate' },
-            { title: 'Vị trí đích', dataIndex: 'destination' },
-            { title: 'Trạng thái', dataIndex: 'status', render: (s) => <StatusTag statuses={ASSIGNMENT_STATUS} value={s} /> },
-            { title: 'Người quyết định', dataIndex: 'decided_by', render: (id) => (id ? `#${id}` : '(trống)') },
-            { title: 'Loại duyệt', dataIndex: 'approval_type', render: (type) => APPROVAL_TYPE[type] ?? '' },
-            { title: 'Chịu trách nhiệm', dataIndex: 'responsible_user', render: (id) => (id ? `#${id}` : '') },
-            { title: 'Lúc', dataIndex: 'decided_at', render: formatTime },
+            { title: 'Vehicle', dataIndex: 'plate' },
+            { title: 'Destination', dataIndex: 'destination' },
+            { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag statuses={ASSIGNMENT_STATUS} value={s} /> },
+            { title: 'Decided by', dataIndex: 'decided_by', render: (id) => (id ? `#${id}` : '(none)') },
+            { title: 'Approval type', dataIndex: 'approval_type', render: (type) => APPROVAL_TYPE[type] ?? '' },
+            { title: 'Responsible', dataIndex: 'responsible_user', render: (id) => (id ? `#${id}` : '') },
+            { title: 'At', dataIndex: 'decided_at', render: formatTime },
           ]}
         />
       </Card>

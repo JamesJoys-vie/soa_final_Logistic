@@ -32,7 +32,7 @@ export default function AssignPage() {
       const assignment = await shipment.createAssignment(values);
       if (user.role === ROLES.MANAGER) setConfirming(assignment);
       else {
-        message.success(`Đã gửi lần gán #${assignment.id} chờ quản lý duyệt`);
+        message.success(`Assignment #${assignment.id} sent for manager approval`);
         navigate('/shipment/my-assignments');
       }
     } catch (error) {
@@ -47,20 +47,20 @@ export default function AssignPage() {
   const onDecided = (assignment) => {
     setConfirming(null);
     if (assignment.status === 'CONFIRMED') {
-      message.success(`Lần gán #${assignment.id} có hiệu lực, xe ${assignment.plate} chuyển sang Chờ tải hàng`);
+      message.success(`Assignment #${assignment.id} is in effect, vehicle ${assignment.plate} is now Waiting to load`);
       navigate('/shipment/vehicles');
     } else {
-      message.warning(`Lần gán #${assignment.id} bị từ chối. Có thể đổi vị trí đích hoặc chỉnh hàng rồi gán lại`);
+      message.warning(`Assignment #${assignment.id} was rejected. Change the destination or goods and assign again`);
       reload();
     }
   };
 
   return (
-    <Card title="Gán hàng xuất kho">
+    <Card title="Assign outbound goods">
       <Form form={form} layout="vertical" onFinish={submit} initialValues={{ lines: [{}], ...draft }} style={{ maxWidth: 640 }}>
-        <Form.Item name="vehicle_id" label="Xe đang trống" rules={[{ required: true, message: 'Chọn xe' }]}>
+        <Form.Item name="vehicle_id" label="Idle vehicle" rules={[{ required: true, message: 'Select a vehicle' }]}>
           <Select
-            placeholder="Chọn xe"
+            placeholder="Select a vehicle"
             loading={!idleVehicles}
             options={idleVehicles?.map((vehicle) => ({
               value: vehicle.id,
@@ -69,15 +69,15 @@ export default function AssignPage() {
             }))}
           />
         </Form.Item>
-        <Form.Item name="destination" label="Vị trí đích" rules={[{ required: true, whitespace: true, message: 'Nhập vị trí đích' }]}>
+        <Form.Item name="destination" label="Destination" rules={[{ required: true, whitespace: true, message: 'Enter the destination' }]}>
           <Input />
         </Form.Item>
-        <Form.Item label="Hàng gán (thùng)" required>
+        <Form.Item label="Goods (boxes)" required>
           <LinesInput items={items} />
         </Form.Item>
         {shortages && <Form.Item><ShortageAlert shortages={shortages} nameOf={nameOf} /></Form.Item>}
         <Button type="primary" htmlType="submit" loading={submitting}>
-          {user.role === ROLES.MANAGER ? 'Gán hàng' : 'Gửi yêu cầu duyệt'}
+          {user.role === ROLES.MANAGER ? 'Assign' : 'Request approval'}
         </Button>
       </Form>
       {confirming && <ConfirmAssignmentModal assignment={confirming} nameOf={nameOf} onDone={onDecided} />}

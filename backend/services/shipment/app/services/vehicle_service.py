@@ -34,7 +34,7 @@ class VehicleService:
         with self._uow.read() as uow:
             vehicle = uow.vehicles.get(vehicle_id)
         if vehicle is None:
-            raise NotFound("Không tìm thấy xe", details={"vehicle_id": vehicle_id})
+            raise NotFound("Vehicle not found", details={"vehicle_id": vehicle_id})
         vehicle.ensure_can_move_to(target)
         effect = self._stock_effects.get((vehicle.status, target))
         trip = effect(vehicle_id) if effect else None
@@ -42,7 +42,7 @@ class VehicleService:
         now = self._clock.now_iso()
         with self._uow.transaction() as uow:
             if not uow.vehicles.move(vehicle_id, vehicle.status, target, changed_by=user.id, now=now):
-                raise Conflict("Trạng thái xe đã bị người khác thay đổi", code="VEHICLE_STATUS_CHANGED",
+                raise Conflict("Vehicle status was changed by someone else", code="VEHICLE_STATUS_CHANGED",
                                details={"vehicle_id": vehicle_id, "expected": vehicle.status})
             if trip:
                 uow.trips.close(trip.id, now)
@@ -62,6 +62,6 @@ class VehicleService:
         with self._uow.read() as uow:
             trip = uow.trips.find_open(vehicle_id, direction)
         if trip is None:
-            raise Conflict("Xe không có lượt đang mở", code="NO_OPEN_TRIP",
+            raise Conflict("Vehicle has no open trip", code="NO_OPEN_TRIP",
                            details={"vehicle_id": vehicle_id, "direction": direction})
         return trip

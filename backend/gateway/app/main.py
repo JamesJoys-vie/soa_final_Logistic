@@ -84,4 +84,4 @@ def _install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def on_unexpected(_: Request, exc: Exception):
         logging.getLogger("gateway.errors").error("unhandled error", exc_info=exc)
-        return JSONResponse({"code": "INTERNAL_ERROR", "message": "Lỗi hệ thống", "details": None}, status_code=500)
+        return JSONResponse({"code": "INTERNAL_ERROR", "message": "Internal error", "details": None}, status_code=500)

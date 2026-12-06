@@ -86,7 +86,7 @@ class SlowInventory(FakeInventory):
 
     def reserve(self, assignment_id, lines):
         super().reserve(assignment_id, lines)
-        raise UpstreamTimeout("quá hạn", code="INVENTORY_TIMEOUT")
+        raise UpstreamTimeout("timed out", code="INVENTORY_TIMEOUT")
 
 
 def test_reservation_with_lost_response_is_released(tmp_path, clock):

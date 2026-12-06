@@ -10,30 +10,30 @@ import ActionRequestModal from '../components/ActionRequestModal';
 import HistoryModal from '../components/HistoryModal';
 import Dropdown from '../components/Dropdown';
 
-// Trang quản lý yêu cầu xử lý hàng hóa
+// Requests page
 export default function RequestsPage({ userRole, username }) {
 
   const { t, tItem, tNote } = useLanguage();
 
-  // 1. State lưu dữ liệu
+  // 1. Data
   const [ requestList, setRequestList ] = useState( [] );
   const [ itemList, setItemList ] = useState( [] );
   const [ isLoading, setIsLoading ] = useState( true );
   const [ errorMessage, setErrorMessage ] = useState( null );
   const [ toastMessage, setToastMessage ] = useState( '' );
 
-  // State bộ lọc
+  // Filters
   const [ filterStatus, setFilterStatus ] = useState( '' );
   const [ filterType, setFilterType ] = useState( '' );
 
-  // State các popup
+  // Popups
   const [ isCreateOpen, setIsCreateOpen ] = useState( false );
   const [ actionModalState, setActionModalState ] = useState({ isOpen: false, request: null, type: 'APPROVE' });
   const [ historyModalState, setHistoryModalState ] = useState({ isOpen: false, request: null });
 
   const isManager = userRole === 'MANAGER';
 
-  // 2. Lấy danh sách yêu cầu và danh mục mặt hàng
+  // 2. Load requests and items
   const loadRequestsData = async () => {
     try {
       setIsLoading( true );
@@ -47,27 +47,27 @@ export default function RequestsPage({ userRole, username }) {
       setRequestList( requestsData );
       setItemList( itemsData );
     } catch ( error ) {
-      console.error( 'Lỗi tải danh sách yêu cầu:', error );
+      console.error( 'Failed to load requests:', error );
       setErrorMessage( t( 'error.loadRequests' ) );
     } finally {
       setIsLoading( false );
     }
   };
 
-  // Tự tải lại mỗi 4 giây để cập nhật trạng thái và đồng hồ
+  // Reload every 4 seconds to refresh statuses and timers
   useEffect( () => {
     loadRequestsData();
     const refreshTimer = setInterval( loadRequestsData, 4000 );
     return () => clearInterval( refreshTimer );
   }, [ filterStatus, filterType, userRole ] );
 
-  // 3. Thống kê theo 4 trạng thái
+  // 3. Counts per status
   const countPending = requestList.filter( ( r ) => r.status === 'PENDING' ).length;
   const countSuspended = requestList.filter( ( r ) => r.status === 'SUSPENDED' ).length;
   const countApproved = requestList.filter( ( r ) => r.status === 'APPROVED' ).length;
   const countRejected = requestList.filter( ( r ) => r.status === 'REJECTED' ).length;
 
-  // 4. Mở các popup
+  // 4. Popup openers
   const handleOpenActionModal = ( request, actionType ) => {
     setActionModalState({ isOpen: true, request: request, type: actionType });
   };
@@ -76,7 +76,7 @@ export default function RequestsPage({ userRole, username }) {
     setHistoryModalState({ isOpen: true, request: request });
   };
 
-  // Lấy tên mặt hàng theo item_id (đã dịch theo ngôn ngữ đang chọn)
+  // Item name by item_id (translated)
   const getProductDisplay = ( itemId ) => {
     const found = itemList.find( ( i ) => i.id === itemId );
     if ( !found ) {
@@ -85,7 +85,7 @@ export default function RequestsPage({ userRole, username }) {
     return `[${ found.sku }] ${ tItem( found.sku, found.name ) }`;
   };
 
-  // 5. Huy hiệu trạng thái
+  // 5. Status badge
   const getStatusPillClass = ( status ) => {
     if ( status === 'PENDING' ) return 'pill-pending';
     if ( status === 'SUSPENDED' ) return 'pill-suspended';
@@ -93,7 +93,7 @@ export default function RequestsPage({ userRole, username }) {
     return 'pill-rejected';
   };
 
-  // Màu chữ cho từng loại vấn đề
+  // Text color per issue type
   const typeColors = {
     DAMAGED: '#dc2626',
     SLOW_MOVING: '#d97706',
@@ -103,7 +103,7 @@ export default function RequestsPage({ userRole, username }) {
 
   return (
     <div className = "page-content">
-      {/* Banner tiêu đề */}
+      {/* Header banner */}
       <div className = "page-hero">
         <div>
           <h1 className = "page-main-title">{ t( 'requests.title' ) }</h1>
@@ -125,7 +125,7 @@ export default function RequestsPage({ userRole, username }) {
         <div className = "notice-box notice-error">{ errorMessage }</div>
       ) }
 
-      {/* 4 thẻ thống kê theo trạng thái */}
+      {/* 4 status KPI cards */}
       <div className = "warehouse-stats-grid stats-grid-4">
         <StatCard
           label = { t( 'reqkpi.pending' ) }
@@ -153,10 +153,10 @@ export default function RequestsPage({ userRole, username }) {
         />
       </div>
 
-      {/* Nhóm thanh lọc và bảng dữ liệu */}
+      {/* Filters and table */}
       <div className = "tab-section">
 
-      {/* Bộ lọc */}
+      {/* Filters */}
       <div className = "search-filter-card">
         <div className = "filter-left-group">
           <Dropdown
@@ -194,7 +194,7 @@ export default function RequestsPage({ userRole, username }) {
         </div>
       </div>
 
-      {/* Bảng yêu cầu */}
+      {/* Requests table */}
       <div className = "warehouse-table-card">
         <div className = "table-responsive-box">
           <table className = "wms-table wms-table-requests">
@@ -241,7 +241,7 @@ export default function RequestsPage({ userRole, username }) {
                       </span>
                     </td>
 
-                    {/* Đếm ngược hạn treo 4 giờ */}
+                    {/* 4-hour suspend countdown */}
                     <td>
                       { item.status === 'SUSPENDED' && item.suspend_deadline ? (
                         <CountdownTimer deadline = { item.suspend_deadline } onExpire = { loadRequestsData } />
@@ -250,7 +250,7 @@ export default function RequestsPage({ userRole, username }) {
                       ) }
                     </td>
 
-                    {/* Chỉ dẫn / phản hồi của quản lý */}
+                    {/* Manager's instruction / reply */}
                     <td style = {{ maxWidth: '240px' }}>
                       { item.response_note ? (
                         <div style = {{ fontSize: '12.5px' }}>
@@ -263,7 +263,7 @@ export default function RequestsPage({ userRole, username }) {
 
                     <td className = "cell-muted">{ item.created_by }</td>
 
-                    {/* Nút thao tác */}
+                    {/* Actions */}
                     <td className = "cell-center" style = {{ whiteSpace: 'nowrap' }}>
                       <button
                         className = "wms-btn wms-btn-outline wms-btn-sm"
@@ -273,7 +273,7 @@ export default function RequestsPage({ userRole, username }) {
                         { t( 'btn.history' ) }
                       </button>
 
-                      {/* Chỉ quản lý mới thấy nút duyệt, và chỉ khi yêu cầu chưa kết thúc */}
+                      {/* Review buttons: manager only, while the request is open */}
                       { isManager && ( item.status === 'PENDING' || item.status === 'SUSPENDED' ) && (
                         <>
                           { item.status === 'PENDING' && (
@@ -313,7 +313,7 @@ export default function RequestsPage({ userRole, username }) {
 
       </div>
 
-      {/* Popup tạo yêu cầu mới */}
+      {/* Create-request popup */}
       <CreateRequestModal
         isOpen = { isCreateOpen }
         onClose = { () => setIsCreateOpen( false ) }
@@ -324,7 +324,7 @@ export default function RequestsPage({ userRole, username }) {
         } }
       />
 
-      {/* Popup xử lý của quản lý */}
+      {/* Manager action popup */}
       <ActionRequestModal
         isOpen = { actionModalState.isOpen }
         onClose = { () => setActionModalState({ isOpen: false, request: null, type: 'APPROVE' }) }
@@ -336,7 +336,7 @@ export default function RequestsPage({ userRole, username }) {
         } }
       />
 
-      {/* Popup lịch sử */}
+      {/* History popup */}
       <HistoryModal
         isOpen = { historyModalState.isOpen }
         onClose = { () => setHistoryModalState({ isOpen: false, request: null }) }

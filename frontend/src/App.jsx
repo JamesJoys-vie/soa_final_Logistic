@@ -12,8 +12,8 @@ import InventoryPage from './pages/InventoryPage';
 import LoginPage from './pages/LoginPage';
 import RequestsPage from './pages/RequestsPage';
 
-// Các route sau khi đăng nhập. Route Shipment lọc theo vai trò trong token:
-// vai trò không được vào thì route không tồn tại và quay về trang Tồn kho (Gateway cũng chặn ở phía server)
+// Signed-in routes. Shipment routes are filtered by the token's role; disallowed ones
+// don't exist and fall back to Inventory (the Gateway also blocks them server-side)
 function AppRoutes() {
 
   const { user } = useAuth();
@@ -36,7 +36,7 @@ function AppRoutes() {
   );
 }
 
-// Component gốc: Ant Design theo ngôn ngữ đang chọn và màu chủ đạo của giao diện, router, đăng nhập
+// Root: Ant Design locale and theme, router, auth
 export default function App() {
 
   const { language } = useLanguage();

@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-# Đảm bảo đường dẫn gốc của service được đưa vào sys.path để chạy được dù gọi từ thư mục gốc hay bên trong service
+# Put the service root on sys.path so it runs from the repo root or the service folder
 SERVICE_ROOT = Path(__file__).resolve().parent.parent
 if str(SERVICE_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVICE_ROOT))
@@ -19,12 +19,12 @@ from app.routers import items, stock, internal
 from app.error_handlers import install_error_handlers
 
 # --- Prometheus Metrics ---
-HTTP_REQUESTS_TOTAL = Counter("http_requests_total", "Tổng số request HTTP", ["method", "endpoint", "status"])
-STOCK_ON_HAND_GAUGE = Gauge("stock_on_hand", "Số lượng tồn thực tế theo từng danh mục hàng hóa", ["category"])
-RESERVATION_FAILURES_TOTAL = Counter("reservation_failures_total", "Tổng số lần giữ chỗ thất bại do thiếu hàng")
+HTTP_REQUESTS_TOTAL = Counter("http_requests_total", "Total HTTP requests", ["method", "endpoint", "status"])
+STOCK_ON_HAND_GAUGE = Gauge("stock_on_hand", "On-hand stock per category", ["category"])
+RESERVATION_FAILURES_TOTAL = Counter("reservation_failures_total", "Reservations failed due to insufficient stock")
 
 def update_inventory_metrics():
-    """Cập nhật Gauge tồn thực tế theo danh mục cho Prometheus"""
+    """Refresh the on-hand-per-category gauge for Prometheus."""
     try:
         conn = get_connection()
         cur = conn.execute("""
@@ -37,20 +37,20 @@ def update_inventory_metrics():
             STOCK_ON_HAND_GAUGE.labels(category=row["category"]).set(row["total_on_hand"] or 0)
         conn.close()
     except Exception as e:
-        print(f"[Inventory Metrics] Lỗi cập nhật metric: {e}")
+        print(f"[Inventory Metrics] Metric update failed: {e}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Khởi tạo CSDL và seed dữ liệu khi khởi động
-    print("[Inventory] Đang khởi tạo CSDL và kiểm tra dữ liệu...")
+    # Init DB and seed on startup
+    print("[Inventory] Initializing DB and checking data...")
     init_db()
     update_inventory_metrics()
     yield
-    print("[Inventory] Đang dừng service...")
+    print("[Inventory] Shutting down...")
 
 app = FastAPI(
-    title="Inventory Service - Dịch vụ Tồn kho",
-    description="Quản lý tồn kho thực tế, tồn dự đoán, giữ chỗ nguyên tử cho lần gán và điều chỉnh hàng hóa.",
+    title="Inventory Service",
+    description="On-hand and projected stock, atomic reservations for assignments, and stock adjustments.",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -64,14 +64,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Lỗi trả về dạng chung { code, message, details }; dữ liệu sai trả 400
+# Errors use { code, message, details }; invalid data returns 400
 install_error_handlers(app)
 
-# Gắn Prometheus ASGI App vào /metrics
+# Prometheus metrics at /metrics
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
 
-# Đăng ký các routers
+# Routers
 app.include_router(items.router)
 app.include_router(stock.router)
 app.include_router(internal.router)
@@ -84,14 +84,14 @@ async def metrics_middleware(request: Request, call_next):
         endpoint=request.url.path,
         status=response.status_code
     ).inc()
-    # Nếu là lỗi 409 ở API giữ chỗ, tăng metric reservation_failures_total
+    # Count 409s from the reservation API in reservation_failures_total
     if request.url.path == "/internal/reservations" and response.status_code == 409:
         RESERVATION_FAILURES_TOTAL.inc()
     return response
 
-@app.get("/health", summary="Kiểm tra tình trạng sức khỏe dịch vụ")
+@app.get("/health", summary="Service health check")
 def health_check():
-    """API health check cho Docker và API Gateway"""
+    """Health check for Docker and the API Gateway."""
     try:
         conn = get_connection()
         conn.execute("SELECT 1")

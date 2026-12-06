@@ -8,8 +8,8 @@ export default function LinesTable({ lines, nameOf }) {
       pagination={false}
       dataSource={lines}
       columns={[
-        { title: 'Mặt hàng', dataIndex: 'item_id', render: nameOf },
-        { title: 'Số thùng', dataIndex: 'boxes', align: 'right' },
+        { title: 'Item', dataIndex: 'item_id', render: nameOf },
+        { title: 'Boxes', dataIndex: 'boxes', align: 'right' },
       ]}
     />
   );

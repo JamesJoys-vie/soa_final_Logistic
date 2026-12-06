@@ -16,13 +16,13 @@ class AuthService:
         # Always run bcrypt, so an unknown username is not faster than a wrong password.
         valid = verify_password(password, user.password_hash if user else DUMMY_HASH)
         if user is None or not valid:
-            raise Unauthorized("Sai tên đăng nhập hoặc mật khẩu", code="INVALID_CREDENTIALS")
+            raise Unauthorized("Wrong username or password", code="INVALID_CREDENTIALS")
         return self._tokens.issue(user), user
 
     def me(self, current: CurrentUser) -> User:
         user = self._users.find_by_id(current.id)
         if user is None:  # token is valid but the account no longer exists
-            raise Unauthorized("Tài khoản không còn tồn tại", code="USER_NOT_FOUND")
+            raise Unauthorized("Account no longer exists", code="USER_NOT_FOUND")
         return user
 
     def list_users(self) -> list[User]:

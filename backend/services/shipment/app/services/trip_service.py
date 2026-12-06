@@ -17,5 +17,5 @@ class TripService:
         with self._uow.read() as uow:
             trip = uow.trips.get(trip_id)
         if trip is None:
-            raise NotFound("Không tìm thấy lượt xe", details={"trip_id": trip_id})
+            raise NotFound("Trip not found", details={"trip_id": trip_id})
         return trip

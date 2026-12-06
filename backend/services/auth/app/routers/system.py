@@ -7,7 +7,7 @@ from app.routers.deps import ContainerDep
 router = APIRouter(tags=["System"])
 
 
-@router.get("/health", summary="Kiểm tra sức khỏe (Docker healthcheck)")
+@router.get("/health", summary="Health check (Docker healthcheck)")
 def health(container: ContainerDep):
     if container.db.is_up():
         return {"status": "ok", "service": "auth"}

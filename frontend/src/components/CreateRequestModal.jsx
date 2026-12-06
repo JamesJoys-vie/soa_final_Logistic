@@ -4,12 +4,12 @@ import Dropdown from './Dropdown';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getErrorText } from '../utils/errorHelper';
 
-// Popup tạo yêu cầu xử lý hàng hóa (dành cho nhân viên)
+// Staff popup to create a request
 export default function CreateRequestModal({ isOpen, onClose, items, defaultItemId, onSuccess }) {
 
   const { t, tItem, tCategory } = useLanguage();
 
-  // 1. State lưu thông tin biểu mẫu
+  // 1. Form state
   const [ itemId, setItemId ] = useState( defaultItemId || ( items[ 0 ]?.id || items[ 0 ]?.item_id || '' ) );
   const [ requestType, setRequestType ] = useState( 'DAMAGED' );
   const [ boxCount, setBoxCount ] = useState( 1 );
@@ -19,11 +19,10 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
 
   if ( !isOpen ) return null;
 
-  // Mặt hàng đang chọn: nếu chưa chọn thì lấy mặt hàng đầu tiên trong danh sách
-  // (danh sách có thể tải về sau khi popup được tạo)
+  // Selected item, defaulting to the first one (the list may load after the popup mounts)
   const selectedItemId = itemId || defaultItemId || items[ 0 ]?.id || items[ 0 ]?.item_id || '';
 
-  // 2. Gửi yêu cầu lên backend
+  // 2. Submit
   const handleSubmitForm = async ( event ) => {
     event.preventDefault();
 
@@ -43,7 +42,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
         content: problemContent.trim()
       });
 
-      // Xóa nội dung cũ để lần mở sau là form trống
+      // Reset so the next open starts empty
       setProblemContent( '' );
       setBoxCount( 1 );
       onSuccess();
@@ -59,7 +58,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
     <div className = "modal-overlay" onClick = { onClose }>
       <div className = "modal-dialog" onClick = { ( event ) => event.stopPropagation() }>
 
-        {/* Tiêu đề */}
+        {/* Title */}
         <div className = "modal-header-bar">
           <div className = "modal-header-title">{ t( 'create.title' ) }</div>
           <button className = "modal-close-icon" onClick = { onClose }>&times;</button>
@@ -72,7 +71,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
               <div className = "notice-box notice-error">{ errorMessage }</div>
             ) }
 
-            {/* Chọn mặt hàng */}
+            {/* Item */}
             <div className = "form-field-group">
               <label className = "form-field-label">{ t( 'create.item' ) }</label>
               <Dropdown
@@ -86,7 +85,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
               />
             </div>
 
-            {/* Loại vấn đề */}
+            {/* Issue type */}
             <div className = "form-field-group">
               <label className = "form-field-label">{ t( 'create.type' ) }</label>
               <Dropdown
@@ -102,7 +101,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
               />
             </div>
 
-            {/* Số thùng */}
+            {/* Boxes */}
             <div className = "form-field-group">
               <label className = "form-field-label">{ t( 'create.boxes' ) }</label>
               <input
@@ -115,7 +114,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
               <div className = "form-field-hint">{ t( 'create.boxesHint' ) }</div>
             </div>
 
-            {/* Nội dung mô tả */}
+            {/* Description */}
             <div className = "form-field-group">
               <label className = "form-field-label">{ t( 'create.content' ) }</label>
               <textarea

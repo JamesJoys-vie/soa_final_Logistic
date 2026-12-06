@@ -6,7 +6,7 @@ export default function ShortageAlert({ shortages, nameOf }) {
     <Alert
       type="error"
       showIcon
-      message="Không đủ hàng khả dụng, cả lượt gán bị từ chối"
+      message="Not enough available stock, the whole assignment was rejected"
       description={
         <Table
           size="small"
@@ -14,10 +14,10 @@ export default function ShortageAlert({ shortages, nameOf }) {
           pagination={false}
           dataSource={shortages}
           columns={[
-            { title: 'Mặt hàng', dataIndex: 'item_id', render: nameOf },
-            { title: 'Cần', dataIndex: 'requested', align: 'right' },
-            { title: 'Còn khả dụng', dataIndex: 'available', align: 'right' },
-            { title: 'Thiếu', dataIndex: 'missing', align: 'right' },
+            { title: 'Item', dataIndex: 'item_id', render: nameOf },
+            { title: 'Requested', dataIndex: 'requested', align: 'right' },
+            { title: 'Available', dataIndex: 'available', align: 'right' },
+            { title: 'Missing', dataIndex: 'missing', align: 'right' },
           ]}
         />
       }

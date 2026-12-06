@@ -4,7 +4,7 @@ import App from './App';
 import { LanguageProvider } from './i18n/LanguageContext';
 import './index.css';
 
-// Bọc App trong LanguageProvider để toàn bộ component dùng được tính năng đổi ngôn ngữ
+// LanguageProvider makes the language switch available app-wide
 ReactDOM.createRoot( document.getElementById( 'root' ) ).render(
   <React.StrictMode>
     <LanguageProvider>

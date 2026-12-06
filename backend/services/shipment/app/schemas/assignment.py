@@ -8,21 +8,21 @@ from app.schemas.common import LineSchema, PositiveInt
 
 class AssignmentIn(BaseModel):
     vehicle_id: PositiveInt
-    destination: str = Field(description="Vị trí đích")
+    destination: str = Field(description="Destination")
     lines: list[LineSchema] = Field(min_length=1)
 
     @field_validator("destination")
     @classmethod
     def _not_blank(cls, value: str) -> str:
         if not value.strip():
-            raise ValueError("Vị trí đích không được để trống")
+            raise ValueError("Destination must not be blank")
         return value.strip()
 
     @field_validator("lines")
     @classmethod
     def _unique_items(cls, value: list[LineSchema]) -> list[LineSchema]:
         if len({line.item_id for line in value}) != len(value):
-            raise ValueError("Mỗi mặt hàng chỉ xuất hiện một dòng")
+            raise ValueError("Each item may appear in only one line")
         return value
 
     def to_lines(self) -> list[LineItem]:
@@ -39,8 +39,8 @@ class AssignmentOut(BaseModel):
     status: AssignmentStatus
     created_at: str
     expires_at: str
-    server_time: str = Field(description="Giờ server, để frontend đếm ngược không phụ thuộc đồng hồ máy người dùng")
-    decision: Decision | None = Field(description="Khác null khi status = PENDING: đã quyết định, đang chờ Inventory")
+    server_time: str = Field(description="Server time, so the frontend countdown does not rely on the user's clock")
+    decision: Decision | None = Field(description="Non-null while status = PENDING: decided, waiting for Inventory")
     decided_by: str | None
     decided_at: str | None
     approval_type: ApprovalType | None

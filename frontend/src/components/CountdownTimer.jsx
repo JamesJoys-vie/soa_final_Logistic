@@ -1,26 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 
-// Đồng hồ đếm ngược hạn Treo 4 giờ (cập nhật mỗi giây)
+// Countdown to the 4-hour suspend deadline (ticks every second)
 export default function CountdownTimer({ deadline, onExpire }) {
 
   const { t } = useLanguage();
 
-  // State lưu thời gian còn lại
+  // Time left
   const [ timeLeft, setTimeLeft ] = useState( null );
 
   useEffect( () => {
     if ( !deadline ) return;
 
-    // Tính khoảng cách từ bây giờ đến hạn chót
+    // Time from now to the deadline
     const calculateTimeRemaining = () => {
-      // Chuỗi thời gian SQLite dạng "2026-11-27 01:00:00" (giờ UTC)
+      // SQLite timestamp like "2026-11-27 01:00:00" (UTC)
       const formattedDate = deadline.replace( ' ', 'T' ) + ( deadline.includes( 'Z' ) ? '' : 'Z' );
       const targetTime = new Date( formattedDate ).getTime();
       const currentTime = new Date().getTime();
       const differenceMs = targetTime - currentTime;
 
-      // Đã quá hạn
+      // Expired
       if ( differenceMs <= 0 ) {
         setTimeLeft( 0 );
         if ( onExpire ) {
@@ -55,7 +55,7 @@ export default function CountdownTimer({ deadline, onExpire }) {
     return <span>{ t( 'countdown.calculating' ) }</span>;
   }
 
-  // Dưới 1 tiếng thì chuyển sang màu đỏ cảnh báo
+  // Red under 1 hour
   const isUrgent = timeLeft.totalSeconds < 3600;
 
   return (

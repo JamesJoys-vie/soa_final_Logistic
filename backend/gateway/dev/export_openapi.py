@@ -68,11 +68,11 @@ def public_path(service: str, path: str, method: str):
 
 def roles_text(access) -> tuple[str, list[str]]:
     if access == PUBLIC:
-        return "Không cần đăng nhập.", []
+        return "No sign-in required.", []
     if access == SIGNED_IN:
-        return "Mọi vai trò đã đăng nhập.", ["MANAGER", "AUTHORIZED_STAFF", "STAFF"]
+        return "Any signed-in role.", ["MANAGER", "AUTHORIZED_STAFF", "STAFF"]
     roles = sorted(str(r) for r in access)
-    return "Chỉ vai trò: " + ", ".join(roles) + ".", roles
+    return "Roles only: " + ", ".join(roles) + ".", roles
 
 
 def rename_refs(node, prefix: str):
@@ -107,9 +107,9 @@ def gateway_spec(specs: dict[str, dict]) -> dict:
                 text, roles = roles_text(route.access)
                 op["tags"] = [SERVICES[service]]
                 op["operationId"] = f"{service}_{op.get('operationId', method + path)}"
-                op["description"] = (op.get("description", "") + f"\n\n**Gateway** cho qua: {text} Chuyển tới "
-                                     f"`{method.upper()} {path}` của {SERVICES[service]} Service. Service có thể "
-                                     "giới hạn thêm theo thao tác (403).").strip()
+                op["description"] = (op.get("description", "") + f"\n\n**Gateway** lets through: {text} Forwards to "
+                                     f"`{method.upper()} {path}` of {SERVICES[service]} Service. The service may "
+                                     "narrow it further per operation (403).").strip()
                 op["x-gateway-roles"] = roles  # who passes the gateway; the service may narrow it further
                 op["parameters"] = [p for p in op.get("parameters", [])
                                     if not (p.get("in") == "header" and p["name"].lower() in GATEWAY_HEADERS)]
@@ -118,31 +118,31 @@ def gateway_spec(specs: dict[str, dict]) -> dict:
                 responses = op.setdefault("responses", {})
                 had_validation = responses.pop("422", None) is not None
                 if had_validation or "requestBody" in op or op.get("parameters"):
-                    responses.setdefault("400", error("Dữ liệu không hợp lệ (VALIDATION_ERROR)"))
+                    responses.setdefault("400", error("Invalid data (VALIDATION_ERROR)"))
                 if route.access == PUBLIC:
                     op["security"] = []
                 else:
                     op["security"] = [{"bearerAuth": []}]
-                    responses.setdefault("401", error("Thiếu, sai hoặc hết hạn token"))
-                    responses.setdefault("403", error("Vai trò không được gọi API này"))
-                responses.setdefault("502", error("Không kết nối được service (UPSTREAM_ERROR)"))
-                responses.setdefault("504", error("Service không trả lời kịp (UPSTREAM_TIMEOUT)"))
+                    responses.setdefault("401", error("Missing, invalid or expired token"))
+                    responses.setdefault("403", error("Role is not allowed to call this API"))
+                responses.setdefault("502", error("Cannot reach the service (UPSTREAM_ERROR)"))
+                responses.setdefault("504", error("Service timed out (UPSTREAM_TIMEOUT)"))
                 paths.setdefault(public, {})[method] = op
 
-    paths["/health"] = {"get": {"tags": ["Gateway"], "summary": "Sức khỏe của Gateway", "operationId": "gateway_health",
-                                "security": [], "responses": {"200": {"description": "Gateway đang chạy"}}}}
+    paths["/health"] = {"get": {"tags": ["Gateway"], "summary": "Gateway health", "operationId": "gateway_health",
+                                "security": [], "responses": {"200": {"description": "Gateway is running"}}}}
     schemas["Error"] = {"type": "object", "required": ["code", "message"], "title": "Error",
-                        "description": "Dạng lỗi chung của Gateway và mọi service",
+                        "description": "Shared error shape of the Gateway and every service",
                         "properties": {"code": {"type": "string", "example": "FORBIDDEN"},
                                        "message": {"type": "string"},
-                                       "details": {"description": "Thông tin thêm, có thể null"}}}
+                                       "details": {"description": "Extra information, may be null"}}}
     return {
         "openapi": "3.1.0",
         "info": {"title": "Warehouse API qua API Gateway", "version": "1.0.0",
-                 "description": "Mọi API mà frontend gọi, tại đường dẫn /api/... của Gateway. Gửi JWT từ "
-                                "POST /api/auth/login trong header Authorization: Bearer <token>. Gateway kiểm token và "
-                                "vai trò theo nhóm route (x-gateway-roles; service có thể giới hạn thêm), bỏ X-User-* do client gửi, gắn lại từ JWT rồi chuyển tới service. "
-                                "Lỗi luôn có dạng { code, message, details }. Sinh từ mã nguồn bằng "
+                 "description": "Every API the frontend calls, under the Gateway's /api/... path. Send the JWT from "
+                                "POST /api/auth/login in the header Authorization: Bearer <token>. The Gateway checks the token and "
+                                "the role per route group (x-gateway-roles; a service may narrow it further), drops client-sent X-User-*, sets them from the JWT and forwards to the service. "
+                                "Errors are always { code, message, details }. Generated from source by "
                                 "backend/gateway/dev/export_openapi.py."},
         "servers": [{"url": "http://localhost:8000"}],
         "tags": [{"name": t} for t in ["Gateway", *SERVICES.values()]],

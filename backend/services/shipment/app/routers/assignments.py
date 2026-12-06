@@ -12,32 +12,32 @@ _decision_errors = errors(404, 409, 502, 504)
 
 
 @router.post("", response_model=AssignmentOut, status_code=201, responses=errors(404, 409, 502, 504),
-             summary="Tạo lần gán và giữ chỗ trọn gói (hạn 30 giây hoặc 2 phút theo vai trò)")
+             summary="Create an assignment and reserve all lines (30-second or 2-minute deadline by role)")
 def create_assignment(body: AssignmentIn, container: ContainerDep, user: ManagerOrAuthorizedStaff):
     assignment = container.assignments.create(user, body.vehicle_id, body.destination, body.to_lines())
     return AssignmentOut.of(assignment, container.clock.now_iso())
 
 
 @router.get("", response_model=list[AssignmentOut], responses=errors(),
-            summary="Quản lý: tất cả (hộp thư duyệt). Nhân viên có thẩm quyền: của mình")
+            summary="Manager: all (approval inbox). Authorized staff: their own")
 def list_assignments(container: ContainerDep, user: ManagerOrAuthorizedStaff, status: AssignmentStatus | None = None):
     found = container.assignments.find(user, status)
     return [AssignmentOut.of(assignment, container.clock.now_iso()) for assignment in found]
 
 
 @router.post("/{assignment_id}/confirm", response_model=AssignmentOut, responses=_decision_errors,
-             summary="Quản lý xác nhận hoặc chấp thuận")
+             summary="Manager confirms or approves")
 def confirm(assignment_id: PositiveInt, container: ContainerDep, user: Manager):
     return AssignmentOut.of(container.assignments.confirm(user, assignment_id), container.clock.now_iso())
 
 
 @router.post("/{assignment_id}/reject", response_model=AssignmentOut, responses=_decision_errors,
-             summary="Quản lý từ chối")
+             summary="Manager rejects")
 def reject(assignment_id: PositiveInt, container: ContainerDep, user: Manager):
     return AssignmentOut.of(container.assignments.reject(user, assignment_id), container.clock.now_iso())
 
 
 @router.post("/{assignment_id}/withdraw", response_model=AssignmentOut, responses=_decision_errors,
-             summary="Nhân viên có thẩm quyền rút lần gán của mình")
+             summary="Authorized staff withdraws their own assignment")
 def withdraw(assignment_id: PositiveInt, container: ContainerDep, user: AuthorizedStaff):
     return AssignmentOut.of(container.assignments.withdraw(user, assignment_id), container.clock.now_iso())

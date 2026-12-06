@@ -7,10 +7,9 @@ import CreateRequestModal from '../components/CreateRequestModal';
 import Dropdown from '../components/Dropdown';
 import ItemListPopover from '../components/ItemListPopover';
 
-// Gộp các dòng liền nhau của cùng một lượt thành một dòng: mỗi lượt xe / yêu cầu
-// ghi một dòng cho từng mặt hàng trong cùng giao dịch
-// - keyFields: các trường phải trùng nhau để coi là cùng một lượt
-// Mỗi nhóm giữ các trường của dòng đầu, kèm ids, lines và tổng số thùng (nếu có)
+// Merge consecutive rows of the same trip / request (one row per item) into one.
+// - keyFields: fields that must match to count as the same group
+// Each group keeps the first row's fields plus ids, lines and total boxes
 const groupRows = ( rows, keyFields ) => {
   const groups = [];
   rows.forEach( ( row ) => {
@@ -28,38 +27,38 @@ const groupRows = ( rows, keyFields ) => {
   return groups;
 };
 
-// Nhãn cột ID: "#5" cho một dòng, "#1 – #5" cho cả lượt
+// ID label: "#5" for one row, "#1 – #5" for a group
 const formatIdRange = ( ids ) => {
   const minId = Math.min( ...ids );
   const maxId = Math.max( ...ids );
   return minId === maxId ? `#${ minId }` : `#${ minId } – #${ maxId }`;
 };
 
-// Trang quản lý tồn kho
+// Inventory page
 export default function InventoryPage() {
 
   const { t, tItem, tCategory } = useLanguage();
 
-  // 1. State lưu dữ liệu
+  // 1. Data
   const [ stockList, setStockList ] = useState( [] );
   const [ isLoading, setIsLoading ] = useState( true );
   const [ errorMessage, setErrorMessage ] = useState( null );
   const [ toastMessage, setToastMessage ] = useState( '' );
 
-  // State bộ lọc và tìm kiếm
+  // Filters and search
   const [ keyword, setKeyword ] = useState( '' );
   const [ selectedCategory, setSelectedCategory ] = useState( 'ALL' );
 
-  // State popup tạo yêu cầu
+  // Create-request popup
   const [ isCreateModalOpen, setIsCreateModalOpen ] = useState( false );
   const [ activeItemId, setActiveItemId ] = useState( null );
 
-  // State tab con: bảng tồn kho | lịch sử nhập xuất | cờ cảnh báo
+  // Sub-tab: stock | movements | flags
   const [ subTab, setSubTab ] = useState( 'stock' );
   const [ movementLogs, setMovementLogs ] = useState( [] );
   const [ warningFlags, setWarningFlags ] = useState( [] );
 
-  // 2. Lấy tồn kho từ Inventory Service
+  // 2. Load stock
   const loadStockData = async () => {
     try {
       setIsLoading( true );
@@ -67,41 +66,41 @@ export default function InventoryPage() {
       const response = await inventoryApi.getStock();
       setStockList( response );
     } catch ( error ) {
-      console.error( 'Lỗi tải tồn kho:', error );
+      console.error( 'Failed to load stock:', error );
       setErrorMessage( t( 'error.loadInventory' ) );
     } finally {
       setIsLoading( false );
     }
   };
 
-  // 3. Lấy lịch sử biến động kho
+  // 3. Load stock movements
   const loadMovements = async () => {
     try {
       const data = await inventoryApi.getMovements();
       setMovementLogs( data );
     } catch ( error ) {
-      console.error( 'Lỗi tải biến động kho:', error );
+      console.error( 'Failed to load stock movements:', error );
     }
   };
 
-  // 4. Lấy danh sách cờ cảnh báo
+  // 4. Load flags
   const loadFlags = async () => {
     try {
       const data = await inventoryApi.getFlags();
       setWarningFlags( data );
     } catch ( error ) {
-      console.error( 'Lỗi tải cờ cảnh báo:', error );
+      console.error( 'Failed to load flags:', error );
     }
   };
 
-  // Tải lần đầu và tự làm mới mỗi 5 giây
+  // Initial load, then refresh every 5 seconds
   useEffect( () => {
     loadStockData();
     const intervalTimer = setInterval( loadStockData, 5000 );
     return () => clearInterval( intervalTimer );
   }, [] );
 
-  // Tải dữ liệu của tab con khi người dùng chuyển tab
+  // Load sub-tab data on switch
   useEffect( () => {
     if ( subTab === 'movements' ) {
       loadMovements();
@@ -110,7 +109,7 @@ export default function InventoryPage() {
     }
   }, [ subTab ] );
 
-  // 5. Tính các chỉ số tổng của toàn kho
+  // 5. Warehouse totals
   const totalOnHand = stockList.reduce( ( sum, item ) => sum + ( item.on_hand || 0 ), 0 );
   const totalIncoming = stockList.reduce( ( sum, item ) => sum + ( item.incoming || 0 ), 0 );
   const totalAllocated = stockList.reduce( ( sum, item ) => sum + ( item.allocated || 0 ), 0 );
@@ -118,7 +117,7 @@ export default function InventoryPage() {
   const totalProjected = stockList.reduce( ( sum, item ) => sum + ( item.projected_stock || 0 ), 0 );
   const totalAvailable = stockList.reduce( ( sum, item ) => sum + ( item.available_stock || 0 ), 0 );
 
-  // 6. Lọc theo từ khóa (tìm cả tên tiếng Việt lẫn tiếng Anh) và danh mục
+  // 6. Filter by keyword (raw and translated name) and category
   const filteredItems = stockList.filter( ( item ) => {
     const lowerKeyword = keyword.toLowerCase();
     const matchesKeyword = item.name.toLowerCase().includes( lowerKeyword )
@@ -130,18 +129,18 @@ export default function InventoryPage() {
 
   const categoryOptions = [ 'ALL', ...new Set( stockList.map( ( i ) => i.category ) ) ];
 
-  // Mở popup báo sự cố cho một mặt hàng
+  // Open the report popup for an item
   const handleOpenReportModal = ( itemId ) => {
     setActiveItemId( itemId );
     setIsCreateModalOpen( true );
   };
 
-  // Chữ trên nút số mặt hàng: "1 item" / "3 items"
+  // Item-count label: "1 item" / "3 items"
   const itemCountLabel = ( count ) => (
     count === 1 ? t( 'movement.itemCountOne' ) : t( 'movement.itemCount', { count } )
   );
 
-  // Hiển thị tên loại biến động kho (có sẵn trong từ điển)
+  // Movement type label (from the dictionary)
   const getMovementPillClass = ( type ) => {
     if ( type === 'RECEIPT' ) return 'pill-approved';
     if ( type === 'DEPARTURE' ) return 'pill-pending';
@@ -150,7 +149,7 @@ export default function InventoryPage() {
 
   return (
     <div className = "page-content">
-      {/* Banner tiêu đề */}
+      {/* Header banner */}
       <div className = "page-hero">
         <div>
           <h1 className = "page-main-title">{ t( 'inventory.title' ) }</h1>
@@ -175,7 +174,7 @@ export default function InventoryPage() {
         <div className = "notice-box notice-error">{ errorMessage }</div>
       ) }
 
-      {/* 6 thẻ thống kê */}
+      {/* 6 KPI cards */}
       <div className = "warehouse-stats-grid stats-grid-6">
         <StatCard
           label = { t( 'kpi.onHand' ) }
@@ -215,10 +214,10 @@ export default function InventoryPage() {
         />
       </div>
 
-      {/* Nhóm tab con, thanh lọc và bảng dữ liệu */}
+      {/* Sub-tabs, filters and table */}
       <div className = "tab-section">
 
-      {/* Chuyển tab con */}
+      {/* Sub-tab switch */}
       <div className = "sub-tab-group">
         <button
           className = { `sub-tab-button ${ subTab === 'stock' ? 'is-active' : '' }` }
@@ -242,7 +241,7 @@ export default function InventoryPage() {
         </button>
       </div>
 
-      {/* TAB 1: BẢNG TỒN KHO */}
+      {/* TAB 1: STOCK */}
       { subTab === 'stock' && (
         <>
           <div className = "search-filter-card">
@@ -334,7 +333,7 @@ export default function InventoryPage() {
         </>
       ) }
 
-      {/* TAB 2: LỊCH SỬ BIẾN ĐỘNG KHO */}
+      {/* TAB 2: STOCK MOVEMENTS */}
       { subTab === 'movements' && (
         <div className = "warehouse-table-card">
           <div className = "table-responsive-box">
@@ -394,7 +393,7 @@ export default function InventoryPage() {
         </div>
       ) }
 
-      {/* TAB 3: CỜ CẢNH BÁO */}
+      {/* TAB 3: FLAGS */}
       { subTab === 'flags' && (
         <div className = "warehouse-table-card">
           <div className = "table-responsive-box">
@@ -448,7 +447,7 @@ export default function InventoryPage() {
 
       </div>
 
-      {/* Popup tạo yêu cầu xử lý */}
+      {/* Create-request popup */}
       <CreateRequestModal
         key = { activeItemId }
         isOpen = { isCreateModalOpen }

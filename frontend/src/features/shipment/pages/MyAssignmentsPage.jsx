@@ -23,9 +23,9 @@ export default function MyAssignmentsPage() {
     setBusyId(assignment.id);
     try {
       await shipment.withdraw(assignment.id);
-      message.success(`Đã rút lần gán #${assignment.id}`);
+      message.success(`Withdrew assignment #${assignment.id}`);
     } catch (e) {
-      if (e.isWaitingForInventory) message.info('Đã ghi nhận. Inventory chưa phản hồi, hệ thống đang gọi lại');
+      if (e.isWaitingForInventory) message.info('Recorded. Inventory has not responded yet, retrying');
       else message.warning(e.message);
     }
     setBusyId(null);
@@ -37,26 +37,26 @@ export default function MyAssignmentsPage() {
 
   const renderDeadline = (_, assignment) => {
     if (assignment.status !== 'PENDING') return formatTime(assignment.decided_at);
-    if (assignment.decision) return <Tag color="processing">Đang chờ Inventory</Tag>;
+    if (assignment.decision) return <Tag color="processing">Waiting for Inventory</Tag>;
     return <Countdown assignment={assignment} onExpire={reload} />;
   };
 
   const renderActions = (_, assignment) => {
     if (assignment.status === 'PENDING' && !assignment.decision) {
       return (
-        <Popconfirm title="Rút lần gán này?" okText="Rút" cancelText="Giữ" onConfirm={() => withdraw(assignment)}>
-          <Button size="small" danger loading={busyId === assignment.id}>Rút lại</Button>
+        <Popconfirm title="Withdraw this assignment?" okText="Withdraw" cancelText="Keep" onConfirm={() => withdraw(assignment)}>
+          <Button size="small" danger loading={busyId === assignment.id}>Withdraw</Button>
         </Popconfirm>
       );
     }
     if (assignment.status === 'REJECTED') {
-      return <Button size="small" onClick={() => editAgain(assignment)}>Chỉnh sửa và gán lại</Button>;
+      return <Button size="small" onClick={() => editAgain(assignment)}>Edit and reassign</Button>;
     }
-    return assignment.status === 'AUTO_APPROVED' ? 'Trách nhiệm thuộc bạn' : null;
+    return assignment.status === 'AUTO_APPROVED' ? 'You are responsible' : null;
   };
 
   return (
-    <Card title="Lần gán của tôi">
+    <Card title="My assignments">
       <LoadError error={error} />
       <Table
         rowKey="id"
@@ -67,11 +67,11 @@ export default function MyAssignmentsPage() {
         expandable={{ expandedRowRender: (assignment) => <LinesTable lines={assignment.lines} nameOf={nameOf} /> }}
         columns={[
           { title: '#', dataIndex: 'id' },
-          { title: 'Xe', dataIndex: 'plate' },
-          { title: 'Vị trí đích', dataIndex: 'destination' },
-          { title: 'Tổng thùng', dataIndex: 'lines', align: 'right', render: totalBoxes },
-          { title: 'Trạng thái', dataIndex: 'status', render: (s) => <StatusTag statuses={ASSIGNMENT_STATUS} value={s} /> },
-          { title: 'Hạn / xử lý lúc', width: 220, render: renderDeadline },
+          { title: 'Vehicle', dataIndex: 'plate' },
+          { title: 'Destination', dataIndex: 'destination' },
+          { title: 'Total boxes', dataIndex: 'lines', align: 'right', render: totalBoxes },
+          { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag statuses={ASSIGNMENT_STATUS} value={s} /> },
+          { title: 'Deadline / decided at', width: 220, render: renderDeadline },
           { title: '', render: renderActions },
         ]}
       />

@@ -9,11 +9,11 @@ from app.schemas.trip import TripOut
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
 
-@router.get("", response_model=list[TripOut], responses=errors(), summary="Lượt xe đến (IN) / đi (OUT) và hàng hóa")
+@router.get("", response_model=list[TripOut], responses=errors(), summary="Inbound (IN) / outbound (OUT) trips")
 def list_trips(container: ContainerDep, _: Manager, direction: TripDirection | None = None):
     return container.trips.find(direction)
 
 
-@router.get("/{trip_id}", response_model=TripOut, responses=errors(404), summary="Chi tiết một lượt xe")
+@router.get("/{trip_id}", response_model=TripOut, responses=errors(404), summary="Trip details")
 def get_trip(trip_id: PositiveInt, container: ContainerDep, _: Manager):
     return container.trips.get(trip_id)

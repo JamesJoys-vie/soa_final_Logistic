@@ -27,12 +27,12 @@ class TokenVerifier:
     def verify(self, authorization: str | None) -> CurrentUser:
         scheme, _, token = (authorization or "").partition(" ")
         if scheme.lower() != "bearer" or not token.strip():
-            raise Unauthorized("Thiếu token Bearer")
+            raise Unauthorized("Missing Bearer token")
         try:
             claims = jwt.decode(token.strip(), self._secret, algorithms=["HS256"],
                                 options={"require": ["exp", "sub", "role", "username"]})
             return CurrentUser(id=str(claims["sub"]), username=str(claims["username"]), role=Role(claims["role"]))
         except jwt.ExpiredSignatureError as exc:
-            raise Unauthorized("Phiên đăng nhập đã hết hạn", code="TOKEN_EXPIRED") from exc
+            raise Unauthorized("Session has expired", code="TOKEN_EXPIRED") from exc
         except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
-            raise Unauthorized("Token không hợp lệ", code="INVALID_TOKEN") from exc
+            raise Unauthorized("Invalid token", code="INVALID_TOKEN") from exc

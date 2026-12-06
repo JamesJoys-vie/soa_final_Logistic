@@ -42,10 +42,10 @@ class Vehicle:
 
     def ensure_can_move_to(self, target: VehicleStatus) -> None:
         if target != self.next_status:
-            raise Conflict("Chuyển trạng thái xe không hợp lệ", code="INVALID_TRANSITION",
+            raise Conflict("Invalid vehicle status transition", code="INVALID_TRANSITION",
                            details={"from": self.status, "to": target, "allowed": self.next_status})
 
     def ensure_assignable(self) -> None:
         if self.status != VehicleStatus.IDLE:
-            raise Conflict("Chỉ gán hàng cho xe đang trống", code="VEHICLE_NOT_IDLE",
+            raise Conflict("Goods can only be assigned to an idle vehicle", code="VEHICLE_NOT_IDLE",
                            details={"vehicle_id": self.id, "status": self.status})

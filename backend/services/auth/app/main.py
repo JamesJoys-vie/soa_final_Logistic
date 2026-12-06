@@ -19,7 +19,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Auth Service", version="1.0.0", lifespan=lifespan,
-                  description="Người dùng, đăng nhập và cấp JWT cho ba vai trò MANAGER, STAFF, AUTHORIZED_STAFF.")
+                  description="Users, sign-in and JWT issuing for the three roles MANAGER, STAFF, AUTHORIZED_STAFF.")
     app.state.container = container
     install_error_handlers(app)
     for module in (auth, users, system):

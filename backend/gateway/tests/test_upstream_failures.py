@@ -19,7 +19,7 @@ def test_unreachable_service_gives_502_after_one_retry(client, upstreams):
     response = client.get("/api/inventory/items", headers=bearer("MANAGER"))
 
     assert response.status_code == 502
-    assert response.json() == {"code": "UPSTREAM_ERROR", "message": "Không gọi được service inventory",
+    assert response.json() == {"code": "UPSTREAM_ERROR", "message": "Cannot reach service inventory",
                                "details": {"target": "inventory"}}
     assert len(upstreams.calls) == 2
 

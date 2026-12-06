@@ -1,17 +1,17 @@
--- Khởi tạo CSDL cho Inventory Service (Thành viên C: Nguyễn Đức Hiệu)
+-- Inventory Service schema (member C: Nguyễn Đức Hiệu)
 PRAGMA journal_mode = WAL;
 PRAGMA busy_timeout = 5000;
 
--- 1. Danh mục mặt hàng bảo hành (đồ điện tử, gia dụng, quần áo, văn phòng phẩm, nội thất)
+-- 1. Items (electronics, home appliances, clothing, stationery, furniture)
 CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     sku TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     category TEXT NOT NULL,
-    unit TEXT NOT NULL DEFAULT 'thùng'
+    unit TEXT NOT NULL DEFAULT 'box'
 );
 
--- 2. Tồn kho cho từng mặt hàng (on_hand: tồn thực tế, incoming: xe chưa thả, allocated: xe chưa đi, reserved: đang giữ chỗ)
+-- 2. Stock per item (on_hand: physical, incoming: not yet unloaded, allocated: not yet departed, reserved: on hold)
 CREATE TABLE IF NOT EXISTS stock (
     item_id INTEGER PRIMARY KEY,
     on_hand INTEGER NOT NULL DEFAULT 0,
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS stock (
     FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 );
 
--- 3. Quản lý các lượt giữ chỗ trọn gói cho lần gán hàng (Shipment)
+-- 3. All-or-nothing reservations for Shipment assignments
 CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     assignment_id TEXT UNIQUE NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- 4. Chi tiết từng dòng hàng của lượt giữ chỗ
+-- 4. Reservation lines
 CREATE TABLE IF NOT EXISTS reservation_lines (
     reservation_id INTEGER NOT NULL,
     item_id INTEGER NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS reservation_lines (
     FOREIGN KEY (item_id) REFERENCES items (id)
 );
 
--- 5. Lịch sử biến động kho (nhập, xuất, hủy do hỏng hóc, điều chỉnh)
+-- 5. Stock movements (receipt, departure, damage write-off, adjustment)
 CREATE TABLE IF NOT EXISTS stock_movements (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     item_id INTEGER NOT NULL,
@@ -51,17 +51,17 @@ CREATE TABLE IF NOT EXISTS stock_movements (
     FOREIGN KEY (item_id) REFERENCES items (id)
 );
 
--- 6. Đánh dấu hàng hóa có vấn đề theo yêu cầu xử lý (Request Service)
+-- 6. Item flags from approved requests (Request Service)
 CREATE TABLE IF NOT EXISTS item_flags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     item_id INTEGER NOT NULL,
     flag TEXT NOT NULL, -- 'SLOW_MOVING', 'NO_OUTBOUND', 'DAMAGED', 'OTHER'
-    boxes INTEGER NOT NULL DEFAULT 0, -- số thùng bị gắn cờ, lấy từ yêu cầu xử lý
+    boxes INTEGER NOT NULL DEFAULT 0, -- flagged boxes, from the request
     request_id INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (item_id) REFERENCES items (id)
 );
 
--- Chỉ mục hỗ trợ truy vấn nhanh
+-- Indexes
 CREATE INDEX IF NOT EXISTS idx_stock_movements_item ON stock_movements(item_id);
 CREATE INDEX IF NOT EXISTS idx_item_flags_item ON item_flags(item_id);

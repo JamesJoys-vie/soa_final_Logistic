@@ -75,13 +75,13 @@ def test_unknown_api_paths_give_404_json(client, upstreams, path):
 
 
 def test_upstream_status_body_and_headers_come_back(client, upstreams):
-    upstreams.handler = lambda _: httpx.Response(409, json={"code": "CONFLICT", "message": "thiếu hàng"},
+    upstreams.handler = lambda _: httpx.Response(409, json={"code": "CONFLICT", "message": "out of stock"},
                                                  headers={"X-Custom": "1", "Connection": "close"})
 
     response = client.post("/api/shipment/assignments", headers=bearer("MANAGER"))
 
     assert response.status_code == 409
-    assert response.json()["message"] == "thiếu hàng"
+    assert response.json()["message"] == "out of stock"
     assert response.headers["x-custom"] == "1"
 
 

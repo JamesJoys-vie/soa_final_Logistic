@@ -1,7 +1,7 @@
 {
   "uid": "warehouse-operations",
-  "title": "2. Nghiệp vụ kho",
-  "description": "Xe theo trạng thái, tồn kho theo danh mục, lần gán, giữ chỗ thất bại và yêu cầu xử lý",
+  "title": "2. Warehouse operations",
+  "description": "Vehicles by status, stock by category, assignments, failed reservations and requests",
   "tags": [
     "warehouse",
     "business"
@@ -26,7 +26,7 @@
     {
       "id": 1,
       "type": "row",
-      "title": "Xe và tồn kho",
+      "title": "Vehicles and stock",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -38,8 +38,8 @@
     },
     {
       "type": "bargauge",
-      "title": "Số xe theo trạng thái",
-      "description": "vehicles_by_status (Shipment): đếm trong CSDL lúc Prometheus lấy số liệu",
+      "title": "Vehicles by status",
+      "description": "vehicles_by_status (Shipment): counted in the DB at scrape time",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -103,8 +103,8 @@
     },
     {
       "type": "bargauge",
-      "title": "Tồn thực tế theo danh mục (thùng)",
-      "description": "stock_on_hand (Inventory): tổng on_hand theo danh mục",
+      "title": "On-hand stock by category (boxes)",
+      "description": "stock_on_hand (Inventory): total on_hand per category",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -168,7 +168,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Số xe theo trạng thái theo thời gian",
+      "title": "Vehicles by status over time",
       "description": "vehicles_by_status",
       "datasource": {
         "type": "prometheus",
@@ -229,7 +229,7 @@
     {
       "id": 5,
       "type": "row",
-      "title": "Lần gán hàng",
+      "title": "Assignments",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -241,8 +241,8 @@
     },
     {
       "type": "bargauge",
-      "title": "Lần gán theo trạng thái (từ lúc Shipment khởi động)",
-      "description": "assignments_total: số lần một lần gán đi vào từng trạng thái",
+      "title": "Assignments by status (since Shipment started)",
+      "description": "assignments_total: times an assignment entered each status",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -306,8 +306,8 @@
     },
     {
       "type": "stat",
-      "title": "Giữ chỗ thất bại do thiếu hàng",
-      "description": "reservation_failures_total (Inventory): số lần giữ chỗ trả 409 vì không đủ hàng, từ lúc Inventory khởi động",
+      "title": "Reservations failed for lack of stock",
+      "description": "reservation_failures_total (Inventory): reservations that returned 409 for lack of stock, since Inventory started",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -374,8 +374,8 @@
     },
     {
       "type": "timeseries",
-      "title": "Lần gán mới mỗi 5 phút",
-      "description": "increase(assignments_total[5m]) theo trạng thái",
+      "title": "New assignments per 5 minutes",
+      "description": "increase(assignments_total[5m]) by status",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -432,7 +432,7 @@
     {
       "id": 9,
       "type": "row",
-      "title": "Yêu cầu xử lý",
+      "title": "Requests",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -444,8 +444,8 @@
     },
     {
       "type": "bargauge",
-      "title": "Yêu cầu theo trạng thái",
-      "description": "requests_by_status (Request): số yêu cầu hiện có ở mỗi trạng thái",
+      "title": "Requests by status",
+      "description": "requests_by_status (Request): current requests per status",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -509,8 +509,8 @@
     },
     {
       "type": "stat",
-      "title": "Tự động từ chối do quá hạn treo",
-      "description": "requests_auto_rejected_total (Request): số yêu cầu treo quá hạn bị scheduler từ chối, từ lúc Request khởi động",
+      "title": "Auto-rejected after suspend deadline",
+      "description": "requests_auto_rejected_total (Request): expired suspended requests rejected by the scheduler, since Request started",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -577,7 +577,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Yêu cầu theo trạng thái theo thời gian",
+      "title": "Requests by status over time",
       "description": "requests_by_status",
       "datasource": {
         "type": "prometheus",

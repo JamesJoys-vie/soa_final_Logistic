@@ -25,8 +25,8 @@ export default function ConfirmAssignmentModal({ assignment, nameOf, onDone }) {
     try {
       onDone(await shipment[action](assignment.id));
     } catch (error) {
-      if (error.isWaitingForInventory) setWaiting('Đã ghi nhận. Inventory chưa phản hồi, hệ thống đang gọi lại...');
-      else if (error.status === 409) setWaiting('Lần gán vừa được xử lý, đang lấy kết quả...');
+      if (error.isWaitingForInventory) setWaiting('Recorded. Inventory has not responded yet, retrying...');
+      else if (error.status === 409) setWaiting('Assignment was just processed, fetching the result...');
       else {
         message.error(error.message);
         setDeciding(false);
@@ -38,11 +38,11 @@ export default function ConfirmAssignmentModal({ assignment, nameOf, onDone }) {
     <Modal
       open
       closable={false}
-      title={`Xác nhận lần gán #${assignment.id}`}
+      title={`Confirm assignment #${assignment.id}`}
       footer={[
-        <Button key="reject" danger disabled={deciding || waiting} onClick={() => decide('reject')}>Từ chối</Button>,
+        <Button key="reject" danger disabled={deciding || waiting} onClick={() => decide('reject')}>Reject</Button>,
         <Button key="confirm" type="primary" loading={deciding} disabled={Boolean(waiting)} onClick={() => decide('confirm')}>
-          Đồng ý
+          Confirm
         </Button>,
       ]}
     >
@@ -50,7 +50,7 @@ export default function ConfirmAssignmentModal({ assignment, nameOf, onDone }) {
       <LinesTable lines={assignment.lines} nameOf={nameOf} />
       {waiting
         ? <Alert type="info" showIcon message={waiting} />
-        : <Countdown assignment={assignment} onExpire={() => setWaiting('Hết hạn xác nhận, đang xử lý như Từ chối...')} />}
+        : <Countdown assignment={assignment} onExpire={() => setWaiting('Confirmation expired, handling as Rejected...')} />}
     </Modal>
   );
 }

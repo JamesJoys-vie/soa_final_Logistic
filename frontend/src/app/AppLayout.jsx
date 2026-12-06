@@ -7,14 +7,14 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { ShipmentProvider } from '../features/shipment';
 import { menuFor } from './menu';
 
-// Khung chung sau khi đăng nhập: thanh điều hướng theo vai trò + trang đang mở.
-// ShipmentProvider cấp cho các trang của Bính client dùng chung (baseURL '/api', tự gắn JWT) và { id, role }.
+// Signed-in shell: role-based navbar + current page.
+// ShipmentProvider gives the Shipment pages the shared client (baseURL '/api', JWT attached) and { id, role }.
 export default function AppLayout() {
 
   const { user, logout } = useAuth();
   const { t } = useLanguage();
 
-  // Đổi tiêu đề tab trình duyệt theo ngôn ngữ
+  // Browser tab title follows the language
   useEffect( () => {
     document.title = `${ t( 'brand.name' ) } - ${ t( 'brand.sub' ) }`;
   } );

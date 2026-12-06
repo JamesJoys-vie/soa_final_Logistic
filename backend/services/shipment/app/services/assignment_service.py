@@ -55,11 +55,11 @@ class AssignmentService:
         with self._uow.transaction() as uow:
             vehicle = uow.vehicles.get(vehicle_id)
             if vehicle is None:
-                raise NotFound("Không tìm thấy xe", details={"vehicle_id": vehicle_id})
+                raise NotFound("Vehicle not found", details={"vehicle_id": vehicle_id})
             vehicle.ensure_assignable()
             pending_id = uow.assignments.pending_id_of(vehicle_id)
             if pending_id is not None:
-                raise Conflict("Xe đang có một lần gán chờ xác nhận", code="VEHICLE_LOCKED",
+                raise Conflict("Vehicle already has an assignment awaiting confirmation", code="VEHICLE_LOCKED",
                                details={"vehicle_id": vehicle_id, "assignment_id": pending_id})
             return uow.assignments.add(vehicle_id=vehicle_id, destination=destination, creator=user,
                                        created_at=self._clock.now_iso(), lines=lines)
@@ -81,7 +81,7 @@ class AssignmentService:
             started = uow.assignments.start_clock(assignment_id, expires_at)
         if not started:    # reservation took too long and a worker cancelled it: release what was just reserved
             self._inventory.release(assignment_id)
-            raise UpstreamTimeout("Inventory giữ chỗ quá lâu", code="INVENTORY_TIMEOUT")
+            raise UpstreamTimeout("Inventory reservation took too long", code="INVENTORY_TIMEOUT")
 
     def _cancel(self, assignment_id: int) -> bool:
         """Only claims the cancellation; a worker releases the reservation and deletes the record on its next run."""
@@ -169,12 +169,12 @@ class AssignmentService:
         moved = uow.vehicles.move(assignment.vehicle_id, VehicleStatus.IDLE, VehicleStatus.WAITING_LOAD,
                                   changed_by=assignment.decided_by, now=now)
         if not moved:  # the vehicle lock prevents this; if it happens, roll back both the state and the trip
-            raise Conflict("Xe không còn ở trạng thái Đang trống", code="VEHICLE_NOT_IDLE",
+            raise Conflict("Vehicle is no longer Idle", code="VEHICLE_NOT_IDLE",
                            details={"vehicle_id": assignment.vehicle_id})
 
     def _load(self, assignment_id: int) -> Assignment:
         with self._uow.read() as uow:
             assignment = uow.assignments.get(assignment_id)
         if assignment is None or assignment.expires_at is None:
-            raise NotFound("Không tìm thấy lần gán", details={"assignment_id": assignment_id})
+            raise NotFound("Assignment not found", details={"assignment_id": assignment_id})
         return assignment

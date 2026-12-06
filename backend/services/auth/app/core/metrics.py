@@ -5,7 +5,7 @@ from prometheus_client import CollectorRegistry, Counter
 class Metrics:
     def __init__(self):
         self.registry = CollectorRegistry()
-        self._logins = Counter("login_attempts_total", "Số lần đăng nhập theo kết quả", ["result"],
+        self._logins = Counter("login_attempts_total", "Login attempts by result", ["result"],
                                registry=self.registry)
         for result in ("success", "failure"):
             self._logins.labels(result=result)  # show both series at 0 before the first login
