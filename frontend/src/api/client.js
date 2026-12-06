@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { clearSession, getToken } from '../auth/session';
+import { recordNoResponse, recordResponse } from './connectivity';
 
 // Shared Axios client for every page (Inventory, Requests, Shipment).
 // All calls go through the API Gateway at '/api' (same origin), so it works with the built app and via ngrok.
@@ -28,8 +29,18 @@ apiClient.interceptors.request.use( ( config ) => {
   return config;
 } );
 
+// Every outcome feeds the topbar's live indicator.
 // 401 (except a failed login): clear the session and go to login
-apiClient.interceptors.response.use( ( response ) => response, ( error ) => {
+apiClient.interceptors.response.use( ( response ) => {
+  recordResponse( response.config.url, response.status );
+  return response;
+}, ( error ) => {
+  if ( error.response ) {
+    recordResponse( error.config?.url, error.response.status );
+  } else if ( !axios.isCancel( error ) ) {
+    recordNoResponse();
+  }
+
   const isLoginCall = error.config?.url === '/auth/login';
   if ( error.response?.status === 401 && !isLoginCall ) {
     clearSession();
