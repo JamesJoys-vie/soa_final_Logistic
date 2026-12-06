@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logistics Warehouse — Compact UI wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-head">
+    <h1>Compact UI — wireframe proposal</h1>
+    <p>
+      A denser, quieter frontend for Logistics Warehouse. It keeps the same pages, roles and API calls.
+      What changes is the shell, how much space each screen spends before the data starts, and where
+      the actions sit. Read with <a href="README.md">README.md</a> for the reasoning, the role map and the
+      build plan. Orange numbers <span class="n">1</span> point to the notes under each frame.
+    </p>
+    <nav class="doc-toc">
+      <a href="#tokens">0 · Tokens &amp; parts</a>
+      <a href="#stock">1 · Stock</a>
+      <a href="#movements">2 · Movements</a>
+      <a href="#flags-trips">3 · Flags &amp; trips</a>
+      <a href="#requests">4 · Requests (manager)</a>
+      <a href="#new-request">5 · New request (staff)</a>
+      <a href="#vehicles">6 · Vehicles</a>
+      <a href="#assign">7 · Assign goods</a>
+      <a href="#approvals">8 · Approvals</a>
+      <a href="#mine">9 · My assignments</a>
+      <a href="#confirm-login">10 · Confirm &amp; sign in</a>
+      <a href="#mobile">11 · Narrow screens</a>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="tokens">
+    <div class="section-head"><h2>0 · Tokens &amp; parts</h2><span class="tag">shared</span></div>
+    <div class="frame">
+      <div class="tokens">
+        <div class="tok">
+          <h4>Neutrals</h4>
+          <div class="sw"><i style="background:#18181b"></i>Ink · text, dark buttons</div>
+          <div class="sw"><i style="background:#71717a"></i>Muted · labels, meta</div>
+          <div class="sw"><i style="background:#e4e4e7"></i>Line · borders, dividers</div>
+          <div class="sw"><i style="background:#fafafa"></i>Fill · headers, rail</div>
+          <h4 style="margin-top:14px">Accent (one only)</h4>
+          <div class="sw"><i style="background:#2563eb"></i>Primary action, active, focus</div>
+        </div>
+        <div class="tok">
+          <h4>Meaning</h4>
+          <div class="sw"><i style="background:#16a34a"></i>OK · approved, confirmed, inbound</div>
+          <div class="sw"><i style="background:#d97706"></i>Warn · pending, outbound, timers</div>
+          <div class="sw"><i style="background:#dc2626"></i>Bad · rejected, damaged, short</div>
+          <div class="sw"><i style="background:#7c3aed"></i>Hold · suspended</div>
+          <div class="sw"><i style="background:#a1a1aa"></i>Idle · withdrawn, departed</div>
+          <div class="muted" style="font-size:11.5px;margin-top:6px">Colour appears as a 7&nbsp;px dot next to plain text. No filled pills.</div>
+        </div>
+        <div class="tok">
+          <h4>Type &amp; density · Inter</h4>
+          <div class="type-row"><code>17 / 600</code><span style="font-size:17px;font-weight:600">Page title</span></div>
+          <div class="type-row"><code>13 / 400</code><span>Body and table cells</span></div>
+          <div class="type-row"><code>11 / 600</code><span style="font-size:11px;font-weight:600;color:var(--muted)">COLUMN HEADER</span></div>
+          <div class="type-row"><code>18 / 650</code><span style="font-size:18px;font-weight:650" class="num">2,054</span></div>
+          <div class="muted" style="font-size:11.5px;margin-top:6px">Rows 36&nbsp;px · controls 28&nbsp;px · topbar 44&nbsp;px · rail 208&nbsp;px (56 collapsed) · radius 6&nbsp;px · 4&nbsp;px spacing grid · tabular numbers.</div>
+        </div>
+        <div class="tok">
+          <h4>Parts</h4>
+          <div class="stack">
+            <div style="display:flex;gap:6px"><span class="btn primary">Approve</span><span class="btn">Suspend</span><span class="btn danger">Reject</span><span class="btn icon">⋯</span></div>
+            <div class="seg"><span class="on">All <span class="c">6</span></span><span>Pending <span class="c">1</span></span><span>Suspended <span class="c">1</span></span></div>
+            <div style="display:flex;gap:6px"><span class="chip on">All</span><span class="chip">Electronics</span><span class="chip">Furniture</span></div>
+            <div style="display:flex;gap:14px;align-items:center"><span class="st ok">Approved</span><span class="st warn">Pending</span><span class="st hold">Suspended</span></div>
+            <div style="display:flex;gap:14px;align-items:center"><span class="count-btn">3 items</span><span class="cd"><span class="t">3:12:40</span><span class="bar"><i style="width:80%"></i></span></span><span class="badge">2 flags</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">A</span>Built on the Ant Design 5 theme the Shipment pages already use, with <code>compactAlgorithm</code> on. The custom <code>index.css</code> (about 1,000 lines) goes away, so Inventory, Requests and Shipment look the same.</li>
+      <li><span class="n">B</span>Grayscale by default. The only accent marks the next action. Status colour is a small dot, so a table full of statuses stays calm.</li>
+      <li><span class="n">C</span>Numbers use tabular figures and right alignment, so columns of box counts line up and can be scanned.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="stock">
+    <div class="section-head"><h2>1 · Inventory › Stock</h2><span class="tag">all roles · shown as Manager</span></div>
+    <div class="frame h-760">
+      <div class="app">
+        <aside class="rail" data-role="manager" data-active="stock"></aside>
+        <div class="main">
+          <div class="topbar">
+            <span class="crumbs">Inventory / <b>Stock</b></span>
+            <span class="n">2</span>
+            <div class="search">Search SKU, plate, request #<span class="kbd">Ctrl K</span></div>
+            <span class="live">Live · 5s</span>
+          </div>
+          <div class="page">
+            <div class="page-head">
+              <h1>Stock</h1><span class="muted">10 items · 5 categories</span>
+              <span class="spacer"></span>
+              <span class="btn">Export CSV</span>
+              <span class="btn primary">Report issue</span>
+            </div>
+
+            <div class="metrics">
+              <div class="metric"><div class="k">On hand</div><div class="v">2,054<small>boxes</small></div></div>
+              <div class="metric"><div class="k">Incoming</div><div class="v">+0</div></div>
+              <div class="metric"><div class="k">Allocated</div><div class="v">−246</div></div>
+              <div class="metric"><div class="k">Reserved</div><div class="v">−0</div></div>
+              <div class="metric"><div class="k">Projected <i class="info-i"></i></div><div class="v">1,808</div></div>
+              <div class="metric key"><div class="k">Available to assign <i class="info-i"></i> <span class="n">3</span></div><div class="v">1,808</div></div>
+            </div>
+
+            <div class="toolbar">
+              <div class="input" style="width:240px">Filter by SKU or name</div>
+              <span class="chip on">All</span><span class="chip">Electronics</span><span class="chip">Home appliances</span><span class="chip">Clothing</span><span class="chip">Stationery</span><span class="chip">Furniture</span>
+              <span class="n">4</span>
+              <span class="spacer"></span>
+              <span class="btn ghost sm">Columns</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="t">
+                <thead><tr>
+                  <th>SKU</th><th>Item</th><th>Category</th>
+                  <th class="right">On hand</th><th class="right">Incoming</th><th class="right">Allocated</th><th class="right">Reserved</th><th class="right">Projected</th><th class="right sort">Available <span class="n">5</span></th><th></th>
+                </tr></thead>
+                <tbody>
+                  <tr><td class="mono">OFF-PPR-001</td><td>A4 paper &amp; standard warranty slips</td><td class="muted">Stationery</td><td class="right num">511</td><td class="right num faint">0</td><td class="right num">60</td><td class="right num faint">0</td><td class="right num">451</td><td class="right num strong">451<span class="bar-in"><i style="width:100%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">CLO-JKT-001</td><td>Technical uniform windbreaker</td><td class="muted">Clothing</td><td class="right num">350</td><td class="right num faint">0</td><td class="right num">50</td><td class="right num faint">0</td><td class="right num">300</td><td class="right num strong">300<span class="bar-in"><i style="width:66%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">ELEC-MBL-002</td><td>Smartphone screen component batch</td><td class="muted">Electronics</td><td class="right num">280</td><td class="right num faint">0</td><td class="right num">40</td><td class="right num faint">0</td><td class="right num">240</td><td class="right num strong">240<span class="bar-in"><i style="width:53%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">OFF-LBL-002</td><td>Sealing barcode label rolls</td><td class="muted">Stationery</td><td class="right num">260</td><td class="right num faint">0</td><td class="right num">20</td><td class="right num faint">0</td><td class="right num">240</td><td class="right num strong">240<span class="bar-in"><i style="width:53%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">CLO-SHR-002</td><td>Warehouse safety work wear</td><td class="muted">Clothing</td><td class="right num">200</td><td class="right num faint">0</td><td class="right num">13</td><td class="right num faint">0</td><td class="right num">187</td><td class="right num strong">187<span class="bar-in"><i style="width:41%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">ELEC-TV-001</td><td>Smart LED TV 55 inch (warranty)</td><td class="muted">Electronics</td><td class="right num">170</td><td class="right num faint">0</td><td class="right num">20</td><td class="right num faint">0</td><td class="right num">150</td><td class="right num strong">150<span class="bar-in"><i style="width:33%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr class="hover"><td class="mono">APP-WM-001</td><td>Inverter washing machine board <span class="badge" style="margin-left:6px">2 flags</span><span class="n">6</span></td><td class="muted">Home appliances</td><td class="right num">115</td><td class="right num faint">0</td><td class="right num">15</td><td class="right num faint">0</td><td class="right num">100</td><td class="right num strong">100<span class="bar-in"><i style="width:22%"></i></span></td>
+                    <td class="ctl" style="position:relative"><span class="btn sm icon">⋯</span><span class="n">7</span>
+                      <div class="pop" style="right:8px;top:32px;min-width:190px">
+                        <div class="r hl">Report issue…</div>
+                        <div class="r">View movements</div>
+                        <div class="r">View flags <span class="end">2</span></div>
+                        <hr>
+                        <div class="r">Copy SKU</div>
+                      </div>
+                    </td></tr>
+                  <tr><td class="mono">APP-MW-002</td><td>Refurbished warranty microwave</td><td class="muted">Home appliances</td><td class="right num">100</td><td class="right num faint">0</td><td class="right num">10</td><td class="right num faint">0</td><td class="right num">90</td><td class="right num strong">90<span class="bar-in"><i style="width:20%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">FUR-CHR-001</td><td>Warranty technician work chair</td><td class="muted">Furniture</td><td class="right num">55</td><td class="right num faint">0</td><td class="right num">10</td><td class="right num faint">0</td><td class="right num">45</td><td class="right num strong">45<span class="bar-in"><i style="width:10%"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                  <tr><td class="mono">FUR-TBL-002</td><td>Anti-static inspection table</td><td class="muted">Furniture</td><td class="right num">13</td><td class="right num faint">0</td><td class="right num">8</td><td class="right num faint">0</td><td class="right num">5</td><td class="right num low">5 · low<span class="bar-in"><i style="width:2%;background:var(--bad)"></i></span></td><td class="ctl"><span class="btn sm icon ghost">⋯</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="n pin" style="left:186px;top:112px">1</span>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>A left rail replaces the 72&nbsp;px top navbar. Pages are grouped by domain and filtered by role, and a badge shows waiting work (approvals, open requests). The rail collapses to 56&nbsp;px icons.</li>
+      <li><span class="n">2</span>The topbar shows a breadcrumb, a global search (SKU, plate or request #) and a live indicator. Every page already polls, so the manual Refresh button goes.</li>
+      <li><span class="n">3</span>The six KPI cards become one 56&nbsp;px strip. The formulas move into the ⓘ tooltip. "Available to assign" is the number that decides assignments, so it gets the tint.</li>
+      <li><span class="n">4</span>Category chips replace the dropdown and the filter works as you type. No "Showing 10 / 10" line: the page head already gives the count.</li>
+      <li><span class="n">5</span>36&nbsp;px rows with right-aligned tabular numbers. Zero values are faint. Only Available is bold and has a bar, and low stock turns red. Sorted by Available by default.</li>
+      <li><span class="n">6</span>Open flags show on the item itself and link to Flags, filtered to that item.</li>
+      <li><span class="n">7</span>Row actions sit in a ⋯ menu instead of a "Report issue" button on every row. "Report issue…" opens the drawer from frame 5 with the item already filled in.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="movements">
+    <div class="section-head"><h2>2 · Inventory › Movements</h2><span class="tag">all roles</span></div>
+    <div class="frame h-640">
+      <div class="app">
+        <aside class="rail" data-role="manager" data-active="movements"></aside>
+        <div class="main">
+          <div class="topbar">
+            <span class="crumbs">Inventory / <b>Movements</b></span>
+            <div class="search">Search SKU, plate, request #<span class="kbd">Ctrl K</span></div>
+            <span class="live">Live</span>
+          </div>
+          <div class="page">
+            <div class="page-head">
+              <h1>Movements</h1>
+              <div class="seg" style="margin-left:8px"><span class="on">All <span class="c">8</span></span><span>Inbound <span class="c">4</span></span><span>Outbound <span class="c">3</span></span><span>Write-off <span class="c">1</span></span></div>
+              <span class="n">1</span>
+              <span class="spacer"></span>
+              <div class="input" style="width:170px">Today<span class="caret"></span></div>
+              <span class="btn">Export CSV</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="t">
+                <thead><tr><th>ID <span class="n">2</span></th><th>Items</th><th>Type</th><th class="right">Boxes <span class="n">4</span></th><th>Reference <span class="n">5</span></th><th>When <span class="n">6</span></th></tr></thead>
+                <tbody>
+                  <tr><td class="muted num">#19</td><td><span class="count-btn">1 item</span></td><td><span class="st warn">Outbound</span></td><td class="right num strong">−4</td><td><a href="#flags-trips">Trip #14</a></td><td class="muted" title="2026-12-06 05:28:29">12 min ago</td></tr>
+                  <tr class="sel"><td class="muted num nowrap">#16 – #18</td>
+                    <td style="position:relative"><span class="count-btn open">3 items</span><span class="n">3</span>
+                      <div class="pop" style="left:8px;top:32px;min-width:330px">
+                        <div class="h">Items in this movement</div>
+                        <div class="r"><span class="mono" style="color:var(--accent)">#1</span>[ELEC-TV-001] Smart LED TV 55 inch<span class="end num">50 boxes</span></div>
+                        <div class="r"><span class="mono" style="color:var(--accent)">#5</span>[CLO-JKT-001] Technical uniform windbreaker<span class="end num">100 boxes</span></div>
+                        <div class="r"><span class="mono" style="color:var(--accent)">#7</span>[OFF-PPR-001] A4 paper &amp; warranty slips<span class="end num">150 boxes</span></div>
+                      </div>
+                    </td>
+                    <td><span class="st ok">Inbound</span></td><td class="right num strong">+300</td><td><a href="#flags-trips">Trip #1</a></td><td class="muted">13 min ago</td></tr>
+                  <tr><td class="muted num nowrap">#13 – #15</td><td><span class="count-btn">3 items</span></td><td><span class="st ok">Inbound</span></td><td class="right num strong">+130</td><td><a href="#flags-trips">Trip #3</a></td><td class="muted">26 min ago</td></tr>
+                  <tr><td class="muted num nowrap">#11 – #12</td><td><span class="count-btn">2 items</span></td><td><span class="st ok">Inbound</span></td><td class="right num strong">+130</td><td><a href="#flags-trips">Trip #2</a></td><td class="muted">26 min ago</td></tr>
+                  <tr><td class="muted num">#10</td><td><span class="count-btn">1 item</span></td><td><span class="st bad">Damage write-off</span></td><td class="right num strong">−2</td><td><a href="#requests">Request #2</a></td><td class="muted">38 min ago</td></tr>
+                  <tr><td class="muted num nowrap">#8 – #9</td><td><span class="count-btn">2 items</span></td><td><span class="st ok">Inbound</span></td><td class="right num strong">+40</td><td><a href="#flags-trips">Trip #4</a></td><td class="muted">40 min ago</td></tr>
+                  <tr><td class="muted num nowrap">#6 – #7</td><td><span class="count-btn">2 items</span></td><td><span class="st warn">Outbound</span></td><td class="right num strong">−50</td><td><a href="#flags-trips">Trip #11</a></td><td class="muted">47 min ago</td></tr>
+                  <tr><td class="muted num nowrap">#1 – #5</td><td><span class="count-btn">5 items</span></td><td><span class="st warn">Outbound</span></td><td class="right num strong">−145</td><td><a href="#flags-trips">Trip #8</a></td><td class="muted">47 min ago</td></tr>
+                </tbody>
+              </table>
+              <div class="table-foot"><span>8 movements · 19 log rows</span><span>Net today <b class="num" style="color:var(--ink)">+305 boxes</b></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>The type filter is a segmented control with counts, so you see the mix before clicking.</li>
+      <li><span class="n">2</span>One row per event (a truck trip or a request), as it works now. The ID column shows the range of log rows.</li>
+      <li><span class="n">3</span>The item count opens the item list (IDs, SKU, name, boxes). Same part as the current build.</li>
+      <li><span class="n">4</span>Box totals carry a sign: + in, − out. You can read the direction without the type column.</li>
+      <li><span class="n">5</span>References become links: Trip #1 opens Trips, Request #2 opens that request's detail panel.</li>
+      <li><span class="n">6</span>Times are relative, with the exact time on hover. The footer gives the day's net change.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="flags-trips">
+    <div class="section-head"><h2>3 · Inventory › Flags &amp; Shipment › Trips</h2><span class="tag">rail collapsed to 56 px</span></div>
+    <div class="pair">
+      <div>
+        <div class="frame-label">Flags · all roles</div>
+        <div class="frame h-520">
+          <div class="app rail-collapsed">
+            <aside class="rail" data-role="manager" data-active="flags" data-collapsed></aside>
+            <div class="main">
+              <div class="topbar"><span class="crumbs">Inventory / <b>Flags</b></span><span class="live" style="margin-left:auto">Live</span></div>
+              <div class="page">
+                <div class="page-head"><h1>Flags</h1><span class="muted">2 open</span><span class="spacer"></span>
+                  <div class="input" style="width:150px">All flag types<span class="caret"></span></div></div>
+                <div class="table-wrap">
+                  <table class="t">
+                    <thead><tr><th>ID</th><th>Item</th><th>Flag</th><th class="right">Boxes</th><th>From</th><th>When</th></tr></thead>
+                    <tbody>
+                      <tr><td class="muted">#2</td><td><span class="count-btn">1 item</span></td><td><span class="st warn">No outbound trip</span></td><td class="right num strong">3</td><td><a href="#requests">Req #4</a></td><td class="muted">10 min ago</td></tr>
+                      <tr class="sel"><td class="muted">#1</td>
+                        <td style="position:relative"><span class="count-btn open">1 item</span>
+                          <div class="pop" style="left:8px;top:32px;min-width:270px">
+                            <div class="h">Flagged items</div>
+                            <div class="r"><span class="mono" style="color:var(--accent)">#3</span>[APP-WM-001] Inverter washing machine board<span class="end num">10</span></div>
+                          </div>
+                        </td>
+                        <td><span class="st warn">Slow moving</span></td><td class="right num strong">10</td><td><a href="#requests">Req #3</a></td><td class="muted">35 min ago</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="frame-label">Trips · Manager</div>
+        <div class="frame h-520">
+          <div class="app rail-collapsed">
+            <aside class="rail" data-role="manager" data-active="trips" data-collapsed></aside>
+            <div class="main">
+              <div class="topbar"><span class="crumbs">Shipment / <b>Trips</b></span><span class="live" style="margin-left:auto">Live · 5s</span></div>
+              <div class="page">
+                <div class="page-head"><h1>Trips</h1>
+                  <div class="seg" style="margin-left:8px"><span class="on">Inbound <span class="c">4</span></span><span>Outbound <span class="c">3</span></span></div>
+                  <span class="spacer"></span><span class="chip on">Open only</span></div>
+                <div class="table-wrap">
+                  <table class="t">
+                    <thead><tr><th>Trip</th><th>Truck</th><th>Items</th><th class="right">Boxes</th><th>State</th></tr></thead>
+                    <tbody>
+                      <tr class="sel"><td class="muted">▾ #3</td><td><b class="num">59C-345.67</b><div class="muted" style="font-size:11.5px;line-height:1.1">Lê Quốc Cường</div></td><td><span class="count-btn">3 items</span></td><td class="right num strong">130</td><td><span class="st open">Not unloaded</span></td></tr>
+                      <tr class="sub"><td></td><td colspan="2"><span class="mono">APP-WM-001</span> Inverter washing machine board</td><td class="right num">30</td><td></td></tr>
+                      <tr class="sub"><td></td><td colspan="2"><span class="mono">APP-MW-002</span> Refurbished warranty microwave</td><td class="right num">40</td><td></td></tr>
+                      <tr class="sub"><td></td><td colspan="2"><span class="mono">OFF-LBL-002</span> Sealing barcode label rolls</td><td class="right num">60</td><td></td></tr>
+                      <tr><td class="muted">▸ #2</td><td><b class="num">51D-234.56</b><div class="muted" style="font-size:11.5px;line-height:1.1">Trần Minh Bảo</div></td><td><span class="count-btn">2 items</span></td><td class="right num strong">130</td><td><span class="st open">Not unloaded</span></td></tr>
+                      <tr><td class="muted">▸ #1</td><td><b class="num">51C-123.45</b><div class="muted" style="font-size:11.5px;line-height:1.1">Nguyễn Văn An</div></td><td><span class="count-btn">3 items</span></td><td class="right num strong">300</td><td><span class="st ok">Unloaded 05:27</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>Flags uses the same table and item list as Movements, with the Boxes column from the current build. The flag type filter only appears once there are enough rows to need it.</li>
+      <li><span class="n">2</span>Trips (now built with Ant Design) gets the same table style: the truck plate and driver share one cell, items use the count button, and a row expands to show its lines.</li>
+      <li><span class="n">3</span>Collapsed rail: icons only, with tooltips. The pinned state is remembered per user. It suits laptops and the half-width frames shown here.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="requests">
+    <div class="section-head"><h2>4 · Requests — list + detail</h2><span class="tag">Manager</span></div>
+    <div class="frame h-760">
+      <div class="app">
+        <aside class="rail" data-role="manager" data-active="requests"></aside>
+        <div class="main">
+          <div class="topbar">
+            <span class="crumbs">Work / <b>Requests</b> / #6</span>
+            <div class="search">Search SKU, plate, request #<span class="kbd">Ctrl K</span></div>
+            <span class="live">Live · 4s</span>
+          </div>
+          <div class="page">
+            <div class="page-head">
+              <h1>Requests</h1>
+              <div class="seg" style="margin-left:8px"><span class="on">All <span class="c">6</span></span><span>Pending <span class="c">1</span></span><span>Suspended <span class="c">1</span></span><span>Approved <span class="c">3</span></span><span>Rejected <span class="c">1</span></span></div>
+              <span class="n">1</span>
+              <span class="spacer"></span>
+              <div class="input" style="width:140px">All issue types<span class="caret"></span></div>
+              <span class="btn primary">+ New request</span>
+            </div>
+
+            <div class="split">
+              <div class="list">
+                <div class="table-wrap">
+                  <table class="t">
+                    <thead><tr><th>#</th><th>Item <span class="n">2</span></th><th>Issue</th><th class="right">Boxes</th><th>Status</th><th>Due <span class="n">3</span></th></tr></thead>
+                    <tbody>
+                      <tr class="sel"><td class="mono">6</td><td><div class="trunc">Smartphone screen component batch</div><div class="mono muted" style="font-size:11px">ELEC-MBL-002</div></td><td><span class="st bad">Damaged</span></td><td class="right num strong">4</td><td><span class="st warn">Pending</span></td><td class="faint">—</td></tr>
+                      <tr><td class="mono">5</td><td><div class="trunc">Warehouse safety work wear</div><div class="mono muted" style="font-size:11px">CLO-SHR-002</div></td><td><span class="st">Other</span></td><td class="right num strong">12</td><td><span class="st hold">Suspended</span></td><td><span class="cd"><span class="t">3:12:40</span><span class="bar"><i style="width:80%"></i></span></span></td></tr>
+                      <tr><td class="mono">4</td><td><div class="trunc">Inverter washing machine board</div><div class="mono muted" style="font-size:11px">APP-WM-001</div></td><td><span class="st warn">No outbound</span></td><td class="right num strong">3</td><td><span class="st ok">Approved</span></td><td class="faint">—</td></tr>
+                      <tr><td class="mono">3</td><td><div class="trunc">Inverter washing machine board</div><div class="mono muted" style="font-size:11px">APP-WM-001</div></td><td><span class="st warn">Slow moving</span></td><td class="right num strong">10</td><td><span class="st ok">Approved</span></td><td class="faint">—</td></tr>
+                      <tr><td class="mono">2</td><td><div class="trunc">Anti-static inspection table</div><div class="mono muted" style="font-size:11px">FUR-TBL-002</div></td><td><span class="st bad">Damaged</span></td><td class="right num strong">2</td><td><span class="st ok">Approved</span></td><td class="faint">—</td></tr>
+                      <tr><td class="mono">1</td><td><div class="trunc">Smart LED TV 55 inch (warranty)</div><div class="mono muted" style="font-size:11px">ELEC-TV-001</div></td><td><span class="st bad">Damaged</span></td><td class="right num strong">3</td><td><span class="st bad">Rejected · auto</span></td><td class="faint">—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="detail">
+                <div class="detail-head"><h3>#6 · Damaged</h3><span class="st warn">Pending</span><span class="n">4</span><span class="btn sm ghost icon" style="margin-left:auto">✕</span></div>
+                <div class="detail-body">
+                  <dl class="kv">
+                    <dt>Item</dt><dd><span class="mono">ELEC-MBL-002</span> Smartphone screen component batch</dd>
+                    <dt>Boxes</dt><dd class="num strong">4</dd>
+                    <dt>Reported</dt><dd>staff · 12 min ago</dd>
+                    <dt>Description</dt><dd>Four boxes crushed at the bottom of the pallet; screens cracked on inspection.</dd>
+                  </dl>
+                  <div class="callout bad">If approved: <b>4 boxes written off</b> from On hand (280 → 276).</div>
+                  <div>
+                    <div class="sec-title">History</div>
+                    <ol class="timeline">
+                      <li class="now"><b>Created</b> → Pending <div class="when">staff · 05:41</div></li>
+                    </ol>
+                  </div>
+                  <div class="field" style="margin-top:auto">
+                    <label>Instruction or reason <span class="faint" style="font-weight:400">· required to approve or reject</span></label>
+                    <div class="input ta focus val">Write off the 4 boxes and photograph the pallet for the supplier claim.</div>
+                  </div>
+                </div>
+                <div class="detail-foot" style="position:relative"><span class="n">5</span><span class="btn">Suspend 4h</span><span class="spacer" style="flex:1"></span><span class="btn danger">Reject</span><span class="btn primary">Approve</span><span class="n">6</span>
+                  <div class="pop" style="right:12px;bottom:46px;min-width:230px;padding:10px 12px">
+                    <div class="strong" style="margin-bottom:2px">Write off 4 boxes?</div>
+                    <div class="muted" style="font-size:12px;margin-bottom:10px">ELEC-MBL-002 · On hand 280 → 276</div>
+                    <div style="display:flex;gap:6px;justify-content:flex-end"><span class="btn sm">Cancel</span><span class="btn sm primary">Write off</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>The status filter with counts replaces both the four KPI cards and the status dropdown. That is one row instead of two blocks.</li>
+      <li><span class="n">2</span>The list drops from 10 columns to 6. Description, manager reply, history and "created by" move into the detail panel, so the table stops wrapping.</li>
+      <li><span class="n">3</span>A suspended request shows its 4-hour countdown inline with a thin progress bar. It turns red in the last 15 minutes.</li>
+      <li><span class="n">4</span>The detail panel replaces the History modal: summary, what approving will do to stock, and the full timeline. The URL updates (<code>/requests/6</code>) so a request can be linked.</li>
+      <li><span class="n">5</span>The decision happens inline: one note field and three buttons, instead of a separate modal for each action. The required note is checked in place. Staff see the same panel without this footer.</li>
+      <li><span class="n">6</span>Approving a <b>Damaged</b> request asks once: "Write off 4 boxes?", with the on-hand change. That is the only approval that changes stock. Slow moving, No outbound trip and Other apply at once. Reject and Suspend need no prompt: the required note is the safeguard.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="new-request">
+    <div class="section-head"><h2>5 · New request drawer</h2><span class="tag">Staff · same drawer for every role</span></div>
+    <div class="frame h-640">
+      <div class="app">
+        <aside class="rail" data-role="staff" data-active="requests"></aside>
+        <div class="main">
+          <div class="topbar"><span class="crumbs">Work / <b>Requests</b></span><div class="search">Search SKU, request #<span class="kbd">Ctrl K</span></div><span class="live">Live</span></div>
+          <div class="page">
+            <div class="page-head"><h1>My requests</h1>
+              <div class="seg" style="margin-left:8px"><span class="on">All <span class="c">6</span></span><span>Open <span class="c">2</span></span><span>Closed <span class="c">4</span></span></div>
+              <span class="spacer"></span><span class="btn primary">+ New request</span></div>
+            <div class="table-wrap">
+              <table class="t">
+                <thead><tr><th>#</th><th>Item</th><th>Issue</th><th class="right">Boxes</th><th>Status</th><th>Reply</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">6</td><td>Smartphone screen component batch</td><td><span class="st bad">Damaged</span></td><td class="right num">4</td><td><span class="st warn">Pending</span></td><td class="faint">—</td></tr>
+                  <tr><td class="mono">5</td><td>Warehouse safety work wear</td><td><span class="st">Other</span></td><td class="right num">12</td><td><span class="st hold">Suspended</span></td><td class="muted">Recount on Monday…</td></tr>
+                  <tr><td class="mono">4</td><td>Inverter washing machine board</td><td><span class="st warn">No outbound</span></td><td class="right num">3</td><td><span class="st ok">Approved</span></td><td class="muted">Flagged, review next week</td></tr>
+                  <tr><td class="mono">3</td><td>Inverter washing machine board</td><td><span class="st warn">Slow moving</span></td><td class="right num">10</td><td><span class="st ok">Approved</span></td><td class="muted">Flag it</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scrim"></div>
+      <div class="drawer">
+        <div class="sheet-head"><h3>New request</h3><span class="n">1</span><span class="x">✕</span></div>
+        <div class="sheet-body">
+          <div class="field"><label>Item</label>
+            <div class="input val lg">[APP-MW-002] Refurbished warranty microwave<span class="caret"></span></div>
+            <div class="hint">On hand 100 · Available 90 · 0 open flags <span class="n">2</span></div></div>
+          <div class="field"><label>Issue <span class="n">3</span></label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div class="input lg val focus" style="height:auto;padding:7px 9px;flex-direction:column;align-items:flex-start"><b>Damaged</b><span class="muted" style="font-size:11px">Boxes are written off on approval</span></div>
+              <div class="input lg val" style="height:auto;padding:7px 9px;flex-direction:column;align-items:flex-start"><b>Slow moving</b><span class="muted" style="font-size:11px">Sitting too long, gets flagged</span></div>
+              <div class="input lg val" style="height:auto;padding:7px 9px;flex-direction:column;align-items:flex-start"><b>No outbound trip</b><span class="muted" style="font-size:11px">Never leaves, gets flagged</span></div>
+              <div class="input lg val" style="height:auto;padding:7px 9px;flex-direction:column;align-items:flex-start"><b>Other</b><span class="muted" style="font-size:11px">Anything else, gets flagged</span></div>
+            </div></div>
+          <div class="field"><label>Boxes</label>
+            <div style="display:flex;gap:6px;align-items:center"><span class="btn icon">−</span><div class="input val" style="width:72px;justify-content:center">2</div><span class="btn icon">+</span><span class="hint" style="margin-left:6px">Damaged: 2 of 100 on hand will be written off <span class="n">4</span></span></div></div>
+          <div class="field"><label>What happened</label><div class="input ta">Describe the problem so the manager can decide…</div></div>
+        </div>
+        <div class="sheet-foot"><span class="btn">Cancel</span><span class="btn primary">Submit request</span></div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>A drawer, not a modal, so the list stays in view. It opens from here, or from the ⋯ menu of a stock row with the item already filled in.</li>
+      <li><span class="n">2</span>The item picker shows current stock and any open flags, so the reporter sees the state before writing.</li>
+      <li><span class="n">3</span>The four issue types are visible options, each with a one-line note on what approval will do, instead of a dropdown.</li>
+      <li><span class="n">4</span>The boxes hint changes with the issue type: Damaged boxes are written off, the other types record boxes on the flag.</li>
+      <li><span class="n">5</span>Staff see their own requests as Open and Closed, with the manager's reply inline. "Viewing as: Staff (staff)" goes away, since the rail footer already shows the user.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="vehicles">
+    <div class="section-head"><h2>6 · Shipment › Vehicles board</h2><span class="tag">Manager · Authorized staff</span></div>
+    <div class="frame h-640">
+      <div class="app">
+        <aside class="rail" data-role="manager" data-active="vehicles"></aside>
+        <div class="main">
+          <div class="topbar"><span class="crumbs">Shipment / <b>Vehicles</b></span><div class="search">Search SKU, plate, request #<span class="kbd">Ctrl K</span></div><span class="live">Live · 3s</span></div>
+          <div class="page">
+            <div class="page-head"><h1>Vehicles</h1><span class="muted">7 trucks</span>
+              <div class="seg" style="margin-left:8px"><span class="on">Board</span><span>Table</span></div><span class="n">1</span>
+              <span class="spacer"></span><span class="btn primary">Assign goods</span></div>
+
+            <div class="board">
+              <div class="col">
+                <div class="col-head">Inbound <span class="badge">3</span></div>
+                <div class="card">
+                  <div class="row"><span class="plate">51C-123.45</span><span class="st info end">Arriving</span></div>
+                  <div class="muted" style="font-size:12px">Nguyễn Văn An · Trip #1 · 300 boxes <span class="n">2</span></div>
+                  <div class="steps"><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <span class="btn sm">→ Waiting to unload</span>
+                </div>
+                <div class="card">
+                  <div class="row"><span class="plate">51D-234.56</span><span class="st info end">Arriving</span></div>
+                  <div class="muted" style="font-size:12px">Trần Minh Bảo · Trip #2 · 130 boxes</div>
+                  <div class="steps"><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <span class="btn sm">→ Waiting to unload</span>
+                </div>
+                <div class="card">
+                  <div class="row"><span class="plate">59C-345.67</span><span class="st info end">Waiting to unload</span></div>
+                  <div class="muted" style="font-size:12px">Lê Quốc Cường · Trip #3 · 130 boxes</div>
+                  <div class="steps"><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <span class="btn sm">→ Unloading</span>
+                </div>
+              </div>
+              <div class="col">
+                <div class="col-head">Idle at warehouse <span class="badge">2</span></div>
+                <div class="card" style="position:relative">
+                  <div class="row"><span class="plate">51F-456.78</span><span class="st ok end">Idle</span></div>
+                  <div class="muted" style="font-size:12px">Phạm Thu Hà · empty</div>
+                  <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i></div>
+                  <div class="row"><span class="btn sm primary">Assign goods</span><span class="n">4</span></div>
+                </div>
+                <div class="card">
+                  <div class="row"><span class="plate">50H-567.89</span><span class="st ok end">Idle</span></div>
+                  <div class="muted" style="font-size:12px">Võ Đức Long · empty</div>
+                  <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i></div>
+                  <div class="row"><span class="st open" style="font-size:12px">Awaiting approval of #12</span></div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="col-head">Outbound <span class="badge">2</span></div>
+                <div class="card" style="position:relative">
+                  <div class="row"><span class="plate">51G-678.90</span><span class="st warn end">Loading</span></div>
+                  <div class="muted" style="font-size:12px">Đặng Ngọc Mai · → Ward 7 depot · 80 boxes</div>
+                  <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+                  <div class="row" style="position:relative"><span class="btn sm">→ Departed</span><span class="n">3</span>
+                    <div class="pop" style="left:0;top:30px;min-width:220px;padding:10px">
+                      <div style="font-size:12.5px;margin-bottom:8px">Move <b>51G-678.90</b> to “Departed”? Stock leaves On hand now.</div>
+                      <div style="display:flex;gap:6px;justify-content:flex-end"><span class="btn sm">Cancel</span><span class="btn sm primary">Move</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card" style="opacity:.6">
+                  <div class="row"><span class="plate">59D-789.01</span><span class="st end">Departed</span></div>
+                  <div class="muted" style="font-size:12px">Bùi Văn Phúc · → District 3 hub · 145 boxes</div>
+                  <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>Vehicles opens on the board: the three existing groups (Inbound, Idle, Outbound) as columns. Table view is one click away for long lists, and the last choice is remembered per user.</li>
+      <li><span class="n">2</span>A 7-step bar shows where each truck is in Arriving → … → Departed. The card also shows trip, destination and box total.</li>
+      <li><span class="n">3</span>Each card offers only the next allowed step, as now. The confirmation says what happens to stock.</li>
+      <li><span class="n">4</span>Idle trucks get "Assign goods" on the card (opens frame 7). A truck with a pending assignment shows that instead of the button.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="assign">
+    <div class="section-head"><h2>7 · Assign goods drawer</h2><span class="tag">Manager · Authorized staff</span></div>
+    <div class="frame h-640">
+      <div class="app">
+        <aside class="rail" data-role="authorized" data-active="vehicles"></aside>
+        <div class="main">
+          <div class="topbar"><span class="crumbs">Shipment / <b>Vehicles</b></span><span class="live" style="margin-left:auto">Live · 3s</span></div>
+          <div class="page">
+            <div class="page-head"><h1>Vehicles</h1><div class="seg" style="margin-left:8px"><span class="on">Board</span><span>Table</span></div></div>
+            <div class="board" style="grid-template-columns:repeat(3,1fr)">
+              <div class="col"><div class="col-head">Inbound <span class="badge">3</span></div><div class="card" style="height:92px"></div><div class="card" style="height:92px"></div></div>
+              <div class="col"><div class="col-head">Idle at warehouse <span class="badge">2</span></div><div class="card" style="height:92px"></div></div>
+              <div class="col"><div class="col-head">Outbound <span class="badge">2</span></div><div class="card" style="height:92px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scrim"></div>
+      <div class="drawer" style="width:480px">
+        <div class="sheet-head"><h3>Assign goods</h3><span class="n">1</span><span class="x">✕</span></div>
+        <div class="sheet-body">
+          <div class="field"><label>Truck</label><div class="input val lg">51F-456.78 · Phạm Thu Hà · Idle<span class="caret"></span></div></div>
+          <div class="field"><label>Destination</label><div class="input val lg">Ward 7 depot</div></div>
+          <div class="field"><label>Goods <span class="n">2</span></label>
+            <div class="lines">
+              <div class="line" style="font-size:11px;color:var(--muted);font-weight:600;background:var(--fill-2)"><span>Item</span><span class="right">Boxes</span><span class="right">Available</span><span></span></div>
+              <div class="line"><div class="input val">ELEC-TV-001 · Smart LED TV 55"<span class="caret"></span></div><div class="input val" style="justify-content:flex-end">40</div><span class="avail">150 → 110</span><span class="rm">✕</span></div>
+              <div class="line"><div class="input val err">FUR-TBL-002 · Anti-static table<span class="caret"></span></div><div class="input val err" style="justify-content:flex-end">8</div><span class="avail short">5 · short 3</span><span class="rm">✕</span></div>
+              <div class="line"><span class="btn sm ghost" style="justify-self:start">+ Add line</span><span></span><span class="avail">48 boxes</span><span></span></div>
+            </div></div>
+          <div class="callout bad">FUR-TBL-002 is <b>3 boxes short</b>. The whole assignment would be rejected, so lower it to 5 or remove the line. <span class="n">3</span></div>
+          <div class="callout info">You are authorized staff: the manager has <b>2 minutes</b> to approve. After that it is approved automatically and you are recorded as responsible. <span class="n">4</span></div>
+        </div>
+        <div class="sheet-foot"><span class="btn">Cancel</span><span class="btn primary" style="opacity:.45">Request approval</span></div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>Assign opens as a drawer from the truck card with the truck filled in. <code>/shipment/assign</code> still works as a link and opens the drawer over the board.</li>
+      <li><span class="n">2</span>Each line shows available stock and what is left after it, updated as you type from <code>/inventory/stock</code>.</li>
+      <li><span class="n">3</span>Shortages show before submit, not as a 409 afterwards. The server check stays: if stock changes in between, the 409 shortage table appears in the same place.</li>
+      <li><span class="n">4</span>The button and the note follow the role: the manager gets <b>Assign</b> and the 30-second confirmation (frame 10), authorized staff get <b>Request approval</b> and the 2-minute rule.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="approvals">
+    <div class="section-head"><h2>8 · Shipment › Approvals</h2><span class="tag">Manager</span></div>
+    <div class="frame h-640">
+      <div class="app">
+        <aside class="rail" data-role="manager" data-active="approvals"></aside>
+        <div class="main">
+          <div class="topbar"><span class="crumbs">Shipment / <b>Approvals</b></span><div class="search">Search SKU, plate, request #<span class="kbd">Ctrl K</span></div><span class="live">Live · 2s</span></div>
+          <div class="page">
+            <div class="page-head"><h1>Approvals</h1><span class="muted">2 waiting · approved automatically after 2 min</span></div>
+            <div class="inbox">
+              <div class="inbox-card" style="border-color:var(--bad)">
+                <div>
+                  <div style="display:flex;gap:10px;align-items:center"><b>#13</b><span class="plate strong num">50H-567.89</span><span class="muted">→ Ward 2 depot</span><span class="cd urgent" style="min-width:120px"><span class="t">0:19 left</span><span class="bar"><i style="width:16%"></i></span></span><span class="n">1</span></div>
+                  <div class="meta"><span>by authorized_staff (#2)</span><span>2 lines · 50 boxes</span></div>
+                </div>
+                <div class="acts"><span class="btn danger">Reject</span><span class="btn primary">Approve</span></div>
+                <div class="goods"><span class="chip">ELEC-TV-001 × 20</span><span class="chip">CLO-JKT-001 × 30</span><span class="n">2</span></div>
+              </div>
+              <div class="inbox-card">
+                <div>
+                  <div style="display:flex;gap:10px;align-items:center"><b>#12</b><span class="plate strong num">51F-456.78</span><span class="muted">→ Ward 7 depot</span><span class="cd" style="min-width:120px"><span class="t">1:24 left</span><span class="bar"><i style="width:70%"></i></span></span></div>
+                  <div class="meta"><span>by authorized_staff (#2)</span><span>1 line · 40 boxes</span></div>
+                </div>
+                <div class="acts"><span class="btn danger">Reject</span><span class="btn primary">Approve</span></div>
+                <div class="goods"><span class="chip">ELEC-TV-001 × 40</span></div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b>Processed</b><span class="badge">14</span><span class="n">3</span><span class="spacer" style="flex:1"></span><span class="chip on">Today</span><span class="chip">All</span></div>
+            <div class="table-wrap">
+              <table class="t">
+                <thead><tr><th>#</th><th>Truck</th><th>Destination</th><th>Result</th><th>Decided by</th><th>Responsible</th><th>When</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">11</td><td class="num">51G-678.90</td><td>Ward 7 depot</td><td><span class="st ok">Confirmed</span></td><td>manager</td><td class="faint">—</td><td class="muted">8 min ago</td></tr>
+                  <tr><td class="mono">10</td><td class="num">59D-789.01</td><td>District 3 hub</td><td><span class="st warn">Auto-approved</span></td><td class="muted">timeout</td><td>authorized_staff</td><td class="muted">31 min ago</td></tr>
+                  <tr><td class="mono">9</td><td class="num">50H-567.89</td><td>Ward 1 depot</td><td><span class="st bad">Rejected</span></td><td>manager</td><td class="faint">—</td><td class="muted">44 min ago</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>Each waiting assignment is one card with a visible countdown. The most urgent comes first and gets a red edge under 30 seconds. The rail badge shows the count from any page.</li>
+      <li><span class="n">2</span>Goods are shown as chips (SKU × boxes) instead of a nested table, so a card is 2–3 lines tall instead of about 8.</li>
+      <li><span class="n">3</span>The processed history defaults to today. "Auto-approved" shows who is responsible.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="mine">
+    <div class="section-head"><h2>9 · Shipment › My assignments</h2><span class="tag">Authorized staff</span></div>
+    <div class="frame h-520">
+      <div class="app">
+        <aside class="rail" data-role="authorized" data-active="mine"></aside>
+        <div class="main">
+          <div class="topbar"><span class="crumbs">Shipment / <b>My assignments</b></span><span class="live" style="margin-left:auto">Live · 2s</span></div>
+          <div class="page">
+            <div class="page-head"><h1>My assignments</h1><div class="seg" style="margin-left:8px"><span class="on">All <span class="c">4</span></span><span>Waiting <span class="c">1</span></span><span>Needs action <span class="c">1</span></span></div></div>
+            <div class="table-wrap">
+              <table class="t">
+                <thead><tr><th>#</th><th>Truck</th><th>Destination</th><th>Items</th><th class="right">Boxes</th><th>Status</th><th>Deadline</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">13</td><td class="num">50H-567.89</td><td>Ward 2 depot</td><td><span class="count-btn">2 items</span></td><td class="right num strong">50</td><td><span class="st warn">Awaiting manager</span></td><td><span class="cd urgent"><span class="t">0:19</span><span class="bar"><i style="width:16%"></i></span></span></td><td class="ctl"><span class="btn sm danger">Withdraw</span></td></tr>
+                  <tr><td class="mono">12</td><td class="num">51F-456.78</td><td>Ward 7 depot</td><td><span class="count-btn">1 item</span></td><td class="right num strong">40</td><td><span class="st bad">Rejected</span></td><td class="muted">2 min ago</td><td class="ctl"><span class="btn sm">Edit &amp; reassign</span><span class="n">1</span></td></tr>
+                  <tr><td class="mono">10</td><td class="num">59D-789.01</td><td>District 3 hub</td><td><span class="count-btn">5 items</span></td><td class="right num strong">145</td><td><span class="st warn">Auto-approved</span></td><td class="muted">31 min ago</td><td class="ctl"><span class="badge out">You're responsible</span><span class="n">2</span></td></tr>
+                  <tr><td class="mono">8</td><td class="num">51G-678.90</td><td>Ward 1 depot</td><td><span class="count-btn">2 items</span></td><td class="right num strong">50</td><td><span class="st ok">Confirmed</span></td><td class="muted">1 h ago</td><td class="ctl"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>A rejected assignment shows one action, "Edit &amp; reassign", which reopens the Assign drawer with the truck, destination and lines kept.</li>
+      <li><span class="n">2</span>Auto-approved rows say plainly who is responsible. "Needs action" filters to the rows that have an action button.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="confirm-login">
+    <div class="section-head"><h2>10 · Manager confirmation &amp; Sign in</h2></div>
+    <div class="pair">
+      <div>
+        <div class="frame-label">30-second confirmation · Manager</div>
+        <div class="frame h-520" style="background:var(--fill-2)">
+          <div class="scrim"></div>
+          <div class="modal" style="width:420px">
+            <div class="sheet-head"><h3>Confirm assignment #14</h3></div>
+            <div class="sheet-body">
+              <div style="display:flex;gap:14px;align-items:center">
+                <div class="ring"><span>18s</span></div>
+                <div><div class="strong num">51F-456.78 → Ward 7 depot</div><div class="muted" style="font-size:12px">3 lines · 48 boxes · leaves Available now</div></div>
+              </div>
+              <div class="table-wrap">
+                <table class="t"><tbody>
+                  <tr class="sub"><td class="mono">ELEC-TV-001</td><td>Smart LED TV 55 inch</td><td class="right num">40</td></tr>
+                  <tr class="sub"><td class="mono">FUR-TBL-002</td><td>Anti-static inspection table</td><td class="right num">5</td></tr>
+                  <tr class="sub"><td class="mono">FUR-CHR-001</td><td>Technical work chair</td><td class="right num">3</td></tr>
+                </tbody></table>
+              </div>
+              <div class="muted" style="font-size:12px">If time runs out the assignment is treated as Rejected.</div>
+            </div>
+            <div class="sheet-foot"><span class="btn danger">Reject</span><span class="btn primary">Confirm</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="frame-label">Sign in</div>
+        <div class="frame h-520">
+          <div class="login">
+            <div class="login-card">
+              <div style="display:flex;gap:10px;align-items:center"><span class="logo" style="width:30px;height:30px;border-radius:8px"></span><div><b>Logistics Warehouse</b><div class="muted" style="font-size:12px">District &amp; ward warehouse management</div></div></div>
+              <h1 style="margin-top:12px">Sign in</h1>
+              <div class="field"><label>Username</label><div class="input lg focus val">manager</div></div>
+              <div class="field"><label>Password</label><div class="input lg val">••••••••••••<span style="margin-left:auto" class="faint">Show</span></div></div>
+              <span class="btn dark block">Sign in</span>
+              <div class="muted" style="font-size:12px;text-align:center">Accounts are issued by the warehouse manager.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><span class="n">1</span>The confirmation uses a ring countdown, so the time left is readable at a glance. The goods are a compact list and the effect on stock is one line.</li>
+      <li><span class="n">2</span>Sign in becomes a plain centred form without the dark header band. The app name moves to the top of the form.</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================================== -->
+  <section class="section" id="mobile">
+    <div class="section-head"><h2>11 · Narrow screens (≤ 768 px)</h2><span class="tag">phones, half-width windows</span></div>
+    <div style="display:flex;gap:28px;flex-wrap:wrap">
+      <div>
+        <div class="frame-label">Stock</div>
+        <div class="phone">
+          <div class="topbar"><span class="logo"></span><b>Stock</b><span class="live" style="margin-left:auto">Live</span><span class="btn icon sm">⌕</span></div>
+          <div class="page">
+            <div class="metrics">
+              <div class="metric"><div class="k">On hand</div><div class="v">2,054</div></div>
+              <div class="metric"><div class="k">Allocated</div><div class="v">−246</div></div>
+              <div class="metric key"><div class="k">Available</div><div class="v">1,808</div></div>
+              <div class="metric"><div class="k">Incoming</div><div class="v">+0</div></div>
+              <div class="metric"><div class="k">Reserved</div><div class="v">−0</div></div>
+              <div class="metric"><div class="k">Projected</div><div class="v">1,808</div></div>
+            </div>
+            <div style="display:flex;gap:6px;overflow:hidden"><span class="chip on">All</span><span class="chip">Electronics</span><span class="chip">Home</span><span class="chip">Clothing</span></div>
+            <div>
+              <div class="mrow"><div class="top"><b>A4 paper &amp; warranty slips</b><span class="end num strong">451</span></div><div class="top muted" style="font-size:11.5px"><span class="mono">OFF-PPR-001</span><span class="end">on hand 511 · alloc 60</span></div></div>
+              <div class="mrow"><div class="top"><b>Technical uniform windbreaker</b><span class="end num strong">300</span></div><div class="top muted" style="font-size:11.5px"><span class="mono">CLO-JKT-001</span><span class="end">on hand 350 · alloc 50</span></div></div>
+              <div class="mrow"><div class="top"><b>Smartphone screen batch</b><span class="end num strong">240</span></div><div class="top muted" style="font-size:11.5px"><span class="mono">ELEC-MBL-002</span><span class="end">on hand 280 · alloc 40</span></div></div>
+              <div class="mrow"><div class="top"><b>Inverter washing machine board</b><span class="badge">2 flags</span><span class="end num strong">100</span></div><div class="top muted" style="font-size:11.5px"><span class="mono">APP-WM-001</span><span class="end">on hand 115 · alloc 15</span></div></div>
+              <div class="mrow"><div class="top"><b>Anti-static inspection table</b><span class="end num low">5</span></div><div class="top muted" style="font-size:11.5px"><span class="mono">FUR-TBL-002</span><span class="end">on hand 13 · alloc 8</span></div></div>
+            </div>
+          </div>
+          <div class="tabbar"><span class="on">Stock</span><span>Requests</span><span>Vehicles</span><span>More</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="frame-label">Request detail</div>
+        <div class="phone">
+          <div class="topbar"><span class="btn ghost icon sm">‹</span><b>Request #6</b><span class="st warn" style="margin-left:auto">Pending</span></div>
+          <div class="page">
+            <dl class="kv">
+              <dt>Item</dt><dd>Smartphone screen component batch</dd>
+              <dt>Issue</dt><dd><span class="st bad">Damaged</span> · 4 boxes</dd>
+              <dt>Reported</dt><dd>staff · 12 min ago</dd>
+            </dl>
+            <div class="muted" style="font-size:12.5px">Four boxes crushed at the bottom of the pallet; screens cracked on inspection.</div>
+            <div class="callout bad">If approved: 4 boxes written off (280 → 276).</div>
+            <div class="sec-title">History</div>
+            <ol class="timeline"><li class="now"><b>Created</b> → Pending<div class="when">staff · 05:41</div></li></ol>
+            <div class="field" style="margin-top:auto"><label>Instruction or reason</label><div class="input ta">Required to approve or reject</div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><span class="btn" style="justify-content:center">Suspend</span><span class="btn danger" style="justify-content:center">Reject</span><span class="btn primary" style="justify-content:center">Approve</span></div>
+          </div>
+          <div class="tabbar"><span>Stock</span><span class="on">Requests</span><span>Vehicles</span><span>More</span></div>
+        </div>
+      </div>
+      <ul class="notes" style="flex:1;min-width:280px;grid-template-columns:1fr;align-content:start;margin-top:22px">
+        <li><span class="n">1</span>Below 768&nbsp;px the rail becomes a bottom tab bar: the role's top 3 sections plus "More".</li>
+        <li><span class="n">2</span>The metric strip wraps into a 3×2 grid, about 120&nbsp;px tall. Today, at about 700&nbsp;px wide, the six cards stack into about 380&nbsp;px before any data.</li>
+        <li><span class="n">3</span>Tables become two-line rows: name and the key number on top, code and secondary numbers below. Nothing scrolls sideways.</li>
+        <li><span class="n">4</span>The detail panel becomes its own screen with the decision buttons at the bottom, within thumb reach.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Builds the rail for each frame from its role, so every frame uses the same navigation
+  const ROLES = {
+    manager:    { name: 'Warehouse Manager', role: 'Manager' },
+    authorized: { name: 'Authorized Staff',  role: 'Authorized staff' },
+    staff:      { name: 'Warehouse Staff',   role: 'Staff' },
+  };
+  const NAV = [
+    { group: 'Inventory' },
+    { id: 'stock',     label: 'Stock',          roles: ['manager', 'authorized', 'staff'] },
+    { id: 'movements', label: 'Movements',      roles: ['manager', 'authorized', 'staff'] },
+    { id: 'flags',     label: 'Flags',          roles: ['manager', 'authorized', 'staff'], count: '2' },
+    { group: 'Work' },
+    { id: 'requests',  label: 'Requests',       roles: ['manager', 'authorized', 'staff'], count: { manager: '1', staff: '2', authorized: '' }, hot: ['manager'] },
+    { group: 'Shipment', roles: ['manager', 'authorized'] },
+    { id: 'vehicles',  label: 'Vehicles',       roles: ['manager', 'authorized'] },
+    { id: 'trips',     label: 'Trips',          roles: ['manager'] },
+    { id: 'approvals', label: 'Approvals',      roles: ['manager'], count: '2', hot: ['manager'] },
+    { id: 'mine',      label: 'My assignments', roles: ['authorized'], count: '1' },
+  ];
+
+  document.querySelectorAll('aside.rail').forEach((rail) => {
+    const role = rail.dataset.role;
+    const active = rail.dataset.active;
+    const collapsed = rail.hasAttribute('data-collapsed');
+    const who = ROLES[role];
+    let html = collapsed
+      ? '<div class="brand" style="padding:4px 9px 12px"><span class="logo"></span></div>'
+      : '<div class="brand"><span class="logo"></span><div>Logistics Warehouse<small>District &amp; ward</small></div></div>';
+
+    NAV.forEach((entry) => {
+      if (entry.group) {
+        if (entry.roles && !entry.roles.includes(role)) return;
+        html += collapsed ? '<div style="height:10px"></div>' : `<div class="rail-group">${entry.group}</div>`;
+        return;
+      }
+      if (!entry.roles.includes(role)) return;
+      const count = typeof entry.count === 'object' ? entry.count[role] : entry.count;
+      const hot = entry.hot && entry.hot.includes(role);
+      const badge = count && !collapsed ? `<span class="count${hot ? ' hot' : ''}">${count}</span>` : '';
+      html += `<div class="rail-item${entry.id === active ? ' active' : ''}" title="${entry.label}"${collapsed ? ' style="justify-content:center;padding:0"' : ''}>`
+        + `<span class="ico"></span>${collapsed ? '' : entry.label}${badge}</div>`;
+    });
+
+    html += collapsed
+      ? '<div class="rail-foot" style="padding:10px 0 2px;justify-content:center"><span class="avatar"></span></div>'
+      : `<div class="rail-foot"><span class="avatar"></span><div class="who">${who.name}<small>${who.role}</small></div><span class="btn sm ghost icon" style="margin-left:auto" title="Sign out">⎋</span></div>`;
+    rail.innerHTML = html;
+  });
+</script>
+</body>
+</html>
