@@ -61,7 +61,7 @@ class AdjustmentRequest(BaseModel):
     request_id: int = Field(..., description="ID của yêu cầu xử lý")
     item_id: int = Field(..., description="ID mặt hàng có vấn đề")
     action: str = Field(..., description="'DAMAGE_WRITE_OFF' hoặc 'FLAG'")
-    boxes: Optional[int] = Field(0, description="Số thùng hỏng cần trừ khỏi tồn thực tế (nếu là DAMAGE_WRITE_OFF)")
+    boxes: Optional[int] = Field(0, description="DAMAGE_WRITE_OFF: số thùng hỏng cần trừ khỏi tồn thực tế; FLAG: số thùng bị gắn cờ (chỉ ghi nhận)")
     flag: Optional[str] = Field(None, description="Loại cờ gắn: SLOW_MOVING, NO_OUTBOUND, OTHER")
     note: Optional[str] = Field(None, description="Ghi chú hướng xử lý của Quản lý")
 
@@ -69,13 +69,18 @@ class AdjustmentRequest(BaseModel):
 class ItemFlagResponse(BaseModel):
     id: int
     item_id: int
+    sku: Optional[str] = None
+    item_name: Optional[str] = None
     flag: str
+    boxes: int = 0
     request_id: Optional[int]
     created_at: str
 
 class StockMovementResponse(BaseModel):
     id: int
     item_id: int
+    sku: Optional[str] = None
+    item_name: Optional[str] = None
     type: str
     boxes: int
     ref_type: Optional[str]

@@ -393,8 +393,8 @@ class InventoryService:
             elif data.action == "FLAG":
                 flag_type = data.flag or "OTHER"
                 conn.execute(
-                    "INSERT INTO item_flags (item_id, flag, request_id) VALUES (?, ?, ?)",
-                    (data.item_id, flag_type, data.request_id)
+                    "INSERT INTO item_flags (item_id, flag, boxes, request_id) VALUES (?, ?, ?, ?)",
+                    (data.item_id, flag_type, max(0, data.boxes or 0), data.request_id)
                 )
             conn.execute("COMMIT")
             return {"message": "Điều chỉnh tồn kho thành công", "action": data.action, "request_id": data.request_id}
@@ -431,7 +431,7 @@ class InventoryService:
         conn = get_connection()
         try:
             sql = """
-            SELECT f.id, f.item_id, i.name as item_name, i.sku, f.flag, f.request_id, f.created_at
+            SELECT f.id, f.item_id, i.name as item_name, i.sku, f.flag, f.boxes, f.request_id, f.created_at
             FROM item_flags f
             JOIN items i ON f.item_id = i.id
             ORDER BY f.id DESC

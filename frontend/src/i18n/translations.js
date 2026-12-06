@@ -104,8 +104,12 @@ export const translations = {
     'movement.DAMAGE_WRITE_OFF': 'Tiêu hủy do hỏng',
     'movement.ADJUSTMENT': 'Điều chỉnh',
     'movement.empty': 'Chưa có biến động nhập / xuất kho',
+    'movement.itemCount': '{count} mặt hàng',
+    'movement.itemCountOne': '1 mặt hàng',
+    'movement.itemListTitle': 'Mặt hàng trong lượt này',
     'flags.empty': 'Hiện không có mặt hàng nào bị gắn cờ',
     'flags.requestRef': 'Yêu cầu #{id}',
+    'flags.itemListTitle': 'Mặt hàng bị gắn cờ',
 
     // Trang yêu cầu xử lý
     'requests.title': 'Yêu cầu xử lý hàng hóa',
@@ -324,8 +328,12 @@ export const translations = {
     'movement.DAMAGE_WRITE_OFF': 'Damage write-off',
     'movement.ADJUSTMENT': 'Adjustment',
     'movement.empty': 'No inbound / outbound movements yet',
+    'movement.itemCount': '{count} items',
+    'movement.itemCountOne': '1 item',
+    'movement.itemListTitle': 'Items in this movement',
     'flags.empty': 'No items are currently flagged',
     'flags.requestRef': 'Request #{id}',
+    'flags.itemListTitle': 'Flagged items',
 
     // Requests page
     'requests.title': 'Handling Requests',

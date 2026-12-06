@@ -228,7 +228,8 @@ class RequestService:
             # Gọi sang Inventory Service để thực hiện hành động kho
             effect_status = "NOT_REQUIRED"
             action_type = "DAMAGE_WRITE_OFF" if req["type"] == "DAMAGED" else "FLAG"
-            boxes_to_adjust = req["boxes"] if req["type"] == "DAMAGED" else 0
+            # DAMAGE_WRITE_OFF: số thùng hỏng cần trừ; FLAG: số thùng bị gắn cờ (chỉ ghi nhận, không trừ tồn)
+            boxes_to_adjust = req["boxes"] or 0
 
             # Giao tiếp liên service qua REST
             inventory_url = f"{settings.INVENTORY_SERVICE_URL}/internal/adjustments"

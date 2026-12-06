@@ -5,6 +5,35 @@ import StatCard from '../components/StatCard';
 import Toast from '../components/Toast';
 import CreateRequestModal from '../components/CreateRequestModal';
 import Dropdown from '../components/Dropdown';
+import ItemListPopover from '../components/ItemListPopover';
+
+// Gộp các dòng liền nhau của cùng một lượt thành một dòng: mỗi lượt xe / yêu cầu
+// ghi một dòng cho từng mặt hàng trong cùng giao dịch
+// - keyFields: các trường phải trùng nhau để coi là cùng một lượt
+// Mỗi nhóm giữ các trường của dòng đầu, kèm ids, lines và tổng số thùng (nếu có)
+const groupRows = ( rows, keyFields ) => {
+  const groups = [];
+  rows.forEach( ( row ) => {
+    const last = groups[ groups.length - 1 ];
+    const sameEvent = last && keyFields.every( ( field ) => last[ field ] === row[ field ] );
+
+    if ( sameEvent ) {
+      last.ids.push( row.id );
+      last.lines.push( row );
+      last.boxes += row.boxes || 0;
+    } else {
+      groups.push( { ...row, key: row.id, ids: [ row.id ], lines: [ row ], boxes: row.boxes || 0 } );
+    }
+  } );
+  return groups;
+};
+
+// Nhãn cột ID: "#5" cho một dòng, "#1 – #5" cho cả lượt
+const formatIdRange = ( ids ) => {
+  const minId = Math.min( ...ids );
+  const maxId = Math.max( ...ids );
+  return minId === maxId ? `#${ minId }` : `#${ minId } – #${ maxId }`;
+};
 
 // Trang quản lý tồn kho
 export default function InventoryPage() {
@@ -106,6 +135,11 @@ export default function InventoryPage() {
     setActiveItemId( itemId );
     setIsCreateModalOpen( true );
   };
+
+  // Chữ trên nút số mặt hàng: "1 item" / "3 items"
+  const itemCountLabel = ( count ) => (
+    count === 1 ? t( 'movement.itemCountOne' ) : t( 'movement.itemCount', { count } )
+  );
 
   // Hiển thị tên loại biến động kho (có sẵn trong từ điển)
   const getMovementPillClass = ( type ) => {
@@ -322,21 +356,37 @@ export default function InventoryPage() {
                     <td colSpan = "7" className = "cell-empty">{ t( 'movement.empty' ) }</td>
                   </tr>
                 ) : (
-                  movementLogs.map( ( log ) => (
-                    <tr key = { log.id }>
-                      <td className = "cell-muted">#{ log.id }</td>
-                      <td><strong>[{ log.sku }]</strong> { tItem( log.sku, log.item_name ) }</td>
-                      <td>
-                        <span className = { `status-pill ${ getMovementPillClass( log.type ) }` }>
-                          { t( 'movement.' + log.type ) }
-                        </span>
-                      </td>
-                      <td style = {{ fontWeight: 700 }}>{ log.boxes } { t( 'common.boxUnit' ) }</td>
-                      <td>{ log.ref_type }</td>
-                      <td className = "cell-code">{ log.ref_id }</td>
-                      <td className = "cell-muted">{ log.created_at }</td>
-                    </tr>
-                  ) )
+                  groupRows( movementLogs, [ 'type', 'ref_type', 'ref_id' ] ).map( ( group ) => {
+                    return (
+                      <tr key = { group.key }>
+                        <td className = "cell-muted" style = {{ whiteSpace: 'nowrap' }}>
+                          { formatIdRange( group.ids ) }
+                        </td>
+                        <td>
+                          <ItemListPopover
+                            countLabel = { itemCountLabel( group.lines.length ) }
+                            title = { t( 'movement.itemListTitle' ) }
+                            boxUnit = { t( 'common.boxUnit' ) }
+                            lines = { group.lines.map( ( log ) => ( {
+                              key: log.id,
+                              item_id: log.item_id,
+                              label: log.sku ? `[${ log.sku }] ${ tItem( log.sku, log.item_name ) }` : '',
+                              boxes: log.boxes
+                            } ) ) }
+                          />
+                        </td>
+                        <td>
+                          <span className = { `status-pill ${ getMovementPillClass( group.type ) }` }>
+                            { t( 'movement.' + group.type ) }
+                          </span>
+                        </td>
+                        <td style = {{ fontWeight: 700 }}>{ group.boxes } { t( 'common.boxUnit' ) }</td>
+                        <td>{ group.ref_type }</td>
+                        <td className = "cell-code">{ group.ref_id }</td>
+                        <td className = "cell-muted">{ group.created_at }</td>
+                      </tr>
+                    );
+                  } )
                 ) }
               </tbody>
             </table>
@@ -354,6 +404,7 @@ export default function InventoryPage() {
                   <th>{ t( 'col.id' ) }</th>
                   <th>{ t( 'col.flagItem' ) }</th>
                   <th>{ t( 'col.flagType' ) }</th>
+                  <th>{ t( 'col.boxes' ) }</th>
                   <th>{ t( 'col.fromRequest' ) }</th>
                   <th>{ t( 'col.time' ) }</th>
                 </tr>
@@ -361,16 +412,29 @@ export default function InventoryPage() {
               <tbody>
                 { warningFlags.length === 0 ? (
                   <tr>
-                    <td colSpan = "5" className = "cell-empty">{ t( 'flags.empty' ) }</td>
+                    <td colSpan = "6" className = "cell-empty">{ t( 'flags.empty' ) }</td>
                   </tr>
                 ) : (
-                  warningFlags.map( ( flag ) => (
-                    <tr key = { flag.id }>
-                      <td className = "cell-muted">#{ flag.id }</td>
-                      <td><strong>[{ flag.sku }]</strong> { tItem( flag.sku, flag.item_name ) }</td>
+                  groupRows( warningFlags, [ 'flag', 'request_id' ] ).map( ( flag ) => (
+                    <tr key = { flag.key }>
+                      <td className = "cell-muted" style = {{ whiteSpace: 'nowrap' }}>{ formatIdRange( flag.ids ) }</td>
+                      <td>
+                        <ItemListPopover
+                          countLabel = { itemCountLabel( flag.lines.length ) }
+                          title = { t( 'flags.itemListTitle' ) }
+                          boxUnit = { t( 'common.boxUnit' ) }
+                          lines = { flag.lines.map( ( row ) => ( {
+                            key: row.id,
+                            item_id: row.item_id,
+                            label: row.sku ? `[${ row.sku }] ${ tItem( row.sku, row.item_name ) }` : '',
+                            boxes: row.boxes || 0
+                          } ) ) }
+                        />
+                      </td>
                       <td>
                         <span className = "status-pill pill-suspended">{ t( 'type.' + flag.flag ) }</span>
                       </td>
+                      <td style = {{ fontWeight: 700, whiteSpace: 'nowrap' }}>{ flag.boxes } { t( 'common.boxUnit' ) }</td>
                       <td>{ t( 'flags.requestRef', { id: flag.request_id } ) }</td>
                       <td className = "cell-muted">{ flag.created_at }</td>
                     </tr>

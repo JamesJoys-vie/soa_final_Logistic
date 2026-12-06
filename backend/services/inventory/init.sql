@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS item_flags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     item_id INTEGER NOT NULL,
     flag TEXT NOT NULL, -- 'SLOW_MOVING', 'NO_OUTBOUND', 'DAMAGED', 'OTHER'
+    boxes INTEGER NOT NULL DEFAULT 0, -- số thùng bị gắn cờ, lấy từ yêu cầu xử lý
     request_id INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (item_id) REFERENCES items (id)

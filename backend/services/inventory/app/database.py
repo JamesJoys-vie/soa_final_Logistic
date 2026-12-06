@@ -29,7 +29,12 @@ def init_db():
     conn = get_connection()
     try:
         conn.executescript(sql_script)
-        
+
+        # CSDL tạo từ bản cũ chưa có cột item_flags.boxes thì bổ sung (CREATE TABLE IF NOT EXISTS không tự thêm)
+        flag_columns = {r["name"] for r in conn.execute("PRAGMA table_info(item_flags)").fetchall()}
+        if "boxes" not in flag_columns:
+            conn.execute("ALTER TABLE item_flags ADD COLUMN boxes INTEGER NOT NULL DEFAULT 0")
+
         # Kiểm tra xem đã có dữ liệu items chưa, nếu chưa thì nạp từ seed.json
         cursor = conn.execute("SELECT COUNT(*) as count FROM items")
         row = cursor.fetchone()
