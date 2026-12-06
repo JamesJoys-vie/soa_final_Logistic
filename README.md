@@ -47,6 +47,8 @@ File SQLite của từng service nằm trong `backend/data/<service>/` (không c
 | http://localhost:3000 | Grafana (tài khoản `admin`, mật khẩu là `GRAFANA_ADMIN_PASSWORD`): 3 dashboard trong thư mục "Warehouse" |
 | http://localhost:4040 | ngrok: địa chỉ công khai của Gateway (cũng in trong `docker compose logs ngrok`) |
 
+Với gói ngrok miễn phí, lần đầu mở địa chỉ công khai bằng trình duyệt sẽ gặp trang cảnh báo của ngrok (ERR_NGROK_6024): bấm **Visit Site** một lần là vào ứng dụng. Postman, Newman và curl không gặp trang này.
+
 Chỉ Gateway, Prometheus và Grafana mở cổng ra máy. Auth, Inventory, Shipment và Request chỉ gọi được bên trong mạng `warehouse-net`, nên mọi API phải đi qua Gateway và có JWT.
 
 Quay về dữ liệu seed:
