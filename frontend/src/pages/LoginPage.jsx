@@ -36,11 +36,11 @@ export default function LoginPage() {
       <div className = "login-card">
 
         <div className = "login-card-header">
-          <div className = "navbar-brand-box">
+          <div className = "login-brand">
             <Logo size = { 44 } />
             <div>
-              <div className = "navbar-brand-name">{ t( 'brand.name' ) }</div>
-              <div className = "navbar-brand-desc">{ t( 'brand.sub' ) }</div>
+              <div className = "login-brand-name">{ t( 'brand.name' ) }</div>
+              <div className = "login-brand-desc">{ t( 'brand.sub' ) }</div>
             </div>
           </div>
         </div>

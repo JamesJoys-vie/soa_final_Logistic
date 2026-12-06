@@ -1,344 +1,251 @@
-import React, { useState, useEffect } from 'react';
-import { requestApi } from '../api/requestApi';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Alert, Button, Segmented, Select } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import { inventoryApi } from '../api/inventoryApi';
+import { requestApi } from '../api/requestApi';
+import { useAuth } from '../auth/AuthContext';
+import { useNarrowScreen } from '../app/useNarrowScreen';
 import { t } from '../i18n/strings';
-import StatCard from '../components/StatCard';
+import CountdownBar from '../components/CountdownBar';
+import NewRequestDrawer from '../components/NewRequestDrawer';
+import PageHead from '../components/PageHead';
+import ResponsiveTable, { Meta, MobileRow } from '../components/ResponsiveTable';
+import RequestDetail from '../components/RequestDetail';
 import Toast from '../components/Toast';
-import CountdownTimer from '../components/CountdownTimer';
-import CreateRequestModal from '../components/CreateRequestModal';
-import ActionRequestModal from '../components/ActionRequestModal';
-import HistoryModal from '../components/HistoryModal';
-import Dropdown from '../components/Dropdown';
+import { formatNumber } from '../utils/format';
+import { IssueType, RequestStatus, isOpen } from './requestParts';
 
-// Requests page
-export default function RequestsPage({ userRole, username }) {
+const ISSUE_TYPES = [ 'DAMAGED', 'SLOW_MOVING', 'NO_OUTBOUND', 'OTHER' ];
 
-  // 1. Data
-  const [ requestList, setRequestList ] = useState( [] );
-  const [ itemList, setItemList ] = useState( [] );
+// Status filter: the manager sees each status, staff see their own as Open / Closed
+const MANAGER_FILTERS = [
+  { value: 'ALL', label: 'common.all', test: () => true },
+  { value: 'PENDING', label: 'status.PENDING', test: ( r ) => r.status === 'PENDING' },
+  { value: 'SUSPENDED', label: 'status.SUSPENDED', test: ( r ) => r.status === 'SUSPENDED' },
+  { value: 'APPROVED', label: 'status.APPROVED', test: ( r ) => r.status === 'APPROVED' },
+  { value: 'REJECTED', label: 'status.REJECTED', test: ( r ) => r.status === 'REJECTED' }
+];
+const STAFF_FILTERS = [
+  { value: 'ALL', label: 'common.all', test: () => true },
+  { value: 'OPEN', label: 'requests.open', test: isOpen },
+  { value: 'CLOSED', label: 'requests.closed', test: ( r ) => !isOpen( r ) }
+];
+
+// Work › Requests (docs/wireframes, frames 4 and 5): list plus detail panel at /requests/:id
+export default function RequestsPage() {
+
+  const { user } = useAuth();
+  const isManager = user.role === 'MANAGER';
+  const navigate = useNavigate();
+  const isNarrow = useNarrowScreen();
+  const { id: routeId } = useParams();
+  const selectedId = Number( routeId ) || null;
+
+  // 1. Data, refreshed every 4 seconds (statuses and auto-rejects change on the server)
+  const [ requests, setRequests ] = useState( [] );
+  const [ stock, setStock ] = useState( [] );
   const [ isLoading, setIsLoading ] = useState( true );
-  const [ errorMessage, setErrorMessage ] = useState( null );
+  const [ hasError, setHasError ] = useState( false );
+
+  // 2. Filters, drawer, notices
+  const [ statusFilter, setStatusFilter ] = useState( 'ALL' );
+  const [ typeFilter, setTypeFilter ] = useState( 'ALL' );
+  const [ isDrawerOpen, setIsDrawerOpen ] = useState( false );
   const [ toastMessage, setToastMessage ] = useState( '' );
 
-  // Filters
-  const [ filterStatus, setFilterStatus ] = useState( '' );
-  const [ filterType, setFilterType ] = useState( '' );
-
-  // Popups
-  const [ isCreateOpen, setIsCreateOpen ] = useState( false );
-  const [ actionModalState, setActionModalState ] = useState({ isOpen: false, request: null, type: 'APPROVE' });
-  const [ historyModalState, setHistoryModalState ] = useState({ isOpen: false, request: null });
-
-  const isManager = userRole === 'MANAGER';
-
-  // 2. Load requests and items
-  const loadRequestsData = async () => {
+  const loadRequests = async () => {
     try {
-      setIsLoading( true );
-      setErrorMessage( null );
-
-      const [ requestsData, itemsData ] = await Promise.all([
-        requestApi.getRequests({ status: filterStatus, type: filterType }),
-        inventoryApi.getItems()
-      ]);
-
-      setRequestList( requestsData );
-      setItemList( itemsData );
+      setRequests( await requestApi.getRequests() );
+      setHasError( false );
     } catch ( error ) {
       console.error( 'Failed to load requests:', error );
-      setErrorMessage( t( 'error.loadRequests' ) );
+      setHasError( true );
     } finally {
       setIsLoading( false );
     }
   };
 
-  // Reload every 4 seconds to refresh statuses and timers
-  useEffect( () => {
-    loadRequestsData();
-    const refreshTimer = setInterval( loadRequestsData, 4000 );
-    return () => clearInterval( refreshTimer );
-  }, [ filterStatus, filterType, userRole ] );
-
-  // 3. Counts per status
-  const countPending = requestList.filter( ( r ) => r.status === 'PENDING' ).length;
-  const countSuspended = requestList.filter( ( r ) => r.status === 'SUSPENDED' ).length;
-  const countApproved = requestList.filter( ( r ) => r.status === 'APPROVED' ).length;
-  const countRejected = requestList.filter( ( r ) => r.status === 'REJECTED' ).length;
-
-  // 4. Popup openers
-  const handleOpenActionModal = ( request, actionType ) => {
-    setActionModalState({ isOpen: true, request: request, type: actionType });
-  };
-
-  const handleOpenHistoryModal = ( request ) => {
-    setHistoryModalState({ isOpen: true, request: request });
-  };
-
-  // Item label by item_id
-  const getProductDisplay = ( itemId ) => {
-    const found = itemList.find( ( i ) => i.id === itemId );
-    if ( !found ) {
-      return `#${ itemId }`;
+  // Item names and on-hand counts (for the list and the write-off prompt); a failed load keeps the last list
+  const loadStock = async () => {
+    try {
+      setStock( await inventoryApi.getStock() );
+    } catch ( error ) {
+      console.error( 'Failed to load stock:', error );
     }
-    return `[${ found.sku }] ${ found.name }`;
   };
 
-  // 5. Status badge
-  const getStatusPillClass = ( status ) => {
-    if ( status === 'PENDING' ) return 'pill-pending';
-    if ( status === 'SUSPENDED' ) return 'pill-suspended';
-    if ( status === 'APPROVED' ) return 'pill-approved';
-    return 'pill-rejected';
+  useEffect( () => {
+    const load = () => {
+      loadRequests();
+      loadStock();
+    };
+    load();
+    const timer = setInterval( load, 4000 );
+    return () => clearInterval( timer );
+  }, [] );
+
+  const itemOf = ( itemId ) => stock.find( ( row ) => row.item_id === itemId );
+
+  // 3. Filter on the client so the counts describe the whole list
+  const filters = isManager ? MANAGER_FILTERS : STAFF_FILTERS;
+  const byType = requests.filter( ( r ) => typeFilter === 'ALL' || r.type === typeFilter );
+  const activeFilter = filters.find( ( filter ) => filter.value === statusFilter ) || filters[ 0 ];
+  const shown = byType.filter( activeFilter.test );
+  const selected = selectedId ? requests.find( ( r ) => r.id === selectedId ) : null;
+
+  const openRequest = ( id ) => navigate( id ? `/requests/${ id }` : '/requests' );
+
+  const itemCell = ( _, request ) => {
+    const item = itemOf( request.item_id );
+    return (
+      <div className = "cell-two-line">
+        <div className = "cell-ellipsis">{ item?.name || `#${ request.item_id }` }</div>
+        { item && <div className = "mono is-muted cell-sub">{ item.sku }</div> }
+      </div>
+    );
   };
 
-  // Text color per issue type
-  const typeColors = {
-    DAMAGED: '#dc2626',
-    SLOW_MOVING: '#d97706',
-    NO_OUTBOUND: '#4f46e5',
-    OTHER: '#64748b'
+  // Due (manager) or reply (staff), shared by the table and the narrow-screen rows
+  const dueCell = ( r ) => ( r.status === 'SUSPENDED'
+    ? <CountdownBar deadline = { r.suspend_deadline } onExpire = { loadRequests } />
+    : <span className = "is-faint">—</span> );
+  const replyCell = ( r ) => ( r.response_note
+    ? <span className = "is-muted cell-ellipsis cell-reply" title = { r.response_note }>{ r.response_note }</span>
+    : <span className = "is-faint">—</span> );
+
+  // Narrow screens: item and status on top; #, issue and boxes below, with the due time or reply
+  const mobileRow = ( r ) => {
+    const item = itemOf( r.item_id );
+    return (
+      <MobileRow
+        title = { <span className = "cell-ellipsis">{ item?.name || `#${ r.item_id }` }</span> }
+        value = { <RequestStatus request = { r } /> }
+        sub = { (
+          <Meta>
+            <span className = "mono">#{ r.id }</span>
+            <IssueType type = { r.type } />
+            <span className = "num">{ formatNumber( r.boxes ) } { r.boxes === 1 ? t( 'common.boxOne' ) : t( 'common.boxUnit' ) }</span>
+          </Meta>
+        ) }
+        subValue = { isManager ? ( r.status === 'SUSPENDED' ? dueCell( r ) : undefined ) : ( r.response_note ? replyCell( r ) : undefined ) }
+      />
+    );
   };
+
+  const columns = [
+    { key: 'id', title: '#', render: ( _, r ) => <span className = "mono">{ r.id }</span>, width: 56 },
+    { key: 'item', title: t( 'col.item' ), render: itemCell },
+    { key: 'type', title: t( 'detail.issue' ), render: ( _, r ) => <IssueType type = { r.type } /> },
+    { key: 'boxes', title: t( 'col.boxes' ), align: 'right', render: ( _, r ) => <span className = "num is-strong">{ formatNumber( r.boxes ) }</span> },
+    { key: 'status', title: t( 'col.status' ), render: ( _, r ) => <RequestStatus request = { r } /> },
+    isManager
+      ? {
+        key: 'due',
+        title: t( 'detail.due' ),
+        render: ( _, r ) => dueCell( r )
+      }
+      : {
+        key: 'reply',
+        title: t( 'detail.reply' ),
+        render: ( _, r ) => replyCell( r )
+      }
+  ];
+
+  // Narrow screens: the open request is its own screen; the topbar's back button returns to the list
+  const isDetailScreen = isNarrow && selectedId;
 
   return (
-    <div className = "page-content">
-      {/* Header banner */}
-      <div className = "page-hero">
-        <div>
-          <h1 className = "page-main-title">{ t( 'requests.title' ) }</h1>
-          <p className = "page-sub-title">{ t( 'requests.subtitle' ) }</p>
-        </div>
-
-        <div className = "page-action-group">
-          <button className = "wms-btn wms-btn-light" onClick = { loadRequestsData }>
-            { t( 'common.refresh' ) }
-          </button>
-
-          <button className = "wms-btn wms-btn-accent" onClick = { () => setIsCreateOpen( true ) }>
-            { t( 'requests.create' ) }
-          </button>
-        </div>
-      </div>
-
-      { errorMessage && (
-        <div className = "notice-box notice-error">{ errorMessage }</div>
+    <div className = { `page${ isDetailScreen ? ' is-detail-screen' : '' }` }>
+      { !isDetailScreen && (
+        <PageHead
+          title = { isManager ? t( 'nav.requests' ) : t( 'requests.mine' ) }
+          actions = { (
+            <>
+              <Select
+                className = "period-select"
+                value = { typeFilter }
+                onChange = { setTypeFilter }
+                options = { [ { value: 'ALL', label: t( 'filter.allType' ) }, ...ISSUE_TYPES.map( ( type ) => ( { value: type, label: t( 'type.' + type ) } ) ) ] }
+                aria-label = { t( 'detail.issue' ) }
+              />
+              <Button type = "primary" icon = { <PlusOutlined /> } onClick = { () => setIsDrawerOpen( true ) }>{ t( 'requests.create' ) }</Button>
+            </>
+          ) }
+        >
+          <Segmented
+            size = "small"
+            value = { activeFilter.value }
+            onChange = { setStatusFilter }
+            options = { filters.map( ( filter ) => ( {
+              value: filter.value,
+              label: (
+                <span>
+                  { t( filter.label ) }
+                  <span className = "seg-count">{ byType.filter( filter.test ).length }</span>
+                </span>
+              )
+            } ) ) }
+          />
+        </PageHead>
       ) }
 
-      {/* 4 status KPI cards */}
-      <div className = "warehouse-stats-grid stats-grid-4">
-        <StatCard
-          label = { t( 'reqkpi.pending' ) }
-          value = { countPending }
-          subtext = { t( 'reqkpi.pendingNote' ) }
-          color = "amber"
-        />
-        <StatCard
-          label = { t( 'reqkpi.suspended' ) }
-          value = { countSuspended }
-          subtext = { t( 'reqkpi.suspendedNote' ) }
-          color = "purple"
-        />
-        <StatCard
-          label = { t( 'reqkpi.approved' ) }
-          value = { countApproved }
-          subtext = { t( 'reqkpi.approvedNote' ) }
-          color = "green"
-        />
-        <StatCard
-          label = { t( 'reqkpi.rejected' ) }
-          value = { countRejected }
-          subtext = { t( 'reqkpi.rejectedNote' ) }
-          color = "red"
-        />
-      </div>
+      { hasError && requests.length === 0 && <Alert type = "error" showIcon message = { t( 'error.loadRequests' ) } /> }
 
-      {/* Filters and table */}
-      <div className = "tab-section">
-
-      {/* Filters */}
-      <div className = "search-filter-card">
-        <div className = "filter-left-group">
-          <Dropdown
-            variant = "light"
-            value = { filterStatus }
-            onChange = { setFilterStatus }
-            options = { [
-              { value: '', label: t( 'filter.allStatus' ) },
-              { value: 'PENDING', label: t( 'status.PENDING' ) },
-              { value: 'SUSPENDED', label: t( 'status.SUSPENDED' ) },
-              { value: 'APPROVED', label: t( 'status.APPROVED' ) },
-              { value: 'REJECTED', label: t( 'status.REJECTED' ) }
-            ] }
+      <div className = { `split${ selectedId ? ' has-detail' : '' }` }>
+        { !isDetailScreen && (
+          <ResponsiveTable
+            mobileRow = { mobileRow }
+            className = "dense-table split-list"
+            size = "small"
+            rowKey = "id"
+            columns = { columns }
+            dataSource = { shown }
+            loading = { isLoading && requests.length === 0 }
+            pagination = { false }
+            scroll = {{ x: 'max-content' }}
+            locale = {{ emptyText: isLoading ? t( 'requests.loading' ) : t( 'requests.empty' ) }}
+            rowClassName = { ( r ) => `is-clickable${ r.id === selectedId ? ' is-selected' : '' }` }
+            onRow = { ( r ) => ( {
+              onClick: () => openRequest( r.id === selectedId ? null : r.id ),
+              onKeyDown: ( event ) => event.key === 'Enter' && openRequest( r.id ),
+              tabIndex: 0,
+              'aria-selected': r.id === selectedId
+            } ) }
           />
+        ) }
 
-          <Dropdown
-            variant = "light"
-            value = { filterType }
-            onChange = { setFilterType }
-            options = { [
-              { value: '', label: t( 'filter.allType' ) },
-              { value: 'DAMAGED', label: t( 'type.DAMAGED' ) },
-              { value: 'SLOW_MOVING', label: t( 'type.SLOW_MOVING' ) },
-              { value: 'NO_OUTBOUND', label: t( 'type.NO_OUTBOUND' ) },
-              { value: 'OTHER', label: t( 'type.OTHER' ) }
-            ] }
+        { selectedId && ( selected ? (
+          <RequestDetail
+            key = { selected.id }
+            request = { selected }
+            item = { itemOf( selected.item_id ) }
+            isManager = { isManager }
+            onClose = { () => openRequest( null ) }
+            onDecided = { ( message ) => {
+              setToastMessage( message );
+              loadRequests();
+              loadStock();
+            } }
+            onExpire = { loadRequests }
           />
-        </div>
-
-        <div className = "filter-info-text">
-          { t( 'requests.viewingAs' ) }:&nbsp;
-          <strong>
-            { isManager ? t( 'requests.viewManager' ) : t( 'requests.viewStaff', { name: username } ) }
-          </strong>
-        </div>
+        ) : !isLoading && (
+          <aside className = "detail-panel detail-missing">
+            <p>{ t( 'error.REQUEST_NOT_FOUND' ) }</p>
+            <Button onClick = { () => openRequest( null ) }>{ t( 'common.close' ) }</Button>
+          </aside>
+        ) ) }
       </div>
 
-      {/* Requests table */}
-      <div className = "warehouse-table-card">
-        <div className = "table-responsive-box">
-          <table className = "wms-table wms-table-requests">
-            <thead>
-              <tr>
-                <th>{ t( 'col.requestId' ) }</th>
-                <th>{ t( 'col.product' ) }</th>
-                <th>{ t( 'col.type' ) }</th>
-                <th className = "cell-right">{ t( 'col.boxes' ) }</th>
-                <th>{ t( 'col.content' ) }</th>
-                <th>{ t( 'col.status' ) }</th>
-                <th>{ t( 'col.deadline' ) }</th>
-                <th>{ t( 'col.response' ) }</th>
-                <th>{ t( 'col.createdBy' ) }</th>
-                <th className = "cell-center">{ t( 'col.action' ) }</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              { isLoading && requestList.length === 0 ? (
-                <tr>
-                  <td colSpan = "10" className = "cell-empty">{ t( 'requests.loading' ) }</td>
-                </tr>
-              ) : requestList.length === 0 ? (
-                <tr>
-                  <td colSpan = "10" className = "cell-empty">{ t( 'requests.empty' ) }</td>
-                </tr>
-              ) : (
-                requestList.map( ( item ) => (
-                  <tr key = { item.id }>
-                    <td className = "cell-code">#{ item.id }</td>
-                    <td style = {{ fontWeight: 600 }}>{ getProductDisplay( item.item_id ) }</td>
-                    <td style = {{ color: typeColors[ item.type ], fontWeight: 700 }}>
-                      { t( 'type.' + item.type ) }
-                    </td>
-                    <td className = "cell-right" style = {{ fontWeight: 700 }}>
-                      { item.boxes > 0 ? `${ item.boxes } ${ t( 'common.boxUnit' ) }` : '-' }
-                    </td>
-                    <td style = {{ maxWidth: '260px' }}>{ item.content }</td>
-                    <td>
-                      <span className = { `status-pill ${ getStatusPillClass( item.status ) }` }>
-                        { t( 'status.' + item.status ) }
-                        { item.status === 'REJECTED' && item.auto_decided ? ` ${ t( 'status.autoTag' ) }` : '' }
-                      </span>
-                    </td>
-
-                    {/* 4-hour suspend countdown */}
-                    <td>
-                      { item.status === 'SUSPENDED' && item.suspend_deadline ? (
-                        <CountdownTimer deadline = { item.suspend_deadline } onExpire = { loadRequestsData } />
-                      ) : (
-                        <span style = {{ color: '#cbd5e1' }}>-</span>
-                      ) }
-                    </td>
-
-                    {/* Manager's instruction / reply */}
-                    <td style = {{ maxWidth: '240px' }}>
-                      { item.response_note ? (
-                        <div style = {{ fontSize: '12.5px' }}>
-                          <strong>{ item.decided_by }:</strong> "{ item.response_note }"
-                        </div>
-                      ) : (
-                        <span className = "cell-muted" style = {{ fontStyle: 'italic' }}>{ t( 'requests.noResponse' ) }</span>
-                      ) }
-                    </td>
-
-                    <td className = "cell-muted">{ item.created_by }</td>
-
-                    {/* Actions */}
-                    <td className = "cell-center" style = {{ whiteSpace: 'nowrap' }}>
-                      <button
-                        className = "wms-btn wms-btn-outline wms-btn-sm"
-                        style = {{ marginRight: '6px' }}
-                        onClick = { () => handleOpenHistoryModal( item ) }
-                      >
-                        { t( 'btn.history' ) }
-                      </button>
-
-                      {/* Review buttons: manager only, while the request is open */}
-                      { isManager && ( item.status === 'PENDING' || item.status === 'SUSPENDED' ) && (
-                        <>
-                          { item.status === 'PENDING' && (
-                            <button
-                              className = "wms-btn wms-btn-warning wms-btn-sm"
-                              style = {{ marginRight: '6px' }}
-                              onClick = { () => handleOpenActionModal( item, 'SUSPEND' ) }
-                            >
-                              { t( 'btn.suspend' ) }
-                            </button>
-                          ) }
-
-                          <button
-                            className = "wms-btn wms-btn-success wms-btn-sm"
-                            style = {{ marginRight: '6px' }}
-                            onClick = { () => handleOpenActionModal( item, 'APPROVE' ) }
-                          >
-                            { t( 'btn.approve' ) }
-                          </button>
-
-                          <button
-                            className = "wms-btn wms-btn-danger wms-btn-sm"
-                            onClick = { () => handleOpenActionModal( item, 'REJECT' ) }
-                          >
-                            { t( 'btn.reject' ) }
-                          </button>
-                        </>
-                      ) }
-                    </td>
-                  </tr>
-                ) )
-              ) }
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      </div>
-
-      {/* Create-request popup */}
-      <CreateRequestModal
-        isOpen = { isCreateOpen }
-        onClose = { () => setIsCreateOpen( false ) }
-        items = { itemList }
-        onSuccess = { () => {
-          loadRequestsData();
-          setToastMessage( t( 'toast.created' ) );
+      <NewRequestDrawer
+        open = { isDrawerOpen }
+        onClose = { () => setIsDrawerOpen( false ) }
+        items = { stock }
+        onCreated = { ( created ) => {
+          setToastMessage( t( 'toast.created', { id: created.id } ) );
+          loadRequests();
+          openRequest( created.id );
         } }
-      />
-
-      {/* Manager action popup */}
-      <ActionRequestModal
-        isOpen = { actionModalState.isOpen }
-        onClose = { () => setActionModalState({ isOpen: false, request: null, type: 'APPROVE' }) }
-        request = { actionModalState.request }
-        actionType = { actionModalState.type }
-        onSuccess = { () => {
-          loadRequestsData();
-          setToastMessage( t( 'toast.updated' ) );
-        } }
-      />
-
-      {/* History popup */}
-      <HistoryModal
-        isOpen = { historyModalState.isOpen }
-        onClose = { () => setHistoryModalState({ isOpen: false, request: null }) }
-        request = { historyModalState.request }
       />
 
       <Toast message = { toastMessage } onClose = { () => setToastMessage( '' ) } />
