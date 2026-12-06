@@ -26,7 +26,7 @@ File SQLite của từng service nằm trong `/data` của container. `/data` l�
 
 ## Chạy bằng Docker
 
-1. Sao chép `.env.example` thành `.env` ở thư mục gốc và điền `JWT_SECRET`, `INTERNAL_API_KEY`, `GRAFANA_ADMIN_PASSWORD`. Tạo giá trị ngẫu nhiên:
+1. Sao chép `.env.example` thành `.env` ở thư mục gốc và điền `JWT_SECRET`, `INTERNAL_API_KEY`, `GRAFANA_ADMIN_PASSWORD`. Tạo giá trị ngẫu nhiên hoặc tự điền vào:
 
    ```powershell
    python -c "import secrets; print(secrets.token_urlsafe(48))"
