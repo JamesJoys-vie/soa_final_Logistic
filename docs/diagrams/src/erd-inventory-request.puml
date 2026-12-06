@@ -1,0 +1,104 @@
+@startuml erd-inventory-request
+title ERD: inventory.db (6 bảng) & request.db (2 bảng)
+hide circle
+set separator none
+hide methods
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+package "inventory.db (Inventory Service :8002)" {
+  entity items {
+    * id : INTEGER <<PK>>
+    --
+    * sku : TEXT <<UQ>>
+    * name : TEXT
+    * category : TEXT
+    * unit : TEXT
+  }
+  entity stock {
+    * item_id : INTEGER <<PK, FK>>
+    --
+    * on_hand : INTEGER
+    * incoming : INTEGER
+    * allocated : INTEGER
+    * reserved : INTEGER
+  }
+  entity reservations {
+    * id : INTEGER <<PK>>
+    --
+    * assignment_id : TEXT <<UQ>>
+    * status : TEXT
+    * created_at : TEXT
+  }
+  entity reservation_lines {
+    * reservation_id : INTEGER <<PK, FK>>
+    * item_id : INTEGER <<PK, FK>>
+    --
+    * boxes : INTEGER
+  }
+  entity stock_movements {
+    * id : INTEGER <<PK>>
+    --
+    * item_id : INTEGER <<FK>>
+    * type : TEXT
+    * boxes : INTEGER
+    ref_type : TEXT
+    ref_id : TEXT
+    * created_at : TEXT
+  }
+  entity item_flags {
+    * id : INTEGER <<PK>>
+    --
+    * item_id : INTEGER <<FK>>
+    * flag : TEXT
+    * boxes : INTEGER
+    request_id : INTEGER
+    * created_at : TEXT
+  }
+}
+
+package "request.db (Request Service :8004)" {
+  entity requests {
+    * id : INTEGER <<PK>>
+    --
+    * item_id : INTEGER
+    * type : TEXT
+    * content : TEXT
+    boxes : INTEGER
+    * status : TEXT
+    * created_by : TEXT
+    response_note : TEXT
+    decided_by : TEXT
+    decided_at : TEXT
+    suspend_deadline : TEXT
+    * auto_decided : INTEGER
+    * effect_status : TEXT
+    * created_at : TEXT
+  }
+  entity request_history {
+    * id : INTEGER <<PK>>
+    --
+    * request_id : INTEGER <<FK>>
+    from_status : TEXT
+    * to_status : TEXT
+    * changed_by : TEXT
+    note : TEXT
+    * changed_at : TEXT
+  }
+}
+
+items ||--o| stock
+items ||--o{ reservation_lines
+reservations ||--|{ reservation_lines
+items ||--o{ stock_movements
+items ||--o{ item_flags
+requests ||--|{ request_history
+
+items ||..o{ requests : item_id
+requests |o..o{ item_flags : request_id
+requests |o..o{ stock_movements : ref_type='REQUEST', ref_id
+@enduml

@@ -1,0 +1,40 @@
+@startuml uc-02-auth
+title Use Case: Auth Service (:8001 - auth.db)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Khách chưa đăng nhập\n(qua Gateway)" as GUEST
+actor "Người dùng đã đăng nhập\n(STAFF / AUTHORIZED_STAFF / MANAGER)" as SIGNED
+actor "Quản lý kho\n(MANAGER)" as MANAGER
+actor "Khởi động Container" as STARTUP
+actor "Prometheus / Docker" as MON
+
+MANAGER --|> SIGNED
+
+rectangle "Auth Service (:8001)" {
+  usecase "UC-A01\nĐăng nhập bằng username & password\n(POST /auth/login)" as A01
+  usecase "UC-A01a\nKiểm tra bcrypt hash &\nký JWT HS256" as A01a
+  usecase "UC-A01b\nGhi metric login_attempts_total" as A01b
+  usecase "UC-A02\nXem thông tin phiên hiện tại\n(GET /auth/me)" as A02
+  usecase "UC-A03\nXem danh sách người dùng\n(GET /users)" as A03
+  usecase "UC-A04\nXác thực lại JWT trực tiếp" as A04
+  usecase "UC-A05\nNạp tài khoản mẫu idempotent\ntừ seed.json" as A05
+  usecase "UC-A06\nCung cấp /health & /metrics" as A06
+}
+
+GUEST -- A01
+SIGNED -- A02
+MANAGER -- A03
+STARTUP -- A05
+MON -- A06
+
+A01 ..> A01a : <<include>>
+A01 ..> A01b : <<include>>
+A02 ..> A04 : <<include>>
+A03 ..> A04 : <<include>>
+@enduml

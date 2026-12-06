@@ -1,0 +1,74 @@
+@startuml uc-04-shipment
+title Use Case: Shipment Service (:8003 - shipment.db)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Quản lý kho\n(MANAGER)" as QL
+actor "Nhân viên có thẩm quyền\n(AUTHORIZED_STAFF)" as NVTQ
+actor "Thời gian\n(AssignmentExpiryWorker)" as TIME
+actor "Tiến trình bù\n(DecisionRetryWorker)" as RETRY
+actor "Prometheus / Docker & Seed" as MON
+actor "Inventory Service (:8002)" as INV
+
+rectangle "Shipment Service (:8003)" {
+  usecase "UC-S01\nXem lượt xe đến / đi & dòng hàng\n(GET /trips, /trips/:id)" as S01
+  usecase "UC-S02\nXem trạng thái xe theo 3 nhóm\n(GET /vehicles)" as S02
+  usecase "UC-S03\nChuyển trạng thái xe hợp lệ\n(PATCH /vehicles/:id/status)" as S03
+  usecase "UC-S04\nGhi nhận nhập kho (thả xong)" as S04
+  usecase "UC-S05\nGhi nhận xuất kho (rời kho)" as S05
+  usecase "//UC-S06//\n//Gán hàng cho xe trống//" as S06
+  usecase "UC-S06a\nQuản lý gán & xác nhận\ntrong 30 giây" as S06a
+  usecase "UC-S06b\nNV có thẩm quyền gán\nchờ duyệt 2 phút" as S06b
+  usecase "UC-S07\nKhóa xe & giữ chỗ trọn gói" as S07
+  usecase "UC-S08\nDuyệt / Từ chối lần gán\n(Hộp thư duyệt)" as S08
+  usecase "UC-S09\nTheo dõi lần gán của mình" as S09
+  usecase "UC-S10\nRút lần gán trong 2 phút" as S10
+  usecase "UC-S11\nXử lý lần gán quá hạn\n(30s -> REJECTED, 2p -> AUTO_APPROVED)" as S11
+  usecase "UC-S12\nChốt / nhả giữ chỗ & mở lượt đi" as S12
+  usecase "UC-S13\nThử lại hoàn tất quyết định\nkhi Inventory phục hồi" as S13
+  usecase "UC-S14\nNạp seed.json, /health & /metrics" as S14
+}
+
+QL -- S01
+QL -- S02
+QL -- S03
+QL -- S06a
+QL -- S08
+
+NVTQ -- S02
+NVTQ -- S03
+NVTQ -- S06b
+NVTQ -- S09
+
+TIME -- S11
+RETRY -- S13
+MON -- S14
+
+S06a --|> S06
+S06b --|> S06
+
+S03 <.. S04 : <<extend>>\n(UNLOADING -> IDLE)
+S03 <.. S05 : <<extend>>\n(LOADING -> DEPARTED)
+S06 ..> S07 : <<include>>
+S06a ..> S12 : <<include>>
+S08 ..> S12 : <<include>>
+S09 <.. S10 : <<extend>>\n(còn hạn 2 phút)
+S10 ..> S12 : <<include>>
+S11 ..> S12 : <<include>>
+S13 ..> S12 : <<include>>
+
+S04 -- INV
+S05 -- INV
+S07 -- INV
+S12 -- INV
+
+note bottom of NVTQ
+  Nhân viên thường (STAFF) bị chặn 403
+  ở cả Gateway lẫn Shipment Service.
+end note
+@enduml

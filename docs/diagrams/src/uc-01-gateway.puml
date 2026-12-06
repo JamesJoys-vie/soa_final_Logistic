@@ -1,0 +1,63 @@
+@startuml uc-01-gateway
+title Use Case: API Gateway (:8000)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Khách chưa đăng nhập" as GUEST
+actor "Nhân viên kho\n(STAFF)" as STAFF
+actor "Nhân viên có thẩm quyền\n(AUTHORIZED_STAFF)" as AUTH_STAFF
+actor "Quản lý kho\n(MANAGER)" as MANAGER
+actor "Prometheus / Docker" as MON
+
+actor "Auth Service (:8001)" as UP_AUTH
+actor "Inventory Service (:8002)" as UP_INV
+actor "Shipment Service (:8003)" as UP_SHIP
+actor "Request Service (:8004)" as UP_REQ
+
+AUTH_STAFF --|> STAFF
+
+rectangle "API Gateway (:8000)" {
+  usecase "UC-G01\nTải giao diện Web SPA\n(GET /* -> frontend/dist)" as G01
+  usecase "UC-G02\nChuyển tiếp đăng nhập\n(POST /api/auth/login)" as G02
+  usecase "UC-G03\nXác thực chữ ký & hạn JWT\n(HS256)" as G03
+  usecase "UC-G04\nXóa header giả mạo &\ngắn X-User-*, X-Request-Id" as G04
+  usecase "UC-G05\nChặn /internal, /metrics, /health\ncủa upstream (trả 404)" as G05
+  usecase "UC-G06\nChuyển tiếp route đã đăng nhập\n(/api/auth, /inventory, /requests)" as G06
+  usecase "UC-G07\nKiểm quyền & chuyển tiếp\n(/api/shipment/*)" as G07
+  usecase "UC-G08\nKiểm quyền Quản lý &\nchuyển tiếp (/api/users)" as G08
+  usecase "UC-G09\nNgắt mạch Cooldown 10s\nkhi Upstream lỗi (502 / 504)" as G09
+  usecase "UC-G10\nBáo cáo /health & /metrics" as G10
+}
+
+GUEST -- G01
+GUEST -- G02
+STAFF -- G06
+AUTH_STAFF -- G07
+MANAGER -- G06
+MANAGER -- G07
+MANAGER -- G08
+MON -- G10
+
+G06 ..> G03 : <<include>>
+G07 ..> G03 : <<include>>
+G08 ..> G03 : <<include>>
+G03 ..> G04 : <<include>>
+G02 ..> G05 : <<include>>
+G06 ..> G05 : <<include>>
+G07 ..> G05 : <<include>>
+G08 ..> G05 : <<include>>
+G06 <.. G09 : <<extend>>\n(upstream dừng / timeout)
+G07 <.. G09 : <<extend>>\n(upstream dừng / timeout)
+
+G02 -- UP_AUTH
+G08 -- UP_AUTH
+G06 -- UP_AUTH
+G06 -- UP_INV
+G06 -- UP_REQ
+G07 -- UP_SHIP
+@enduml

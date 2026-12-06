@@ -1,0 +1,48 @@
+@startuml seq-05-request-lifecycle
+title SD-05. Vòng đời Yêu cầu xử lý: Tạo mới, Treo 4 giờ, Tự động Từ chối & Duyệt điều chỉnh tồn
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+
+actor "Nhân viên kho\n(STAFF)" as NV
+actor "Quản lý kho\n(MANAGER)" as QL
+participant "API Gateway\n(:8000)" as GW
+participant "Request Service\n(:8004)" as REQ
+database "request.db" as DB_R
+participant "Inventory Service\n(:8002)" as INV
+database "inventory.db" as DB_I
+
+NV -> GW : POST /api/requests {item_id, type: DAMAGED, boxes: 2, content}
+GW -> REQ : POST /requests (X-User-Name, X-User-Role)
+REQ -> DB_R : BEGIN IMMEDIATE: INSERT requests ('PENDING');\nINSERT request_history (NULL -> 'PENDING'); COMMIT
+REQ --> GW : 200 PENDING
+GW --> NV : 200 OK
+
+QL -> GW : POST /api/requests/{id}/suspend {note}
+GW -> REQ : POST /requests/{id}/suspend (X-User-Role: MANAGER)
+REQ -> DB_R : BEGIN IMMEDIATE: UPDATE status='SUSPENDED',\nsuspend_deadline = now + 4h; INSERT request_history; COMMIT
+REQ --> GW : 200 SUSPENDED + suspend_deadline
+GW --> QL : 200 OK (bắt đầu đếm ngược 4 giờ)
+
+alt Quản lý Chấp thuận trước khi hết hạn 4 giờ
+  QL -> GW : POST /api/requests/{id}/approve {response_note}
+  GW -> REQ : POST /requests/{id}/approve
+  REQ -> INV : POST /internal/adjustments {action: DAMAGE_WRITE_OFF, boxes: 2}\n+ X-Internal-Key
+  alt Inventory lỗi hoặc không phản hồi
+    INV --> REQ : 5xx / RequestError
+    REQ -> DB_R : ROLLBACK (yêu cầu giữ nguyên trạng thái)
+    REQ --> GW : 502 / 504
+    GW --> QL : 502 / 504 (yêu cầu chưa xử lý xong)
+  else Inventory cập nhật thành công
+    INV -> DB_I : BEGIN IMMEDIATE: trừ on_hand;\nINSERT stock_movements ('DAMAGE_WRITE_OFF'); COMMIT
+    INV --> REQ : 200 OK
+    REQ -> DB_R : UPDATE status='APPROVED', effect_status='APPLIED';\nINSERT request_history; COMMIT
+    REQ --> GW : 200 APPROVED
+    GW --> QL : 200 OK
+  end
+else Quá hạn 4 giờ không có phản hồi mới
+  REQ -> REQ : APScheduler quét mỗi 5 giây
+  REQ -> DB_R : BEGIN IMMEDIATE: UPDATE status='REJECTED',\nresponse_note='No handling direction from management',\ndecided_by='SYSTEM', auto_decided=1;\nINSERT request_history; COMMIT
+end
+@enduml

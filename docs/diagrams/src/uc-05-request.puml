@@ -1,0 +1,54 @@
+@startuml uc-05-request
+title Use Case: Request Service (:8004 - request.db)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Nhân viên kho\n(STAFF)" as STAFF
+actor "Nhân viên có thẩm quyền\n(AUTHORIZED_STAFF)" as AUTH_STAFF
+actor "Quản lý kho\n(MANAGER)" as MANAGER
+actor "Thời gian\n(APScheduler 5s)" as TIME
+actor "Prometheus / Docker" as MON
+actor "Inventory Service (:8002)" as INV
+
+AUTH_STAFF --|> STAFF
+
+rectangle "Request Service (:8004)" {
+  usecase "UC-R01\nTạo yêu cầu xử lý mới (PENDING)\n(POST /requests)" as R01
+  usecase "UC-R02\nXem danh sách & chi tiết của mình\n(GET /requests, /requests/:id)" as R02
+  usecase "UC-R02m\nXem tất cả yêu cầu toàn kho\n& lọc theo trạng thái / loại" as R02m
+  usecase "UC-R03\nTạm treo yêu cầu (hạn 4 giờ)\n(POST /requests/:id/suspend)" as R03
+  usecase "UC-R04\nChấp thuận yêu cầu (bắt buộc chỉ dẫn)\n(POST /requests/:id/approve)" as R04
+  usecase "UC-R05\nTừ chối yêu cầu (bắt buộc lý do)\n(POST /requests/:id/reject)" as R05
+  usecase "UC-R06\nTự động Từ chối khi quá hạn Treo 4h\n(auto_decided = 1)" as R06
+  usecase "UC-R07\nGọi Inventory điều chỉnh tồn / gắn cờ\n(POST /internal/adjustments)" as R07
+  usecase "UC-R08\nGhi lịch sử chuyển trạng thái\n(request_history)" as R08
+  usecase "UC-R09\nBáo cáo /health & /metrics\n(requests_by_status, requests_auto_rejected_total)" as R09
+}
+
+STAFF -- R01
+STAFF -- R02
+
+MANAGER -- R01
+MANAGER -- R02m
+MANAGER -- R03
+MANAGER -- R04
+MANAGER -- R05
+
+TIME -- R06
+MON -- R09
+
+R02m --|> R02
+R04 ..> R07 : <<include>>
+R01 ..> R08 : <<include>>
+R03 ..> R08 : <<include>>
+R04 ..> R08 : <<include>>
+R05 ..> R08 : <<include>>
+R06 ..> R08 : <<include>>
+
+R07 -- INV
+@enduml

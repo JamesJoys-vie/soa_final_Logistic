@@ -1,0 +1,64 @@
+@startuml uc-03-inventory
+title Use Case: Inventory Service (:8002 - inventory.db)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Nhân viên kho\n(STAFF)" as STAFF
+actor "Nhân viên có thẩm quyền\n(AUTHORIZED_STAFF)" as AUTH_STAFF
+actor "Quản lý kho\n(MANAGER)" as MANAGER
+actor "Shipment Service (:8003)\n(X-Internal-Key)" as SHIP
+actor "Request Service (:8004)\n(X-Internal-Key)" as REQ
+actor "Khởi động Container" as STARTUP
+actor "Prometheus / Docker" as MON
+
+AUTH_STAFF --|> STAFF
+MANAGER --|> STAFF
+
+rectangle "Inventory Service (:8002)" {
+  package "API Người dùng (X-User-*)" {
+    usecase "UC-I01\nXem danh mục mặt hàng\n(GET /items)" as I01
+    usecase "UC-I02\nXem tồn thực tế, dự đoán & khả dụng\n(GET /stock, /stock/:id)" as I02
+    usecase "UC-I03\nXem lịch sử biến động nhập/xuất\n(GET /stock/movements)" as I03
+    usecase "UC-I04\nXem danh sách hàng bị gắn cờ\n(GET /stock/flags)" as I04
+  }
+
+  package "API Nội bộ (/internal/* + X-Internal-Key)" {
+    usecase "UC-I05\nGiữ chỗ trọn gói BEGIN IMMEDIATE\n(POST /internal/reservations)" as I05
+    usecase "UC-I05a\nTừ chối 409 kèm dòng thiếu" as I05a
+    usecase "UC-I06\nChốt giữ chỗ: reserved -> allocated\n(POST .../commit)" as I06
+    usecase "UC-I07\nNhả giữ chỗ: hoàn reserved\n(POST .../release)" as I07
+    usecase "UC-I08\nNhập kho khi xe thả xong\n(POST /internal/receipts)" as I08
+    usecase "UC-I09\nXuất kho khi xe rời kho\n(POST /internal/departures)" as I09
+    usecase "UC-I10\nĐiều chỉnh kho theo yêu cầu duyệt\n(POST /internal/adjustments)" as I10
+    usecase "UC-I10a\nTrừ tồn thực tế hàng hỏng\n(DAMAGE_WRITE_OFF)" as I10a
+    usecase "UC-I10b\nGắn cờ cảnh báo hàng hóa\n(FLAG)" as I10b
+  }
+
+  usecase "UC-I11\nNạp hàng & tồn đầu kỳ từ seed.json" as I11
+  usecase "UC-I12\nBáo cáo /health & /metrics\n(stock_on_hand, reservation_failures_total)" as I12
+}
+
+STAFF -- I01
+STAFF -- I02
+STAFF -- I03
+STAFF -- I04
+
+I05 -- SHIP
+I06 -- SHIP
+I07 -- SHIP
+I08 -- SHIP
+I09 -- SHIP
+I10 -- REQ
+
+STARTUP -- I11
+MON -- I12
+
+I05 <.. I05a : <<extend>>\n(thiếu >= 1 dòng)
+I10 <.. I10a : <<extend>>\n(DAMAGED)
+I10 <.. I10b : <<extend>>\n(SLOW_MOVING / NO_OUTBOUND / OTHER)
+@enduml
