@@ -107,7 +107,7 @@ From the repo root:
 
 ```powershell
 docker build -t shipment backend/services/shipment
-docker run --rm -p 8003:8003 -e JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!" -e INTERNAL_API_KEY="dev-internal-key" -e INVENTORY_URL="http://host.docker.internal:8002" -v "${PWD}/backend/seed:/seed:ro" -v "${PWD}/backend/data/shipment:/data" shipment
+docker run --rm -p 8003:8003 -e JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!" -e INTERNAL_API_KEY="dev-internal-key" -e INVENTORY_URL="http://host.docker.internal:8002" -v "${PWD}/backend/seed:/seed:ro" --tmpfs /data shipment
 ```
 
 The container reports `healthy` after about 10 seconds (`docker ps`). The `shipment` block in

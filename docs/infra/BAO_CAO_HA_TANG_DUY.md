@@ -95,7 +95,7 @@ Gateway **bỏ mọi header `X-User-*` và `X-Internal-Key` do client gửi**, r
 | ngrok | `ngrok/ngrok` | chỉ chạy khi `COMPOSE_PROFILES=ngrok` |
 
 - **Thứ tự khởi động theo healthcheck:** mỗi service có `/health`; Shipment và Request chờ Inventory healthy, Gateway chờ cả 4 service, Prometheus chờ Gateway, Grafana chờ Prometheus.
-- **Dữ liệu:** `backend/data/<service>/` được gắn vào `/data` của từng service, nên dữ liệu còn sau khi tắt / bật lại. `backend/seed/seed.json` gắn chỉ đọc; mỗi service nạp seed khi CSDL còn trống. `scripts/reset-data.ps1` xóa dữ liệu để quay về seed.
+- **Dữ liệu:** `/data` của từng service là tmpfs (trong RAM), nên mỗi lần container dừng hoặc khởi động lại, CSDL bị xóa và hệ thống quay về trạng thái ban đầu. `backend/seed/seed.json` gắn chỉ đọc; mỗi service nạp seed khi CSDL còn trống.
 - **Biến môi trường:** một file `.env` ở thư mục gốc cho cả hệ thống (khóa bí mật, mật khẩu Grafana, token ngrok, các hạn thời gian). Hướng dẫn chạy: [README gốc](../../README.md).
 
 ### 3.2. Đưa ra Internet bằng ngrok

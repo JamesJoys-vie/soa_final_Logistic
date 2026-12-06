@@ -37,7 +37,7 @@ HS256 ký bằng `JWT_SECRET` (dùng chung với gateway và Shipment). Claims:
 | 2 | `authorized_staff` | `Staff@2026` | `AUTHORIZED_STAFF` |
 | 3 | `staff` | `Employee@2026` | `STAFF` |
 
-Đây là mật khẩu demo, không dùng cho hệ thống thật. CSDL đã có người dùng thì seed không được nạp lại: chạy `scripts/reset-data.ps1` để có tài khoản mới.
+Đây là mật khẩu demo, không dùng cho hệ thống thật. CSDL đã có người dùng thì seed không được nạp lại. Trong Docker Compose, `/data` là tmpfs nên mỗi lần container khởi động lại là CSDL trống và seed được nạp lại.
 
 ## Biến môi trường
 
@@ -68,5 +68,5 @@ Docker (đứng ở thư mục gốc repo):
 
 ```powershell
 docker build -t auth backend/services/auth
-docker run --rm -p 8001:8001 -e JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!" -v "${PWD}/backend/seed:/seed:ro" -v "${PWD}/backend/data/auth:/data" auth
+docker run --rm -p 8001:8001 -e JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!" -v "${PWD}/backend/seed:/seed:ro" --tmpfs /data auth
 ```

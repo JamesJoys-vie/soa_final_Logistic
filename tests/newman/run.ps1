@@ -1,6 +1,6 @@
 ﻿# Run the demo scenario through the API Gateway with Newman (or Postman CLI).
 #   .\tests\newman\run.ps1                 use the current data
-#   .\tests\newman\run.ps1 -ResetData      wipe backend/data first and start from the seed (best for repeated runs)
+#   .\tests\newman\run.ps1 -ResetData      remove the containers first so every service starts from the seed (best for repeated runs)
 #   .\tests\newman\run.ps1 -Runner postman use Postman CLI instead of Newman
 #
 # Shortens the deadlines (confirm 5s, approval 8s, suspend 10s), runs the "Demo scenario" folder,
@@ -51,9 +51,9 @@ $downExit = 1
 try {
     New-Item -ItemType Directory -Force $results | Out-Null
     if ($ResetData) {
+        # Each service's /data is a tmpfs: removing the containers drops all data
         Invoke-Compose down
-        if (Test-Path 'backend\data') { Remove-Item -Recurse -Force 'backend\data' }
-        Write-Host 'Deleted backend/data: running from seed data'
+        Write-Host 'Removed the containers: running from seed data'
     }
     foreach ($name in $ttl.Keys) { Set-Item "env:$name" $ttl[$name] }
     # Only the Gateway and its 4 services are needed (Compose starts its dependencies)

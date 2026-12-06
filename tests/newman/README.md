@@ -6,15 +6,15 @@ Kịch bản demo (mục 7 của kế hoạch) chạy qua API Gateway trên hệ
 .\tests\newman\run.ps1 -ResetData
 ```
 
-`-ResetData` xóa `backend/data` để chạy từ dữ liệu seed. Bỏ cờ này thì kịch bản dùng dữ liệu hiện có: nó tự chọn xe và mặt hàng phù hợp, nhưng mỗi lần chạy dùng hết 2 xe đang trống và gần hết một mặt hàng, nên sau vài lần sẽ báo thiếu và nhắc chạy lại với `-ResetData`. Dùng Postman CLI thay Newman: thêm `-Runner postman`.
+`-ResetData` chạy `docker compose down` trước để mọi service bắt đầu lại từ dữ liệu seed. Bỏ cờ này thì kịch bản dùng dữ liệu của các container đang chạy: nó tự chọn xe và mặt hàng phù hợp, nhưng mỗi lần chạy dùng hết 2 xe đang trống và gần hết một mặt hàng, nên sau vài lần sẽ báo thiếu và nhắc chạy lại với `-ResetData`. Dùng Postman CLI thay Newman: thêm `-Runner postman`.
 
 Script làm các bước sau:
 
 1. Rút ngắn các hạn cho lần chạy: xác nhận 5 giây, duyệt 8 giây, Treo 10 giây (biến của shell ghi đè `.env`).
 2. `docker compose up -d --build --wait gateway` (Gateway và 4 service).
 3. Chạy thư mục **Kịch bản demo**.
-4. Dừng container `inventory`, chạy thư mục **Inventory dừng**, rồi bật lại.
-5. Trả các hạn về giá trị trong `.env`.
+4. Dừng container `inventory`, chạy thư mục **Inventory dừng**, rồi bật lại (Inventory quay về seed).
+5. Trả các hạn về giá trị trong `.env` (Shipment và Request được tạo lại nên cũng quay về seed).
 
 Kết quả JUnit nằm trong `tests/newman/results/` (không commit). Script trả mã thoát khác 0 khi có kiểm thử không đạt.
 

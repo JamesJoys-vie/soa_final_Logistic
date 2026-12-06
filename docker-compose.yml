@@ -2,7 +2,8 @@
 #   cp .env.example .env   (then fill in the secrets)
 #   docker compose up --build
 # Open http://localhost:8000. Only the gateway (8000), Prometheus (9090) and Grafana (3000) publish ports.
-# Each service keeps its own SQLite file in backend/data/<service>/; scripts/reset-data.ps1 goes back to the seed.
+# Each service keeps its own SQLite file in /data, a tmpfs: it is emptied whenever the container stops,
+# so every `docker compose up` / `restart` starts again from backend/seed/seed.json.
 
 name: warehouse
 
@@ -10,28 +11,31 @@ x-service: &service
   restart: unless-stopped
   networks: [warehouse-net]
 
+# SQLite in memory: wiped on every stop / restart, so the service reseeds on start
+x-fresh-data: &fresh-data
+  tmpfs:
+    - /data
+
 services:
   auth:
-    <<: *service
+    <<: [*service, *fresh-data]
     build: ./backend/services/auth
     environment:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       JWT_TTL_SEC: ${JWT_TTL_SEC:-28800}
     volumes:
-      - ./backend/data/auth:/data
       - ./backend/seed:/seed:ro
 
   inventory:
-    <<: *service
+    <<: [*service, *fresh-data]
     build: ./backend/services/inventory
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
     volumes:
-      - ./backend/data/inventory:/data
       - ./backend/seed:/seed:ro
 
   shipment:
-    <<: *service
+    <<: [*service, *fresh-data]
     build: ./backend/services/shipment
     environment:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
@@ -40,21 +44,18 @@ services:
       ASSIGN_CONFIRM_TTL_SEC: ${ASSIGN_CONFIRM_TTL_SEC:-30}
       ASSIGN_APPROVAL_TTL_SEC: ${ASSIGN_APPROVAL_TTL_SEC:-120}
     volumes:
-      - ./backend/data/shipment:/data
       - ./backend/seed:/seed:ro
     depends_on:
       inventory:
         condition: service_healthy
 
   request:
-    <<: *service
+    <<: [*service, *fresh-data]
     build: ./backend/services/request
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
       INVENTORY_SERVICE_URL: http://inventory:8002
       REQUEST_SUSPEND_TTL_SEC: ${REQUEST_SUSPEND_TTL_SEC:-14400}
-    volumes:
-      - ./backend/data/request:/data
     depends_on:
       inventory:
         condition: service_healthy

@@ -18,12 +18,11 @@ soa_final_Logistic/
 │   ├── monitoring/        # Prometheus và Grafana: datasource, 3 dashboard (xem README trong thư mục)
 │   └── seed/seed.json     # dữ liệu seed dùng chung
 ├── frontend/              # React (JavaScript) + Vite
-├── scripts/reset-data.ps1 # dừng Compose và xóa dữ liệu, quay về seed
 ├── tests/newman/          # kịch bản demo chạy qua Gateway (Newman / Postman CLI), xem README trong thư mục
 └── docs/                  # Use Case, ERD, sơ đồ, OpenAPI, báo cáo
 ```
 
-File SQLite của từng service nằm trong `backend/data/<service>/` (không commit).
+File SQLite của từng service nằm trong `/data` của container. `/data` là tmpfs (trong RAM), nên mỗi lần container dừng là dữ liệu mất và lần chạy sau service nạp lại từ `backend/seed/seed.json`.
 
 ## Chạy bằng Docker
 
@@ -51,11 +50,13 @@ Với gói ngrok miễn phí, lần đầu mở địa chỉ công khai bằng t
 
 Chỉ Gateway, Prometheus và Grafana mở cổng ra máy. Auth, Inventory, Shipment và Request chỉ gọi được bên trong mạng `warehouse-net`, nên mọi API phải đi qua Gateway và có JWT.
 
-Quay về dữ liệu seed:
+Mỗi lần `docker compose up` (sau khi đã dừng), `docker compose restart` hay `docker compose down` rồi `up`, hệ thống quay về dữ liệu seed. Muốn quay về seed khi đang chạy:
 
 ```powershell
-.\scripts\reset-data.ps1
+docker compose restart
 ```
+
+Restart riêng một service (ví dụ `docker compose restart inventory`) chỉ đưa service đó về seed, các service khác giữ dữ liệu, nên dữ liệu giữa các service có thể lệch nhau. Muốn đồng bộ thì restart cả hệ thống.
 
 ## Tài khoản demo
 

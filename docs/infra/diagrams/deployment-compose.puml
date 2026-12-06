@@ -18,11 +18,11 @@ skinparam folder {
 
 cloud "Internet" as NET
 node "Máy chạy Docker" as HOST {
-  folder "backend/data/" as DATA {
-    database "auth/auth.db" as V_AUTH
-    database "inventory/inventory.db" as V_INV
-    database "shipment/shipment.db" as V_SHIP
-    database "request/request.db" as V_REQ
+  folder "tmpfs /data (RAM,\nxóa mỗi lần container dừng)" as DATA {
+    database "auth.db" as V_AUTH
+    database "inventory.db" as V_INV
+    database "shipment.db" as V_SHIP
+    database "request.db" as V_REQ
   }
   folder "backend/seed/seed.json\n(chỉ đọc)" as SEED
   folder "backend/monitoring/\nprometheus.yml, dashboards" as MON

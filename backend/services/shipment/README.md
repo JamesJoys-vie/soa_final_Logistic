@@ -101,8 +101,9 @@ Xem [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md): cài đặt, chạy test, chạy cù
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       ASSIGN_CONFIRM_TTL_SEC: ${ASSIGN_CONFIRM_TTL_SEC:-30}
       ASSIGN_APPROVAL_TTL_SEC: ${ASSIGN_APPROVAL_TTL_SEC:-120}
+    tmpfs:
+      - /data
     volumes:
-      - ./backend/data/shipment:/data
       - ./backend/seed:/seed:ro
     networks: [warehouse-net]
     depends_on:
