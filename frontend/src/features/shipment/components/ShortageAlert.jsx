@@ -1,26 +1,20 @@
-import { Alert, Table } from 'antd';
+import { boxesLabel } from '../utils/format';
 
-/** 409 STOCK_INSUFFICIENT from Inventory: the short lines and the boxes still available. */
-export default function ShortageAlert({ shortages, nameOf }) {
+/**
+ * Lines short of available stock: [{ item_id, requested, available, missing }].
+ * Shown before submit from live stock, and in the same place for the server's 409 STOCK_INSUFFICIENT.
+ */
+export default function ShortageAlert({ shortages, skuOf, fromServer }) {
   return (
-    <Alert
-      type="error"
-      showIcon
-      message="Not enough available stock, the whole assignment was rejected"
-      description={
-        <Table
-          size="small"
-          rowKey="item_id"
-          pagination={false}
-          dataSource={shortages}
-          columns={[
-            { title: 'Item', dataIndex: 'item_id', render: nameOf },
-            { title: 'Requested', dataIndex: 'requested', align: 'right' },
-            { title: 'Available', dataIndex: 'available', align: 'right' },
-            { title: 'Missing', dataIndex: 'missing', align: 'right' },
-          ]}
-        />
-      }
-    />
+    <div className="callout is-bad" role="alert">
+      {fromServer ? 'Stock changed before the assignment was saved. ' : ''}
+      {shortages.map((line, index) => (
+        <span key={line.item_id}>
+          {index > 0 && '; '}
+          <span className="mono">{skuOf(line.item_id)}</span> is <b>{boxesLabel(line.missing)} short</b> ({line.available.toLocaleString('en-US')} available)
+        </span>
+      ))}
+      . The whole assignment would be rejected, so lower {shortages.length === 1 ? 'it' : 'them'} or remove the line.
+    </div>
   );
 }

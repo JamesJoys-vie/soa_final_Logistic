@@ -1,80 +1,148 @@
-import { Button, Card, Popconfirm, Table, Tag, message } from 'antd';
+import { Button, Popconfirm, Segmented } from 'antd';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PageHead from '../../../components/PageHead';
+import ResponsiveTable, { Meta, MobileRow } from '../../../components/ResponsiveTable';
+import StatusDot from '../../../components/StatusDot';
+import Toast from '../../../components/Toast';
 import Countdown from '../components/Countdown';
-import LinesTable from '../components/LinesTable';
+import GoodsPopover from '../components/GoodsPopover';
 import LoadError from '../components/LoadError';
 import StatusTag from '../components/StatusTag';
 import { ASSIGNMENT_STATUS } from '../constants/assignmentStatus';
 import { useShipment } from '../context/ShipmentContext';
 import { useItems } from '../hooks/useItems';
 import { usePolling } from '../hooks/usePolling';
-import { formatTime, totalBoxes } from '../utils/format';
+import { boxesLabel, exactTime, formatTime, totalBoxes } from '../utils/format';
 
-/** Authorized staff: may withdraw or keep a request within 2 minutes; if rejected, edit and assign again. */
+const isWaiting = (assignment) => assignment.status === 'PENDING';
+
+/**
+ * Authorized staff (docs/wireframes, frame 9): withdraw within 2 minutes; if rejected, edit and assign again.
+ * "Needs action" is a rejection not yet followed by a newer assignment for the same truck.
+ */
 export default function MyAssignmentsPage() {
   const { shipment } = useShipment();
   const { nameOf } = useItems();
   const navigate = useNavigate();
   const [busyId, setBusyId] = useState(null);
+  const [filter, setFilter] = useState('ALL');
+  const [toast, setToast] = useState('');
   const { data, error, reload } = usePolling(() => shipment.listAssignments(), 2000);
+
+  const rows = (data ?? []).slice().sort((a, b) => b.id - a.id);
+  const needsAction = (assignment) => assignment.status === 'REJECTED'
+    && !rows.some((other) => other.vehicle_id === assignment.vehicle_id && other.id > assignment.id);
+
+  const filters = [
+    { value: 'ALL', label: 'All', test: () => true },
+    { value: 'WAITING', label: 'Waiting', test: isWaiting },
+    { value: 'ACTION', label: 'Needs action', test: needsAction },
+  ];
+  const active = filters.find((item) => item.value === filter);
+  const shown = rows.filter(active.test);
 
   const withdraw = async (assignment) => {
     setBusyId(assignment.id);
     try {
       await shipment.withdraw(assignment.id);
-      message.success(`Withdrew assignment #${assignment.id}`);
+      setToast(`Withdrew assignment #${assignment.id}`);
     } catch (e) {
-      if (e.isWaitingForInventory) message.info('Recorded. Inventory has not responded yet, retrying');
-      else message.warning(e.message);
+      setToast(e.isWaitingForInventory ? 'Recorded. Inventory has not responded yet, retrying' : e.message);
     }
     setBusyId(null);
     reload();
   };
 
+  // Reopens the Assign drawer over Vehicles with the truck, destination and lines kept
   const editAgain = ({ vehicle_id, destination, lines }) =>
     navigate('/shipment/assign', { state: { vehicle_id, destination, lines } });
 
   const renderDeadline = (_, assignment) => {
-    if (assignment.status !== 'PENDING') return formatTime(assignment.decided_at);
-    if (assignment.decision) return <Tag color="processing">Waiting for Inventory</Tag>;
+    if (!isWaiting(assignment)) {
+      return <span className="is-muted" title={exactTime(assignment.decided_at)}>{formatTime(assignment.decided_at)}</span>;
+    }
+    if (assignment.decision) return <StatusDot tone="open">Waiting for Inventory</StatusDot>;
     return <Countdown assignment={assignment} onExpire={reload} />;
   };
 
-  const renderActions = (_, assignment) => {
-    if (assignment.status === 'PENDING' && !assignment.decision) {
+  const renderAction = (_, assignment) => {
+    if (isWaiting(assignment) && !assignment.decision) {
       return (
-        <Popconfirm title="Withdraw this assignment?" okText="Withdraw" cancelText="Keep" onConfirm={() => withdraw(assignment)}>
+        <Popconfirm title="Withdraw this assignment?" description="The reserved stock is released." okText="Withdraw" cancelText="Keep" onConfirm={() => withdraw(assignment)}>
           <Button size="small" danger loading={busyId === assignment.id}>Withdraw</Button>
         </Popconfirm>
       );
     }
-    if (assignment.status === 'REJECTED') {
-      return <Button size="small" onClick={() => editAgain(assignment)}>Edit and reassign</Button>;
+    if (needsAction(assignment)) {
+      return <Button size="small" onClick={() => editAgain(assignment)}>Edit &amp; reassign</Button>;
     }
-    return assignment.status === 'AUTO_APPROVED' ? 'You are responsible' : null;
+    if (assignment.status === 'AUTO_APPROVED') return <span className="responsible-badge">You're responsible</span>;
+    return null;
   };
 
+  const status = (s) => <StatusTag statuses={ASSIGNMENT_STATUS} value={s} label={s === 'PENDING' ? 'Awaiting manager' : undefined} />;
+
+  // Narrow screens: #, truck, boxes and status on top; destination, goods and deadline below, the action on the right
+  const mobileRow = (a) => (
+    <MobileRow
+      title={<><span className="mono">#{a.id}</span> <span className="plate">{a.plate}</span></>}
+      value={status(a.status)}
+      sub={(
+        <Meta>
+          {`→ ${a.destination}`}
+          <span className="num">{boxesLabel(totalBoxes(a.lines))}</span>
+          {renderDeadline(null, a)}
+          {a.status === 'AUTO_APPROVED' && <span className="responsible-badge">You're responsible</span>}
+        </Meta>
+      )}
+      action={a.status === 'AUTO_APPROVED' ? null : renderAction(null, a)}
+    />
+  );
+
   return (
-    <Card title="My assignments">
+    <div className="page">
+      <PageHead title="My assignments">
+        <Segmented
+          size="small"
+          value={filter}
+          onChange={setFilter}
+          options={filters.map((item) => ({
+            value: item.value,
+            label: <span>{item.label}<span className="seg-count">{rows.filter(item.test).length}</span></span>,
+          }))}
+        />
+      </PageHead>
+
       <LoadError error={error} />
-      <Table
+
+      <ResponsiveTable
+        mobileRow={mobileRow}
+        className="dense-table"
+        size="small"
         rowKey="id"
         loading={!data && !error}
-        dataSource={data}
-        pagination={{ pageSize: 10 }}
-        scroll={{ x: true }}
-        expandable={{ expandedRowRender: (assignment) => <LinesTable lines={assignment.lines} nameOf={nameOf} /> }}
+        dataSource={shown}
+        pagination={shown.length > 20 ? { pageSize: 20, size: 'small', showSizeChanger: false } : false}
+        scroll={shown?.length ? { x: 'max-content' } : undefined}
+        locale={{ emptyText: filter === 'ALL' ? 'No assignments yet. Assign goods from an idle truck on Vehicles.' : 'Nothing here' }}
         columns={[
-          { title: '#', dataIndex: 'id' },
-          { title: 'Vehicle', dataIndex: 'plate' },
+          { title: '#', dataIndex: 'id', width: 56, render: (id) => <span className="mono">{id}</span> },
+          { title: 'Truck', dataIndex: 'plate', render: (plate) => <span className="plate">{plate}</span> },
           { title: 'Destination', dataIndex: 'destination' },
-          { title: 'Total boxes', dataIndex: 'lines', align: 'right', render: totalBoxes },
-          { title: 'Status', dataIndex: 'status', render: (s) => <StatusTag statuses={ASSIGNMENT_STATUS} value={s} /> },
-          { title: 'Deadline / decided at', width: 220, render: renderDeadline },
-          { title: '', render: renderActions },
+          { title: 'Items', key: 'items', render: (_, a) => <GoodsPopover lines={a.lines} nameOf={nameOf} /> },
+          { title: 'Boxes', key: 'boxes', align: 'right', render: (_, a) => <span className="num is-strong">{totalBoxes(a.lines)}</span> },
+          {
+            title: 'Status',
+            dataIndex: 'status',
+            render: status,
+          },
+          { title: 'Deadline', key: 'deadline', render: renderDeadline },
+          { title: '', key: 'action', render: renderAction },
         ]}
       />
-    </Card>
+
+      <Toast message={toast} onClose={() => setToast('')} />
+    </div>
   );
 }

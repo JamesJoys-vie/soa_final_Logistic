@@ -1,6 +1,7 @@
-import { Tag } from 'antd';
+import StatusDot from '../../../components/StatusDot';
 
-export default function StatusTag({ statuses, value }) {
-  const { label, color } = statuses[value];
-  return <Tag color={color}>{label}</Tag>;
+/** A status as the shell's dot and label. label overrides the default text. */
+export default function StatusTag({ statuses, value, label }) {
+  const { label: text, tone } = statuses[value];
+  return <StatusDot tone={tone}>{label ?? text}</StatusDot>;
 }

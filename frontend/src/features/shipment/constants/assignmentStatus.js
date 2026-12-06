@@ -1,9 +1,10 @@
+// tone: the shell's StatusDot colour
 export const ASSIGNMENT_STATUS = {
-  PENDING: { label: 'Awaiting confirmation', color: 'processing' },
-  CONFIRMED: { label: 'Confirmed', color: 'success' },
-  REJECTED: { label: 'Rejected', color: 'error' },
-  WITHDRAWN: { label: 'Withdrawn', color: 'default' },
-  AUTO_APPROVED: { label: 'Auto-approved', color: 'warning' },
+  PENDING: { label: 'Awaiting confirmation', tone: 'open' },
+  CONFIRMED: { label: 'Confirmed', tone: 'ok' },
+  REJECTED: { label: 'Rejected', tone: 'bad' },
+  WITHDRAWN: { label: 'Withdrawn', tone: 'idle' },
+  AUTO_APPROVED: { label: 'Auto-approved', tone: 'warn' },
 };
 
 export const APPROVAL_TYPE = { MANUAL: 'Manager approval', TIMEOUT: 'Timed out' };

@@ -42,7 +42,7 @@ utils/          định dạng
 | Trang | Vai trò | Nội dung |
 |---|---|---|
 | `TripsPage` | Quản lý | Lượt xe đến / đi và hàng hóa từng lượt |
-| `VehiclesPage` | Quản lý, NV có thẩm quyền | 3 nhóm là 3 bộ lọc trên một bảng; chuyển bước kế tiếp; nút Gán hàng |
-| `AssignPage` | Quản lý, NV có thẩm quyền | Nhiều dòng hàng; bảng dòng thiếu khi 409; hộp xác nhận 30 giây |
+| `VehiclesPage` | Quản lý, NV có thẩm quyền | Mặc định hiển thị thẻ xe theo 3 cột (3 nhóm), có thể chuyển sang dạng bảng, nhớ lựa chọn theo người dùng; chuyển bước kế tiếp; nút Gán hàng |
+| `AssignDrawer` (component) | Quản lý, NV có thẩm quyền | Mở trên trang Vehicles, cả qua `/shipment/assign`; nhiều dòng hàng, tồn khả dụng cập nhật khi gõ; báo thiếu trước khi gửi, 409 vẫn là kiểm tra cuối; hộp xác nhận 30 giây |
 | `ApprovalInboxPage` | Quản lý | Đếm ngược 2 phút; Chấp thuận / Từ chối; dấu vết trách nhiệm |
 | `MyAssignmentsPage` | NV có thẩm quyền | Rút hoặc giữ trong 2 phút; bị từ chối thì chỉnh sửa và gán lại |

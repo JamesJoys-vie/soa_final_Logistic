@@ -10,9 +10,8 @@ export function useItems() {
     inventory.listItems().then(setItems).catch(() => setItems([]));
   }, [inventory]);
 
-  const nameOf = useCallback(
-    (id) => items.find((item) => item.id === id)?.name ?? `Item #${id}`,
-    [items],
-  );
-  return { items, nameOf };
+  const itemOf = useCallback((id) => items.find((item) => item.id === id), [items]);
+  const nameOf = useCallback((id) => itemOf(id)?.name ?? `Item #${id}`, [itemOf]);
+  const skuOf = useCallback((id) => itemOf(id)?.sku ?? `#${id}`, [itemOf]);
+  return { items, itemOf, nameOf, skuOf };
 }
