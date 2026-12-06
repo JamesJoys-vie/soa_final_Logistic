@@ -1,10 +1,8 @@
 import React from 'react';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 
 // Request status history popup (timeline)
 export default function HistoryModal({ isOpen, onClose, request }) {
-
-  const { t, tNote } = useLanguage();
 
   if ( !isOpen || !request ) return null;
 
@@ -62,7 +60,7 @@ export default function HistoryModal({ isOpen, onClose, request }) {
                     <div className = "timeline-step-body">
                       { t( 'history.performedBy' ) }: <strong>{ step.changed_by }</strong>
                       { step.note && (
-                        <div className = "timeline-step-note">"{ tNote( step.note ) }"</div>
+                        <div className = "timeline-step-note">"{ step.note }"</div>
                       ) }
                     </div>
                   </div>

@@ -19,13 +19,12 @@ export function setUnauthorizedHandler( handler ) {
   onUnauthorized = handler;
 }
 
-// Attach the token and current language to every request
+// Attach the token to every request
 apiClient.interceptors.request.use( ( config ) => {
   const token = getToken();
   if ( token ) {
     config.headers.Authorization = `Bearer ${ token }`;
   }
-  config.headers[ 'Accept-Language' ] = localStorage.getItem( 'language' ) || 'vi';
   return config;
 } );
 

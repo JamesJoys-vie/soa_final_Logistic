@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { inventoryApi } from '../api/inventoryApi';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 import StatCard from '../components/StatCard';
 import Toast from '../components/Toast';
 import CreateRequestModal from '../components/CreateRequestModal';
@@ -36,8 +36,6 @@ const formatIdRange = ( ids ) => {
 
 // Inventory page
 export default function InventoryPage() {
-
-  const { t, tItem, tCategory } = useLanguage();
 
   // 1. Data
   const [ stockList, setStockList ] = useState( [] );
@@ -117,11 +115,10 @@ export default function InventoryPage() {
   const totalProjected = stockList.reduce( ( sum, item ) => sum + ( item.projected_stock || 0 ), 0 );
   const totalAvailable = stockList.reduce( ( sum, item ) => sum + ( item.available_stock || 0 ), 0 );
 
-  // 6. Filter by keyword (raw and translated name) and category
+  // 6. Filter by keyword (name or SKU) and category
   const filteredItems = stockList.filter( ( item ) => {
     const lowerKeyword = keyword.toLowerCase();
     const matchesKeyword = item.name.toLowerCase().includes( lowerKeyword )
-      || tItem( item.sku, item.name ).toLowerCase().includes( lowerKeyword )
       || item.sku.toLowerCase().includes( lowerKeyword );
     const matchesCategory = selectedCategory === 'ALL' || item.category === selectedCategory;
     return matchesKeyword && matchesCategory;
@@ -260,7 +257,7 @@ export default function InventoryPage() {
                 onChange = { setSelectedCategory }
                 options = { categoryOptions.map( ( category ) => ( {
                   value: category,
-                  label: category === 'ALL' ? t( 'inventory.allCategories' ) : tCategory( category )
+                  label: category === 'ALL' ? t( 'inventory.allCategories' ) : category
                 } ) ) }
               />
             </div>
@@ -303,9 +300,9 @@ export default function InventoryPage() {
                       <tr key = { item.item_id }>
                         <td className = "cell-muted">#{ item.item_id }</td>
                         <td className = "cell-code">{ item.sku }</td>
-                        <td style = {{ fontWeight: 600 }}>{ tItem( item.sku, item.name ) }</td>
+                        <td style = {{ fontWeight: 600 }}>{ item.name }</td>
                         <td>
-                          <span className = "status-pill pill-category">{ tCategory( item.category ) }</span>
+                          <span className = "status-pill pill-category">{ item.category }</span>
                         </td>
                         <td className = "cell-right" style = {{ fontWeight: 700, fontSize: '14px' }}>
                           { item.on_hand } <span className = "cell-muted" style = {{ fontSize: '11px' }}>{ t( 'common.boxUnit' ) }</span>
@@ -369,7 +366,7 @@ export default function InventoryPage() {
                             lines = { group.lines.map( ( log ) => ( {
                               key: log.id,
                               item_id: log.item_id,
-                              label: log.sku ? `[${ log.sku }] ${ tItem( log.sku, log.item_name ) }` : '',
+                              label: log.sku ? `[${ log.sku }] ${ log.item_name }` : '',
                               boxes: log.boxes
                             } ) ) }
                           />
@@ -425,7 +422,7 @@ export default function InventoryPage() {
                           lines = { flag.lines.map( ( row ) => ( {
                             key: row.id,
                             item_id: row.item_id,
-                            label: row.sku ? `[${ row.sku }] ${ tItem( row.sku, row.item_name ) }` : '',
+                            label: row.sku ? `[${ row.sku }] ${ row.item_name }` : '',
                             boxes: row.boxes || 0
                           } ) ) }
                         />

@@ -1,14 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { LanguageProvider } from './i18n/LanguageContext';
 import './index.css';
 
-// LanguageProvider makes the language switch available app-wide
 ReactDOM.createRoot( document.getElementById( 'root' ) ).render(
   <React.StrictMode>
-    <LanguageProvider>
-      <App />
-    </LanguageProvider>
+    <App />
   </React.StrictMode>
 );

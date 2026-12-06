@@ -102,7 +102,7 @@ body::before {
 
 /* 4. Navbar */
 /* Three columns: logo | tabs (centered) | user area,
-   so the tabs stay put when the right side changes width */
+   so the tabs stay put when the user area changes width */
 .warehouse-navbar {
   background: linear-gradient(90deg, var(--navy) 0%, var(--navy-light) 100%);
   color: #ffffff;
@@ -183,32 +183,6 @@ body::before {
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-}
-
-/* VI | EN language switch */
-.language-switch {
-  display: flex;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  padding: 3px;
-}
-
-.language-switch button {
-  border: none;
-  background: transparent;
-  color: #cbd5e1;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 12.5px;
-  padding: 5px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.language-switch button.is-active {
-  background: var(--orange);
-  color: #ffffff;
 }
 
 .role-selector-pill {

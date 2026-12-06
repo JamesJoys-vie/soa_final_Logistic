@@ -1,14 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import Logo from './Logo';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 
-// Navbar: logo, role-based pages, language switch, current user and sign out
+// Navbar: logo, role-based pages, current user and sign out
 // - menu: [ { path, label } ] filtered by the token's role (see app/menu.js)
 // - user: { username, fullName, role } from the login response
 export default function Navbar({ menu, user, onLogout }) {
-
-  const { language, setLanguage, t } = useLanguage();
 
   return (
     <header className = "warehouse-navbar">
@@ -35,23 +33,8 @@ export default function Navbar({ menu, user, onLogout }) {
         ) ) }
       </nav>
 
-      {/* Language, current user, sign out */}
+      {/* Current user, sign out */}
       <div className = "navbar-user-panel">
-        <div className = "language-switch">
-          <button
-            className = { language === 'vi' ? 'is-active' : '' }
-            onClick = { () => setLanguage( 'vi' ) }
-          >
-            VI
-          </button>
-          <button
-            className = { language === 'en' ? 'is-active' : '' }
-            onClick = { () => setLanguage( 'en' ) }
-          >
-            EN
-          </button>
-        </div>
-
         <div className = "navbar-user-info" title = { user.username }>
           <div className = "navbar-username">{ user.fullName || user.username }</div>
           <div className = "navbar-user-role">{ t( 'role.' + user.role ) }</div>

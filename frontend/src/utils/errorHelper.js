@@ -1,6 +1,8 @@
+import { t } from '../i18n/strings';
+
 // Readable error message from a backend { code, message, details } response:
-// translated by code when possible, otherwise the raw message
-export function getErrorText( error, t ) {
+// a friendly text by code when there is one, otherwise the raw message
+export function getErrorText( error ) {
   const body = error.response?.data;
 
   // Invalid input: 400 with VALIDATION_ERROR
@@ -10,11 +12,11 @@ export function getErrorText( error, t ) {
 
   if ( body?.code ) {
     const key = 'error.' + body.code;
-    const translated = t( key );
+    const text = t( key );
 
-    // t() returns the key itself when untranslated
-    if ( translated !== key ) {
-      return translated;
+    // t() returns the key itself when there is no text
+    if ( text !== key ) {
+      return text;
     }
     if ( body.message ) {
       return body.message;

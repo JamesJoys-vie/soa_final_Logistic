@@ -2,12 +2,10 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import enUS from 'antd/locale/en_US';
-import viVN from 'antd/locale/vi_VN';
 import AppLayout from './app/AppLayout';
 import { shipmentRoutesFor } from './app/menu';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import RequireAuth from './auth/RequireAuth';
-import { useLanguage } from './i18n/LanguageContext';
 import InventoryPage from './pages/InventoryPage';
 import LoginPage from './pages/LoginPage';
 import RequestsPage from './pages/RequestsPage';
@@ -36,14 +34,12 @@ function AppRoutes() {
   );
 }
 
-// Root: Ant Design locale and theme, router, auth
+// Root: Ant Design (English locale, theme), router, auth
 export default function App() {
-
-  const { language } = useLanguage();
 
   return (
     <ConfigProvider
-      locale = { language === 'en' ? enUS : viVN }
+      locale = { enUS }
       theme = { { token: { colorPrimary: '#2563eb', fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" } } }
     >
       <BrowserRouter>

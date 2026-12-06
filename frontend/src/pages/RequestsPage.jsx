@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { requestApi } from '../api/requestApi';
 import { inventoryApi } from '../api/inventoryApi';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 import StatCard from '../components/StatCard';
 import Toast from '../components/Toast';
 import CountdownTimer from '../components/CountdownTimer';
@@ -12,8 +12,6 @@ import Dropdown from '../components/Dropdown';
 
 // Requests page
 export default function RequestsPage({ userRole, username }) {
-
-  const { t, tItem, tNote } = useLanguage();
 
   // 1. Data
   const [ requestList, setRequestList ] = useState( [] );
@@ -76,13 +74,13 @@ export default function RequestsPage({ userRole, username }) {
     setHistoryModalState({ isOpen: true, request: request });
   };
 
-  // Item name by item_id (translated)
+  // Item label by item_id
   const getProductDisplay = ( itemId ) => {
     const found = itemList.find( ( i ) => i.id === itemId );
     if ( !found ) {
       return `#${ itemId }`;
     }
-    return `[${ found.sku }] ${ tItem( found.sku, found.name ) }`;
+    return `[${ found.sku }] ${ found.name }`;
   };
 
   // 5. Status badge
@@ -254,7 +252,7 @@ export default function RequestsPage({ userRole, username }) {
                     <td style = {{ maxWidth: '240px' }}>
                       { item.response_note ? (
                         <div style = {{ fontSize: '12.5px' }}>
-                          <strong>{ item.decided_by }:</strong> "{ tNote( item.response_note ) }"
+                          <strong>{ item.decided_by }:</strong> "{ item.response_note }"
                         </div>
                       ) : (
                         <span className = "cell-muted" style = {{ fontStyle: 'italic' }}>{ t( 'requests.noResponse' ) }</span>

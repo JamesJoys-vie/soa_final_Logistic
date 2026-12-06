@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { requestApi } from '../api/requestApi';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 import { getErrorText } from '../utils/errorHelper';
 
 // Manager action popup: Suspend (4 hours) / Approve / Reject
 export default function ActionRequestModal({ isOpen, onClose, request, actionType, onSuccess }) {
-
-  const { t, tItem } = useLanguage();
 
   // 1. Manager's instruction / reason
   const [ noteText, setNoteText ] = useState( '' );
@@ -50,7 +48,7 @@ export default function ActionRequestModal({ isOpen, onClose, request, actionTyp
       onSuccess();
       onClose();
     } catch ( error ) {
-      setErrorMessage( getErrorText( error, t ) );
+      setErrorMessage( getErrorText( error ) );
     } finally {
       setIsProcessing( false );
     }

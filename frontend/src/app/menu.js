@@ -1,4 +1,5 @@
 import { shipmentRoutes } from '../features/shipment';
+import { t } from '../i18n/strings';
 
 const ALL_ROLES = [ 'MANAGER', 'AUTHORIZED_STAFF', 'STAFF' ];
 
@@ -13,8 +14,8 @@ export function shipmentRoutesFor( role ) {
   return shipmentRoutes.filter( ( route ) => route.roles.includes( role ) );
 }
 
-// Menu for the token's role. Shipment labels are translated by path, falling back to the route label
-export function menuFor( role, t ) {
+// Menu for the token's role. Shipment labels come from the string table by path, else the route label
+export function menuFor( role ) {
   const core = corePages
     .filter( ( page ) => page.roles.includes( role ) )
     .map( ( page ) => ( { path: page.path, label: t( page.labelKey ) } ) );

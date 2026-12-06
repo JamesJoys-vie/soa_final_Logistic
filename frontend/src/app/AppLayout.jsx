@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import apiClient from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 import { ShipmentProvider } from '../features/shipment';
 import { menuFor } from './menu';
 
@@ -12,16 +12,15 @@ import { menuFor } from './menu';
 export default function AppLayout() {
 
   const { user, logout } = useAuth();
-  const { t } = useLanguage();
 
-  // Browser tab title follows the language
+  // Browser tab title
   useEffect( () => {
     document.title = `${ t( 'brand.name' ) } - ${ t( 'brand.sub' ) }`;
   } );
 
   return (
     <div className = "app-wrapper">
-      <Navbar menu = { menuFor( user.role, t ) } user = { user } onLogout = { logout } />
+      <Navbar menu = { menuFor( user.role ) } user = { user } onLogout = { logout } />
       <main className = "main-container">
         <ShipmentProvider http = { apiClient } user = { user }>
           <Outlet />

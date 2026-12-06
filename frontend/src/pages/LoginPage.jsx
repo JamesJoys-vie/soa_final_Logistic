@@ -4,14 +4,13 @@ import { Alert, Button, Form, Input } from 'antd';
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import Logo from '../components/Logo';
 import { useAuth } from '../auth/AuthContext';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 import { getErrorText } from '../utils/errorHelper';
 
 // Login: POST /api/auth/login via the Gateway; the role comes from the Auth Service response
 export default function LoginPage() {
 
   const { user, login } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
   const location = useLocation();
   const [ errorText, setErrorText ] = useState( null );
   const [ submitting, setSubmitting ] = useState( false );
@@ -27,7 +26,7 @@ export default function LoginPage() {
     try {
       await login( username.trim(), password );
     } catch ( error ) {
-      setErrorText( getErrorText( error, t ) );
+      setErrorText( getErrorText( error ) );
       setSubmitting( false );
     }
   };
@@ -43,10 +42,6 @@ export default function LoginPage() {
               <div className = "navbar-brand-name">{ t( 'brand.name' ) }</div>
               <div className = "navbar-brand-desc">{ t( 'brand.sub' ) }</div>
             </div>
-          </div>
-          <div className = "language-switch">
-            <button className = { language === 'vi' ? 'is-active' : '' } onClick = { () => setLanguage( 'vi' ) }>VI</button>
-            <button className = { language === 'en' ? 'is-active' : '' } onClick = { () => setLanguage( 'en' ) }>EN</button>
           </div>
         </div>
 

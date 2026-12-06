@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 
 // Countdown to the 4-hour suspend deadline (ticks every second)
 export default function CountdownTimer({ deadline, onExpire }) {
-
-  const { t } = useLanguage();
 
   // Time left
   const [ timeLeft, setTimeLeft ] = useState( null );

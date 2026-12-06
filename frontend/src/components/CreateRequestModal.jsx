@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { requestApi } from '../api/requestApi';
 import Dropdown from './Dropdown';
-import { useLanguage } from '../i18n/LanguageContext';
+import { t } from '../i18n/strings';
 import { getErrorText } from '../utils/errorHelper';
 
 // Staff popup to create a request
 export default function CreateRequestModal({ isOpen, onClose, items, defaultItemId, onSuccess }) {
-
-  const { t, tItem, tCategory } = useLanguage();
 
   // 1. Form state
   const [ itemId, setItemId ] = useState( defaultItemId || ( items[ 0 ]?.id || items[ 0 ]?.item_id || '' ) );
@@ -48,7 +46,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
       onSuccess();
       onClose();
     } catch ( error ) {
-      setErrorMessage( getErrorText( error, t ) );
+      setErrorMessage( getErrorText( error ) );
     } finally {
       setIsSubmitting( false );
     }
@@ -80,7 +78,7 @@ export default function CreateRequestModal({ isOpen, onClose, items, defaultItem
                 onChange = { setItemId }
                 options = { items.map( ( item ) => ( {
                   value: item.id || item.item_id,
-                  label: `[${ item.sku }] ${ tItem( item.sku, item.name ) } (${ tCategory( item.category ) })`
+                  label: `[${ item.sku }] ${ item.name } (${ item.category })`
                 } ) ) }
               />
             </div>

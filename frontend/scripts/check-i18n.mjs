@@ -1,7 +1,7 @@
-// Checks that translation keys used in code exist in both vi and en, and that no emoji remain
+// Checks that every literal t( '...' ) key exists in src/i18n/strings.js, and that no emoji remain
 import fs from 'fs';
 import path from 'path';
-import { translations } from '../src/i18n/translations.js';
+import { STRING_KEYS } from '../src/i18n/strings.js';
 
 const srcDir = path.resolve( 'src' );
 const files = [];
@@ -14,15 +14,10 @@ function walk( dir ) {
 }
 walk( srcDir );
 
-const viKeys = new Set( Object.keys( translations.vi ) );
-const enKeys = new Set( Object.keys( translations.en ) );
+const keys = new Set( STRING_KEYS );
 let problems = 0;
 
-// 1. Keys match between the two languages
-for ( const k of viKeys ) if ( !enKeys.has( k ) ) { console.log( 'MISSING EN:', k ); problems++; }
-for ( const k of enKeys ) if ( !viKeys.has( k ) ) { console.log( 'MISSING VI:', k ); problems++; }
-
-// 2. Literal keys used via t( '...' )
+// 1. Literal keys used via t( '...' )
 const used = new Set();
 const dynamicPrefixes = [ 'status.', 'type.', 'movement.', 'action.', 'error.', 'role.' ];
 for ( const f of files.filter( ( x ) => x.endsWith( '.jsx' ) ) ) {
@@ -31,10 +26,10 @@ for ( const f of files.filter( ( x ) => x.endsWith( '.jsx' ) ) ) {
 }
 for ( const k of used ) {
   if ( dynamicPrefixes.some( ( p ) => k === p ) ) continue;
-  if ( !viKeys.has( k ) ) { console.log( 'UNKNOWN KEY:', k ); problems++; }
+  if ( !keys.has( k ) ) { console.log( 'UNKNOWN KEY:', k ); problems++; }
 }
 
-// 3. Leftover emoji
+// 2. Leftover emoji
 const emojiRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{23F0}-\u{23F3}\u{FE0F}]/u;
 for ( const f of files ) {
   fs.readFileSync( f, 'utf8' ).split( '\n' ).forEach( ( line, i ) => {
