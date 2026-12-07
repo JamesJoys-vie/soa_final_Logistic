@@ -47,7 +47,9 @@ The 30-second and 2-minute deadlines are shortened to 15 and 30 seconds for a qu
 Option A, fake Inventory (included in this branch):
 
 ```powershell
-$env:SEED_PATH="../../seed/seed.json"; $env:INTERNAL_API_KEY="dev-internal-key"; .\.venv\Scripts\python -m uvicorn dev.fake_inventory_api:create_app --factory --port 8002
+$env:SEED_PATH="../../seed/seed.json"
+$env:INTERNAL_API_KEY="dev-internal-key"
+.\.venv\Scripts\python -m uvicorn dev.fake_inventory_api:create_app --factory --port 8002
 ```
 
 Option B, Hiệu's real Inventory (in the repo at `backend/services/inventory`):
@@ -55,7 +57,9 @@ Option B, Hiệu's real Inventory (in the repo at `backend/services/inventory`):
 ```powershell
 cd ..\inventory
 python -m pip install -r requirements.txt
-$env:PYTHONUTF8="1"; $env:INTERNAL_API_KEY="dev-internal-key"; python -m uvicorn app.main:app --port 8002
+$env:PYTHONUTF8="1"
+$env:INTERNAL_API_KEY="dev-internal-key"
+python -m uvicorn app.main:app --port 8002
 ```
 
 Without `SEED_PATH`, Inventory reads `backend/seed/seed.json`, the same file as Shipment.
@@ -64,7 +68,14 @@ Without `SEED_PATH`, Inventory reads `backend/seed/seed.json`, the same file as 
 **Window 2, Shipment:**
 
 ```powershell
-$env:JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!"; $env:INTERNAL_API_KEY="dev-internal-key"; $env:SEED_PATH="../../seed/seed.json"; $env:DB_PATH="./shipment.db"; $env:INVENTORY_URL="http://127.0.0.1:8002"; $env:ASSIGN_CONFIRM_TTL_SEC="15"; $env:ASSIGN_APPROVAL_TTL_SEC="30"; .\.venv\Scripts\python -m uvicorn app.main:create_app --factory --port 8003
+$env:JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!"
+$env:INTERNAL_API_KEY="dev-internal-key"
+$env:SEED_PATH="../../seed/seed.json"
+$env:DB_PATH="./shipment.db"
+$env:INVENTORY_URL="http://127.0.0.1:8002"
+$env:ASSIGN_CONFIRM_TTL_SEC="15"
+$env:ASSIGN_APPROVAL_TTL_SEC="30"
+.\.venv\Scripts\python -m uvicorn app.main:create_app --factory --port 8003
 ```
 
 `INTERNAL_API_KEY` must match in both windows. Without `JWT_SECRET` or `INTERNAL_API_KEY`, Shipment stops at once and names the missing variable.
@@ -72,7 +83,8 @@ $env:JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!"; $env:INTERNAL_API_KEY
 **Window 3, get a token and try it.** Without the Auth service, make a test token with the same `JWT_SECRET`:
 
 ```powershell
-$env:JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!"; .\.venv\Scripts\python -m dev.make_token MANAGER
+$env:JWT_SECRET="dev-secret-key-at-least-32-bytes-long!!"
+.\.venv\Scripts\python -m dev.make_token MANAGER
 ```
 
 Open http://127.0.0.1:8003/docs, click **Authorize**, paste the token, then try in order:
