@@ -45,6 +45,11 @@ function Invoke-Collection([string]$folder, [string]$report) {
 # Short deadlines for this run: shell variables override .env
 $ttl = @{ ASSIGN_CONFIRM_TTL_SEC = '5'; ASSIGN_APPROVAL_TTL_SEC = '8'; REQUEST_SUSPEND_TTL_SEC = '10' }
 
+# Newman prints UTF-8 (box drawing, check marks); Windows PowerShell 5.1 decodes piped native output
+# with the console code page (e.g. CP437), which shows them as "Γöö". Decode as UTF-8 for this run.
+$previousEncoding = [Console]::OutputEncoding
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
 Push-Location $root
 $demoExit = 1
 $downExit = 1
@@ -72,6 +77,7 @@ try {
     # Restore the .env deadlines (recreates shipment and request)
     try { Invoke-Compose up -d --wait gateway } catch { Write-Warning "Could not restore the .env deadlines: $_" }
     Pop-Location
+    [Console]::OutputEncoding = $previousEncoding
 }
 
 if ($demoExit -eq 0 -and $downExit -eq 0) {
