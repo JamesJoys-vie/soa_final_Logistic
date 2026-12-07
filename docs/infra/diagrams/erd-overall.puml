@@ -68,6 +68,7 @@ package "inventory.db (Inventory Service)" {
     --
     * item_id : INTEGER <<FK>>
     * flag : TEXT
+    * boxes : INTEGER
     request_id : INTEGER
     * created_at : TEXT
   }
