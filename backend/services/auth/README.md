@@ -1,7 +1,6 @@
 # Auth Service
 
 Người dùng, đăng nhập và cấp JWT cho ba vai trò `MANAGER`, `STAFF`, `AUTHORIZED_STAFF`. Cổng 8001.
-Kế hoạch: [docs/infra/IMPLEMENTATION_PLAN.md](../../../docs/infra/IMPLEMENTATION_PLAN.md) (WP1).
 
 ## API
 
