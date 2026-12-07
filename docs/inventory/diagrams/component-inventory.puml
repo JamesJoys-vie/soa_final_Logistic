@@ -1,0 +1,42 @@
+@startuml component-inventory
+footer Nguyễn Đức Hiệu - 524H0087
+' Component diagram: Inventory within the system and its inner modules
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+}
+
+component "API Gateway\n:8000" as GW
+component "Shipment\n:8003" as SHIP
+component "Request\n:8004" as REQ
+component "Prometheus" as PROM
+file "backend/seed/seed.json" as SEED
+
+package "Inventory :8002" {
+  component "routers/items\nrouters/stock" as RU
+  component "routers/internal" as RI
+  component "security\n(require_user)" as SEC
+  component "verify_internal_key\n(hmac.compare_digest)" as KEY
+  component schemas
+  component "services\n(InventoryService)" as SVC
+  component "database\n(init_db, seed)" as DBM
+  component "metrics\n(/metrics/)" as MET
+}
+database "inventory.db\n(SQLite WAL)" as DB
+
+GW --> RU : GET /items, /stock, /stock/{id},\n/stock/movements, /stock/flags\n+ X-User-*
+SHIP --> RI : /internal/reservations, /commit,\n/release, /receipts, /departures\n+ X-Internal-Key
+REQ --> RI : /internal/adjustments\n+ X-Internal-Key
+PROM --> MET : GET /metrics/
+RU ..> SEC
+RI ..> KEY
+RU ..> schemas
+RI ..> schemas
+RU ..> SVC
+RI ..> SVC
+SVC --> DB : SQL, BEGIN IMMEDIATE
+DBM --> DB : init.sql
+DBM --> SEED : đọc khi bảng items trống
+@enduml

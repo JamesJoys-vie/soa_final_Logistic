@@ -1,0 +1,53 @@
+@startuml activity-proxy
+footer Trần Hồng Nhật Duy
+' What the gateway does with one /api/* request (routers/api.py, proxy/forwarder.py).
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor White
+  BorderColor Black
+}
+
+start
+:Nhận /api/{path};
+:Gắn X-Request-Id (giữ của client nếu hợp lệ);
+if (Có route khớp, không trỏ tới\n/internal, /metrics, /health?) then (không)
+  :404 ROUTE_NOT_FOUND;
+  stop
+endif
+if (Route PUBLIC?) then (không)
+  if (JWT HS256 hợp lệ, còn hạn?) then (không)
+    :401;
+    stop
+  endif
+  if (Vai trò được phép gọi nhóm route?) then (không)
+    :403 FORBIDDEN;
+    stop
+  endif
+else (có)
+endif
+if (Thân request <= 1 MB?) then (không)
+  :413 PAYLOAD_TOO_LARGE;
+  stop
+endif
+if (Service đang trong 10 giây cooldown?) then (có)
+  :502 UPSTREAM_ERROR ngay, không gọi;
+  stop
+endif
+:Xóa X-User-*, X-Internal-Key client gửi;
+:Gắn X-User-Id, X-User-Name, X-User-Role từ JWT;
+:Gọi service (từ chối kết nối thì gọi lại một lần);
+switch (Kết quả?)
+case (không kết nối được)
+  :Đánh dấu service 10 giây;
+  :502 UPSTREAM_ERROR;
+  stop
+case (quá 10 giây)
+  :504 UPSTREAM_TIMEOUT;
+  stop
+case (service trả lời)
+  :Bỏ đánh dấu service;
+  :Ghi gateway_upstream_request_duration_seconds;
+  :Trả nguyên phản hồi của service;
+endswitch
+stop
+@enduml

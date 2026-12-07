@@ -3,13 +3,13 @@
 **Người thực hiện:** Trần Hồng Nhật Duy (thành viên A)
 **Phạm vi:** Auth Service, API Gateway, khung frontend (đăng nhập, menu theo vai trò), Docker Compose, ngrok, Prometheus, Grafana, kiểm thử liên service.
 
-Tài liệu chi tiết đi kèm: [kiến trúc](infra/architecture.md), [ERD tổng thể](infra/erd.md), [Use Case](infra/use-case.md), [OpenAPI của Gateway](infra/openapi-gateway.json), [OpenAPI của Auth](infra/openapi-auth.json).
+Tài liệu chi tiết đi kèm: [kiến trúc](system/architecture.md), [ERD tổng thể](system/erd.md), [Use Case](system/use-case.md), [OpenAPI của Gateway](system/openapi-gateway.json), [OpenAPI của Auth](auth/openapi.json).
 
 ---
 
 ## 1. KIẾN TRÚC TỔNG THỂ
 
-![Kiến trúc tổng thể](infra/img/architecture-components.png)
+![Kiến trúc tổng thể](system/img/component-system.png)
 
 Hệ thống gồm 4 service nghiệp vụ và một API Gateway, viết bằng FastAPI (Python 3.12), giao diện React:
 
@@ -23,7 +23,7 @@ Hệ thống gồm 4 service nghiệp vụ và một API Gateway, viết bằng 
 
 **Các quyết định chính:**
 
-1. **Database per service.** Mỗi service có một file SQLite riêng và chỉ service đó đọc ghi. Liên kết giữa các service chỉ là ID (ví dụ `assignment_lines.item_id` trỏ tới `items.id` của Inventory). ERD 4 CSDL, 15 bảng: [erd.md](infra/erd.md).
+1. **Database per service.** Mỗi service có một file SQLite riêng và chỉ service đó đọc ghi. Liên kết giữa các service chỉ là ID (ví dụ `assignment_lines.item_id` trỏ tới `items.id` của Inventory). ERD 4 CSDL, 15 bảng: [erd.md](system/erd.md).
 2. **Một cửa vào.** Frontend chỉ gọi `/api/*` của Gateway, cùng địa chỉ với trang web, nên chạy được cả trên máy lẫn qua ngrok mà không cần cấu hình CORS. Bảng định tuyến:
 
 | Đường dẫn | Service | Ai được gọi (tại Gateway) |
@@ -42,7 +42,7 @@ Hệ thống gồm 4 service nghiệp vụ và một API Gateway, viết bằng 
 
 ## 2. BẢO MẬT
 
-![SD-A](infra/img/sequence-login-and-call.png)
+![SD-A](system/img/sequence-01-login-and-call.png)
 
 ### 2.1. Xác thực: JWT
 
@@ -80,7 +80,7 @@ Gateway **bỏ mọi header `X-User-*` và `X-Internal-Key` do client gửi**, r
 
 ## 3. TRIỂN KHAI
 
-![Triển khai](infra/img/deployment-compose.png)
+![Triển khai](system/img/deployment-compose.png)
 
 ### 3.1. Docker Compose
 
@@ -104,7 +104,7 @@ Container `ngrok` chạy `http gateway:8000` với `NGROK_AUTHTOKEN`, cho một 
 
 ### 3.3. Chịu lỗi khi một service dừng
 
-![SD-B](infra/img/sequence-service-down.png)
+![SD-B](system/img/sequence-02-service-down.png)
 
 - Gateway kết nối service trong tối đa 2 giây (`CONNECT_TIMEOUT_SEC`) và giới hạn cả lời gọi trong 10 giây (`HTTP_TIMEOUT_SEC`), sớm hơn hạn chờ 15 giây của frontend.
 - Service không kết nối được: trả 502 `UPSTREAM_ERROR`; trong 10 giây sau đó (`UPSTREAM_COOLDOWN_SEC`) trả 502 ngay mà không gọi lại. Lý do: container đã dừng làm DNS của Docker mất khoảng 8 giây mới báo lỗi, và các lần tra tên dở dang làm nghẽn lời gọi tới service khác. Đo trên Docker: lỗi đầu tiên sau 2 giây, các lỗi sau tức thì, service khác vẫn trả lời trong 0,1 giây.

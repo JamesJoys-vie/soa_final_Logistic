@@ -1,0 +1,48 @@
+@startuml use-case-gateway
+footer Trần Hồng Nhật Duy
+' Use cases of the API Gateway. UML 2.5 notation:
+'   association: plain line;  include / extend: dashed, open arrow;  generalization: hollow triangle
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Người dùng\n(trình duyệt)" as USER
+actor "Docker" as DOCKER
+actor "Prometheus" as PROM
+actor "Auth / Inventory /\nShipment / Request" as SVC
+
+rectangle "API Gateway :8000" {
+  usecase "UC-G01\nTải giao diện web\n(frontend/dist)" as G01
+  usecase G02 as "UC-G02
+Gọi API qua cửa vào duy nhất
+/api/*
+--
+extension points
+service không kết nối được"
+  usecase "UC-G03\nKiểm JWT và vai trò\ntheo nhóm route" as G03
+  usecase "UC-G04\nChuyển tiếp tới service\n(gắn X-User-*, X-Request-Id)" as G04
+  usecase "UC-G05\nTrả 502 ngay\ntrong 10 giây cooldown" as G05
+  usecase "UC-G06\nBáo sức khỏe\n(/health)" as G06
+  usecase "UC-G07\nXuất số liệu\n(/metrics)" as G07
+}
+
+USER -- G01
+USER -- G02
+DOCKER -- G06
+PROM -- G07
+
+G02 ..> G03 : <<include>>
+G02 ..> G04 : <<include>>
+G02 <.. G05 : <<extend>>\n(service không kết nối được)
+G04 -- SVC
+
+note right of G03
+  POST /api/auth/login không cần token.
+  Đường dẫn lạ, /internal, /metrics, /health
+  của service: 404. Sai token: 401. Sai vai trò: 403.
+end note
+@enduml

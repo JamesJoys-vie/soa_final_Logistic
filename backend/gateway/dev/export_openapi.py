@@ -1,4 +1,4 @@
-"""Export docs/infra/openapi-auth.json and docs/infra/openapi-gateway.json from the code.
+"""Export docs/auth/openapi.json and docs/system/openapi-gateway.json from the code.
 
 openapi-gateway.json is the public API the frontend calls: every route of the 4 services that the gateway
 forwards, at its /api/... path, with Bearer auth, the roles allowed by the gateway's route table, and the
@@ -21,7 +21,7 @@ from app.core.errors import NotFound
 from app.proxy.routes import PUBLIC, ROUTES, SIGNED_IN, resolve
 
 BACKEND = Path(__file__).resolve().parents[2]
-DOCS = BACKEND.parent / "docs" / "infra"
+DOCS = BACKEND.parent / "docs"
 SERVICES = {"auth": "Auth", "inventory": "Inventory", "shipment": "Shipment", "request": "Request"}
 METHODS = {"get", "post", "put", "patch", "delete"}
 GATEWAY_HEADERS = {"x-user-id", "x-user-name", "x-user-role", "x-internal-key", "x-request-id"}
@@ -152,14 +152,14 @@ def gateway_spec(specs: dict[str, dict]) -> dict:
     }
 
 
-def write(name: str, spec: dict) -> None:
-    (DOCS / name).write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+def write(path: str, spec: dict) -> None:
+    (DOCS / path).write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
     specs = {service: service_spec(service) for service in SERVICES}
-    write("openapi-auth.json", specs["auth"])
+    write("auth/openapi.json", specs["auth"])
     gateway = gateway_spec(specs)
-    write("openapi-gateway.json", gateway)
+    write("system/openapi-gateway.json", gateway)
     count = sum(len(ops) for ops in gateway["paths"].values())
     print(f"openapi-gateway.json: {len(gateway['paths'])} paths, {count} operations")

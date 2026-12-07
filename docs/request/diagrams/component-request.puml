@@ -1,0 +1,33 @@
+@startuml component-request
+footer Nguyễn Đức Hiệu - 524H0087
+' Component diagram: Request within the system and its inner modules
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+}
+
+component "API Gateway\n:8000" as GW
+component "Inventory\n:8002" as INV
+component "Prometheus" as PROM
+
+package "Request :8004" {
+  component "routers/requests\n(get_current_user_context)" as R
+  component schemas
+  component "services/request_service\n(RequestService)" as SVC
+  component "services/scheduler\n(APScheduler, mỗi 5 giây)" as SCH
+  component "database\n(init_db)" as DBM
+  component "metrics\n(/metrics/)" as MET
+}
+database "request.db\n(SQLite WAL)" as DB
+
+GW --> R : REST /requests + X-User-Name, X-User-Role
+PROM --> MET : GET /metrics/
+R ..> schemas
+R ..> SVC
+SCH ..> SVC : check_and_auto_reject_suspended
+SVC --> DB : SQL, BEGIN IMMEDIATE
+DBM --> DB : init.sql
+SVC --> INV : POST /internal/adjustments\n+ X-Internal-Key (timeout 4 giây)
+@enduml

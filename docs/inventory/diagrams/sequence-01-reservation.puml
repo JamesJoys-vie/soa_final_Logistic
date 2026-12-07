@@ -1,0 +1,63 @@
+@startuml sequence-01-reservation
+footer Nguyễn Đức Hiệu - 524H0087
+title SD-1. Giữ chỗ trọn gói, rồi chốt hoặc nhả (gọi từ Shipment)
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+participant "Shipment" as SH
+participant "routers/internal" as R
+participant "InventoryService" as S
+database "inventory.db" as DB
+
+SH -> R : POST /internal/reservations {assignment_id, lines} + X-Internal-Key
+activate R
+R -> R : hmac.compare_digest(X-Internal-Key)
+alt sai hoặc thiếu khóa
+  R --> SH : 403 UNAUTHORIZED_SERVICE (trước khi đọc body)
+else đúng khóa
+  R -> S : create_reservation
+  activate S
+  S -> DB : BEGIN IMMEDIATE (giữ khóa ghi tới hết)
+  S -> DB : SELECT reservations WHERE assignment_id = ?
+  alt đã có, ACTIVE
+    S -> DB : COMMIT
+    S --> R : bản ghi cũ (idempotent)
+  else đã có, COMMITTED / RELEASED
+    S -> DB : ROLLBACK
+    S --> R : 409 ASSIGNMENT_ALREADY_PROCESSED
+  else chưa có
+    loop mỗi dòng, theo item_id tăng dần
+      S -> DB : SELECT on_hand, allocated, reserved FROM stock
+      S -> S : khả dụng = on_hand - allocated - reserved
+    end
+    alt có dòng thiếu
+      S -> DB : ROLLBACK
+      S --> R : 409 STOCK_INSUFFICIENT {details: dòng thiếu}
+      R -> R : middleware: reservation_failures_total + 1
+    else đủ mọi dòng
+      S -> DB : INSERT reservations (ACTIVE), reservation_lines
+      S -> DB : UPDATE stock SET reserved = reserved + boxes
+      S -> DB : COMMIT
+      S --> R : 200 {id, assignment_id, status: ACTIVE}
+    end
+  end
+  deactivate S
+  R --> SH : phản hồi
+end
+deactivate R
+
+... Quản lý xác nhận, NV có thẩm quyền được tự duyệt, hoặc lần gán bị từ chối / rút / hết hạn ...
+
+alt lần gán được duyệt
+  SH -> R : POST /internal/reservations/{assignment_id}/commit
+  R -> S : commit_reservation
+  S -> DB : BEGIN IMMEDIATE; reserved -= boxes, allocated += boxes;\nstatus = COMMITTED; COMMIT
+  S --> SH : 200 (đã COMMITTED: 200, không đổi gì)
+else lần gán không được duyệt
+  SH -> R : POST /internal/reservations/{assignment_id}/release
+  R -> S : release_reservation
+  S -> DB : BEGIN IMMEDIATE; reserved -= boxes;\nstatus = RELEASED; COMMIT
+  S --> SH : 200 (đã RELEASED: 200, không đổi gì)
+end
+@enduml

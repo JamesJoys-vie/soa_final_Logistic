@@ -1,0 +1,37 @@
+@startuml component-auth
+footer Trần Hồng Nhật Duy
+' Component diagram: Auth within the system and its inner layers
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+}
+
+component "API Gateway\n:8000" as GW
+component "Prometheus" as PROM
+file "backend/seed/seed.json" as SEED
+
+package "Auth :8001" {
+  component "routers\n(auth, users, system, deps)" as routers
+  component schemas
+  component "services\n(AuthService, SeedService)" as services
+  component "core\n(TokenService, passwords,\nmetrics, errors)" as core
+  component "repositories\n(UserRepository)" as repositories
+  component "domain\n(User, CurrentUser, Role)" as domain
+  component "container" as container
+}
+database "auth.db\n(SQLite)" as DB
+
+GW --> routers : REST /auth/login, /auth/me,\n/users + Bearer JWT
+PROM --> routers : GET /metrics
+container ..> services : tạo và nối
+routers ..> schemas
+routers ..> services
+services ..> core
+services ..> repositories
+services ..> domain
+repositories ..> domain
+repositories --> DB : SQL
+services --> SEED : đọc lúc khởi động
+@enduml

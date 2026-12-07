@@ -3,7 +3,7 @@
   "info": {
     "title": "Warehouse API qua API Gateway",
     "version": "1.0.0",
-    "description": "Mọi API mà frontend gọi, tại đường dẫn /api/... của Gateway. Gửi JWT từ POST /api/auth/login trong header Authorization: Bearer <token>. Gateway kiểm token và vai trò theo nhóm route (x-gateway-roles; service có thể giới hạn thêm), bỏ X-User-* do client gửi, gắn lại từ JWT rồi chuyển tới service. Lỗi luôn có dạng { code, message, details }. Sinh từ mã nguồn bằng backend/gateway/dev/export_openapi.py."
+    "description": "Every API the frontend calls, under the Gateway's /api/... path. Send the JWT from POST /api/auth/login in the header Authorization: Bearer <token>. The Gateway checks the token and the role per route group (x-gateway-roles; a service may narrow it further), drops client-sent X-User-*, sets them from the JWT and forwards to the service. Errors are always { code, message, details }. Generated from source by backend/gateway/dev/export_openapi.py."
   },
   "servers": [
     {
@@ -33,7 +33,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Đăng nhập, nhận JWT",
+        "summary": "Sign in and get a JWT",
         "operationId": "auth_login_auth_login_post",
         "requestBody": {
           "content": {
@@ -77,7 +77,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -87,7 +87,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -97,7 +97,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Không cần đăng nhập. Chuyển tới `POST /auth/login` của Auth Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: No sign-in required. Forwards to `POST /auth/login` of Auth Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [],
         "security": []
       }
@@ -107,7 +107,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Người dùng đang đăng nhập",
+        "summary": "Current signed-in user",
         "operationId": "auth_me_auth_me_get",
         "responses": {
           "200": {
@@ -131,7 +131,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -141,7 +141,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,7 +151,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -166,7 +166,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /auth/me` của Auth Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /auth/me` of Auth Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -179,7 +179,7 @@
         "tags": [
           "Inventory"
         ],
-        "summary": "Lấy danh mục hàng hóa trong kho",
+        "summary": "List warehouse items",
         "operationId": "inventory_get_items_items_get",
         "responses": {
           "200": {
@@ -197,7 +197,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -207,7 +207,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -217,7 +217,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -227,7 +227,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -237,7 +237,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -247,7 +247,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /items` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /items` of Inventory Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -265,7 +265,7 @@
         "tags": [
           "Inventory"
         ],
-        "summary": "Lấy danh sách tồn kho, tồn dự đoán và tồn khả dụng",
+        "summary": "List on-hand, projected and available stock",
         "operationId": "inventory_get_all_stock_stock_get",
         "responses": {
           "200": {
@@ -283,7 +283,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -293,7 +293,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -303,7 +303,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -313,7 +313,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -323,7 +323,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -333,7 +333,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /stock` of Inventory Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -351,7 +351,7 @@
         "tags": [
           "Inventory"
         ],
-        "summary": "Danh sách hàng hóa bị cắm cờ do có vấn đề",
+        "summary": "Flagged items",
         "operationId": "inventory_get_flags_stock_flags_get",
         "responses": {
           "200": {
@@ -369,7 +369,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -379,7 +379,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -389,7 +389,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -399,7 +399,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -409,7 +409,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -419,7 +419,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock/flags` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /stock/flags` of Inventory Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -437,7 +437,7 @@
         "tags": [
           "Inventory"
         ],
-        "summary": "Lịch sử biến động nhập/xuất/điều chỉnh kho",
+        "summary": "Stock movement history (in/out/adjustments)",
         "operationId": "inventory_get_movements_stock_movements_get",
         "parameters": [
           {
@@ -467,7 +467,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -477,7 +477,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -487,7 +487,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -497,7 +497,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -507,7 +507,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -517,7 +517,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock/movements` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /stock/movements` of Inventory Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -535,7 +535,7 @@
         "tags": [
           "Inventory"
         ],
-        "summary": "Lấy chi tiết tồn kho của một mặt hàng",
+        "summary": "Stock details for one item",
         "operationId": "inventory_get_stock_by_item_stock__item_id__get",
         "parameters": [
           {
@@ -560,7 +560,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -570,7 +570,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -580,7 +580,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -590,7 +590,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -600,7 +600,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -610,7 +610,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /stock/{item_id}` của Inventory Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /stock/{item_id}` of Inventory Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -628,7 +628,7 @@
         "tags": [
           "Request"
         ],
-        "summary": "Nhân viên tạo yêu cầu xử lý mới (mặc định Chờ xử lý)",
+        "summary": "Staff creates a request (starts as Pending)",
         "operationId": "request_create_request_requests_post",
         "requestBody": {
           "required": true,
@@ -652,7 +652,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -662,7 +662,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -672,7 +672,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -682,7 +682,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -692,7 +692,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -702,7 +702,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `POST /requests` of Request Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -718,7 +718,7 @@
         "tags": [
           "Request"
         ],
-        "summary": "Xem danh sách yêu cầu (Nhân viên: của mình, Quản lý: tất cả)",
+        "summary": "List requests (staff: own, manager: all)",
         "operationId": "request_get_requests_requests_get",
         "parameters": [
           {
@@ -734,10 +734,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Lọc theo trạng thái: PENDING, SUSPENDED, APPROVED, REJECTED",
+              "description": "Filter by status: PENDING, SUSPENDED, APPROVED, REJECTED",
               "title": "Status"
             },
-            "description": "Lọc theo trạng thái: PENDING, SUSPENDED, APPROVED, REJECTED"
+            "description": "Filter by status: PENDING, SUSPENDED, APPROVED, REJECTED"
           },
           {
             "name": "type",
@@ -752,10 +752,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Lọc theo loại: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER",
+              "description": "Filter by type: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER",
               "title": "Type"
             },
-            "description": "Lọc theo loại: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER"
+            "description": "Filter by type: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER"
           }
         ],
         "responses": {
@@ -774,7 +774,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -784,7 +784,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -794,7 +794,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -804,7 +804,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -814,7 +814,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -824,7 +824,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /requests` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /requests` of Request Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -842,7 +842,7 @@
         "tags": [
           "Request"
         ],
-        "summary": "Chi tiết yêu cầu và lịch sử (Nhân viên: của mình, Quản lý: tất cả)",
+        "summary": "Request details and history (staff: own, manager: all)",
         "operationId": "request_get_request_by_id_requests__id__get",
         "parameters": [
           {
@@ -867,7 +867,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -877,7 +877,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -887,7 +887,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -897,7 +897,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -907,7 +907,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -917,7 +917,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `GET /requests/{id}` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `GET /requests/{id}` of Request Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -935,7 +935,7 @@
         "tags": [
           "Request"
         ],
-        "summary": "Quản lý Chấp thuận yêu cầu (Bắt buộc kèm chỉ dẫn/lý do)",
+        "summary": "Manager approves a request (instruction/reason required)",
         "operationId": "request_approve_request_requests__id__approve_post",
         "parameters": [
           {
@@ -970,7 +970,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -980,7 +980,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -990,7 +990,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -1000,7 +1000,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1010,7 +1010,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1020,7 +1020,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests/{id}/approve` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `POST /requests/{id}/approve` of Request Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -1038,7 +1038,7 @@
         "tags": [
           "Request"
         ],
-        "summary": "Quản lý Từ chối yêu cầu (Bắt buộc kèm lý do)",
+        "summary": "Manager rejects a request (reason required)",
         "operationId": "request_reject_request_requests__id__reject_post",
         "parameters": [
           {
@@ -1073,7 +1073,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1083,7 +1083,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -1093,7 +1093,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -1103,7 +1103,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1113,7 +1113,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1123,7 +1123,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests/{id}/reject` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `POST /requests/{id}/reject` of Request Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -1141,7 +1141,7 @@
         "tags": [
           "Request"
         ],
-        "summary": "Quản lý chuyển yêu cầu sang Treo (hạn 4 giờ)",
+        "summary": "Manager suspends a request (4-hour deadline)",
         "operationId": "request_suspend_request_requests__id__suspend_post",
         "parameters": [
           {
@@ -1183,7 +1183,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_ERROR)",
+            "description": "Invalid data (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1193,7 +1193,7 @@
             }
           },
           "401": {
-            "description": "Thiếu, sai hoặc hết hạn token",
+            "description": "Missing, invalid or expired token",
             "content": {
               "application/json": {
                 "schema": {
@@ -1203,7 +1203,7 @@
             }
           },
           "403": {
-            "description": "Vai trò không được gọi API này",
+            "description": "Role is not allowed to call this API",
             "content": {
               "application/json": {
                 "schema": {
@@ -1213,7 +1213,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1223,7 +1223,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1233,7 +1233,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Mọi vai trò đã đăng nhập. Chuyển tới `POST /requests/{id}/suspend` của Request Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Any signed-in role. Forwards to `POST /requests/{id}/suspend` of Request Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER",
           "AUTHORIZED_STAFF",
@@ -1251,7 +1251,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Tạo lần gán và giữ chỗ trọn gói (hạn 30 giây hoặc 2 phút theo vai trò)",
+        "summary": "Create an assignment and reserve all lines (30-second or 2-minute deadline by role)",
         "operationId": "shipment_create_assignment_assignments_post",
         "security": [
           {
@@ -1280,7 +1280,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1290,7 +1290,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1300,7 +1300,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1310,7 +1310,7 @@
             }
           },
           "404": {
-            "description": "Không tìm thấy",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1320,7 +1320,7 @@
             }
           },
           "409": {
-            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "description": "Status conflict or insufficient stock",
             "content": {
               "application/json": {
                 "schema": {
@@ -1330,7 +1330,7 @@
             }
           },
           "502": {
-            "description": "Inventory lỗi",
+            "description": "Inventory error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1340,7 +1340,7 @@
             }
           },
           "504": {
-            "description": "Inventory quá hạn",
+            "description": "Inventory timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -1350,7 +1350,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `POST /assignments` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -1360,7 +1360,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Quản lý: tất cả (hộp thư duyệt). Nhân viên có thẩm quyền: của mình",
+        "summary": "Manager: all (approval inbox). Authorized staff: their own",
         "operationId": "shipment_list_assignments_assignments_get",
         "security": [
           {
@@ -1401,7 +1401,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1411,7 +1411,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1421,7 +1421,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1431,7 +1431,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1441,7 +1441,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1451,7 +1451,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /assignments` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `GET /assignments` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -1463,7 +1463,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Quản lý xác nhận hoặc chấp thuận",
+        "summary": "Manager confirms or approves",
         "operationId": "shipment_confirm_assignments__assignment_id__confirm_post",
         "security": [
           {
@@ -1495,7 +1495,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1505,7 +1505,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1515,7 +1515,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1525,7 +1525,7 @@
             }
           },
           "404": {
-            "description": "Không tìm thấy",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1535,7 +1535,7 @@
             }
           },
           "409": {
-            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "description": "Status conflict or insufficient stock",
             "content": {
               "application/json": {
                 "schema": {
@@ -1545,7 +1545,7 @@
             }
           },
           "502": {
-            "description": "Inventory lỗi",
+            "description": "Inventory error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1555,7 +1555,7 @@
             }
           },
           "504": {
-            "description": "Inventory quá hạn",
+            "description": "Inventory timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -1565,7 +1565,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments/{assignment_id}/confirm` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `POST /assignments/{assignment_id}/confirm` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -1577,7 +1577,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Quản lý từ chối",
+        "summary": "Manager rejects",
         "operationId": "shipment_reject_assignments__assignment_id__reject_post",
         "security": [
           {
@@ -1609,7 +1609,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1619,7 +1619,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1629,7 +1629,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1639,7 +1639,7 @@
             }
           },
           "404": {
-            "description": "Không tìm thấy",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1649,7 +1649,7 @@
             }
           },
           "409": {
-            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "description": "Status conflict or insufficient stock",
             "content": {
               "application/json": {
                 "schema": {
@@ -1659,7 +1659,7 @@
             }
           },
           "502": {
-            "description": "Inventory lỗi",
+            "description": "Inventory error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1669,7 +1669,7 @@
             }
           },
           "504": {
-            "description": "Inventory quá hạn",
+            "description": "Inventory timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -1679,7 +1679,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments/{assignment_id}/reject` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `POST /assignments/{assignment_id}/reject` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -1691,7 +1691,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Nhân viên có thẩm quyền rút lần gán của mình",
+        "summary": "Authorized staff withdraws their own assignment",
         "operationId": "shipment_withdraw_assignments__assignment_id__withdraw_post",
         "security": [
           {
@@ -1723,7 +1723,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1733,7 +1733,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1743,7 +1743,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1753,7 +1753,7 @@
             }
           },
           "404": {
-            "description": "Không tìm thấy",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1763,7 +1763,7 @@
             }
           },
           "409": {
-            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "description": "Status conflict or insufficient stock",
             "content": {
               "application/json": {
                 "schema": {
@@ -1773,7 +1773,7 @@
             }
           },
           "502": {
-            "description": "Inventory lỗi",
+            "description": "Inventory error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1783,7 +1783,7 @@
             }
           },
           "504": {
-            "description": "Inventory quá hạn",
+            "description": "Inventory timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -1793,7 +1793,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `POST /assignments/{assignment_id}/withdraw` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `POST /assignments/{assignment_id}/withdraw` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -1805,7 +1805,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Lượt xe đến (IN) / đi (OUT) và hàng hóa",
+        "summary": "Inbound (IN) / outbound (OUT) trips",
         "operationId": "shipment_list_trips_trips_get",
         "security": [
           {
@@ -1846,7 +1846,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1856,7 +1856,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1866,7 +1866,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1876,7 +1876,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1886,7 +1886,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1896,7 +1896,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /trips` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `GET /trips` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -1908,7 +1908,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Chi tiết một lượt xe",
+        "summary": "Trip details",
         "operationId": "shipment_get_trip_trips__trip_id__get",
         "security": [
           {
@@ -1940,7 +1940,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1950,7 +1950,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -1960,7 +1960,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -1970,7 +1970,7 @@
             }
           },
           "404": {
-            "description": "Không tìm thấy",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1980,7 +1980,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1990,7 +1990,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2000,7 +2000,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /trips/{trip_id}` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `GET /trips/{trip_id}` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -2012,7 +2012,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Trạng thái xe (group là một trong ba nhóm hiển thị)",
+        "summary": "Vehicle statuses (group is one of the three display groups)",
         "operationId": "shipment_list_vehicles_vehicles_get",
         "security": [
           {
@@ -2036,10 +2036,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Lặp lại được",
+              "description": "Repeatable",
               "title": "Status"
             },
-            "description": "Lặp lại được"
+            "description": "Repeatable"
           }
         ],
         "responses": {
@@ -2058,7 +2058,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -2068,7 +2068,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -2078,7 +2078,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -2088,7 +2088,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2098,7 +2098,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2108,7 +2108,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `GET /vehicles` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `GET /vehicles` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -2120,7 +2120,7 @@
         "tags": [
           "Shipment"
         ],
-        "summary": "Chuyển trạng thái hợp lệ (thả xong: nhập tồn; rời kho: xuất tồn)",
+        "summary": "Valid status transition (unloaded: stock in; departed: stock out)",
         "operationId": "shipment_change_status_vehicles__vehicle_id__status_patch",
         "security": [
           {
@@ -2162,7 +2162,7 @@
             }
           },
           "400": {
-            "description": "Dữ liệu sai",
+            "description": "Invalid data",
             "content": {
               "application/json": {
                 "schema": {
@@ -2172,7 +2172,7 @@
             }
           },
           "401": {
-            "description": "Chưa đăng nhập",
+            "description": "Not signed in",
             "content": {
               "application/json": {
                 "schema": {
@@ -2182,7 +2182,7 @@
             }
           },
           "403": {
-            "description": "Sai vai trò",
+            "description": "Wrong role",
             "content": {
               "application/json": {
                 "schema": {
@@ -2192,7 +2192,7 @@
             }
           },
           "404": {
-            "description": "Không tìm thấy",
+            "description": "Not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -2202,7 +2202,7 @@
             }
           },
           "409": {
-            "description": "Xung đột trạng thái hoặc thiếu hàng",
+            "description": "Status conflict or insufficient stock",
             "content": {
               "application/json": {
                 "schema": {
@@ -2212,7 +2212,7 @@
             }
           },
           "502": {
-            "description": "Inventory lỗi",
+            "description": "Inventory error",
             "content": {
               "application/json": {
                 "schema": {
@@ -2222,7 +2222,7 @@
             }
           },
           "504": {
-            "description": "Inventory quá hạn",
+            "description": "Inventory timeout",
             "content": {
               "application/json": {
                 "schema": {
@@ -2232,7 +2232,7 @@
             }
           }
         },
-        "description": "**Gateway** cho qua: Chỉ vai trò: AUTHORIZED_STAFF, MANAGER. Chuyển tới `PATCH /vehicles/{vehicle_id}/status` của Shipment Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: AUTHORIZED_STAFF, MANAGER. Forwards to `PATCH /vehicles/{vehicle_id}/status` of Shipment Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "AUTHORIZED_STAFF",
           "MANAGER"
@@ -2244,7 +2244,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Danh sách người dùng (chỉ quản lý)",
+        "summary": "List users (manager only)",
         "operationId": "auth_list_users_users_get",
         "responses": {
           "200": {
@@ -2282,7 +2282,7 @@
             }
           },
           "502": {
-            "description": "Không kết nối được service (UPSTREAM_ERROR)",
+            "description": "Cannot reach the service (UPSTREAM_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2292,7 +2292,7 @@
             }
           },
           "504": {
-            "description": "Service không trả lời kịp (UPSTREAM_TIMEOUT)",
+            "description": "Service timed out (UPSTREAM_TIMEOUT)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2307,7 +2307,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "**Gateway** cho qua: Chỉ vai trò: MANAGER. Chuyển tới `GET /users` của Auth Service. Service có thể giới hạn thêm theo thao tác (403).",
+        "description": "**Gateway** lets through: Roles only: MANAGER. Forwards to `GET /users` of Auth Service. The service may narrow it further per operation (403).",
         "x-gateway-roles": [
           "MANAGER"
         ]
@@ -2318,12 +2318,12 @@
         "tags": [
           "Gateway"
         ],
-        "summary": "Sức khỏe của Gateway",
+        "summary": "Gateway health",
         "operationId": "gateway_health",
         "security": [],
         "responses": {
           "200": {
-            "description": "Gateway đang chạy"
+            "description": "Gateway is running"
           }
         }
       }
@@ -2404,7 +2404,7 @@
           "expires_in": {
             "type": "integer",
             "title": "Expires In",
-            "description": "Số giây token còn hiệu lực"
+            "description": "Seconds until the token expires"
           },
           "user": {
             "$ref": "#/components/schemas/Auth_UserOut"
@@ -2457,7 +2457,7 @@
           "message"
         ],
         "title": "Error",
-        "description": "Dạng lỗi chung của Gateway và mọi service",
+        "description": "Shared error shape of the Gateway and every service",
         "properties": {
           "code": {
             "type": "string",
@@ -2467,7 +2467,7 @@
             "type": "string"
           },
           "details": {
-            "description": "Thông tin thêm, có thể null"
+            "description": "Extra information, may be null"
           }
         }
       },
@@ -2476,17 +2476,17 @@
           "request_id": {
             "type": "integer",
             "title": "Request Id",
-            "description": "ID của yêu cầu xử lý"
+            "description": "Request ID"
           },
           "item_id": {
             "type": "integer",
             "title": "Item Id",
-            "description": "ID mặt hàng có vấn đề"
+            "description": "Affected item ID"
           },
           "action": {
             "type": "string",
             "title": "Action",
-            "description": "'DAMAGE_WRITE_OFF' hoặc 'FLAG'"
+            "description": "'DAMAGE_WRITE_OFF' or 'FLAG'"
           },
           "boxes": {
             "anyOf": [
@@ -2498,7 +2498,7 @@
               }
             ],
             "title": "Boxes",
-            "description": "Số thùng hỏng cần trừ khỏi tồn thực tế (nếu là DAMAGE_WRITE_OFF)",
+            "description": "DAMAGE_WRITE_OFF: damaged boxes to deduct from on-hand; FLAG: flagged boxes (recorded only)",
             "default": 0
           },
           "flag": {
@@ -2511,7 +2511,7 @@
               }
             ],
             "title": "Flag",
-            "description": "Loại cờ gắn: SLOW_MOVING, NO_OUTBOUND, OTHER"
+            "description": "Flag type: SLOW_MOVING, NO_OUTBOUND, OTHER"
           },
           "note": {
             "anyOf": [
@@ -2523,7 +2523,7 @@
               }
             ],
             "title": "Note",
-            "description": "Ghi chú hướng xử lý của Quản lý"
+            "description": "Manager's handling note"
           }
         },
         "type": "object",
@@ -2544,9 +2544,36 @@
             "type": "integer",
             "title": "Item Id"
           },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku"
+          },
+          "item_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Name"
+          },
           "flag": {
             "type": "string",
             "title": "Flag"
+          },
+          "boxes": {
+            "type": "integer",
+            "title": "Boxes",
+            "default": 0
           },
           "request_id": {
             "anyOf": [
@@ -2612,7 +2639,7 @@
           "assignment_id": {
             "type": "string",
             "title": "Assignment Id",
-            "description": "Mã định danh lần gán hàng từ Shipment Service"
+            "description": "Assignment ID from the Shipment Service"
           },
           "lines": {
             "items": {
@@ -2621,7 +2648,7 @@
             "type": "array",
             "minItems": 1,
             "title": "Lines",
-            "description": "Danh sách các dòng hàng cần giữ chỗ trọn gói"
+            "description": "Lines to reserve all-or-nothing"
           }
         },
         "type": "object",
@@ -2641,7 +2668,7 @@
             "type": "integer",
             "exclusiveMinimum": 0.0,
             "title": "Boxes",
-            "description": "Số thùng cần giữ chỗ (lớn hơn 0)"
+            "description": "Boxes to reserve (> 0)"
           }
         },
         "type": "object",
@@ -2704,32 +2731,32 @@
           "on_hand": {
             "type": "integer",
             "title": "On Hand",
-            "description": "Tồn thực tế hiện có trong kho"
+            "description": "Physical stock in the warehouse"
           },
           "incoming": {
             "type": "integer",
             "title": "Incoming",
-            "description": "Hàng trên xe đến nhưng chưa hoàn thành thả hàng"
+            "description": "On inbound vehicles, not yet unloaded"
           },
           "allocated": {
             "type": "integer",
             "title": "Allocated",
-            "description": "Hàng đã gán cho xe đi nhưng chưa rời kho"
+            "description": "Assigned to outbound vehicles that have not left"
           },
           "reserved": {
             "type": "integer",
             "title": "Reserved",
-            "description": "Hàng đang giữ chỗ tạm thời (chờ duyệt/xác nhận)"
+            "description": "Temporarily reserved (awaiting approval/confirmation)"
           },
           "projected_stock": {
             "type": "integer",
             "title": "Projected Stock",
-            "description": "Tồn dự đoán = on_hand + incoming - allocated"
+            "description": "Projected = on_hand + incoming - allocated"
           },
           "available_stock": {
             "type": "integer",
             "title": "Available Stock",
-            "description": "Khả dụng = on_hand - allocated - reserved"
+            "description": "Available = on_hand - allocated - reserved"
           }
         },
         "type": "object",
@@ -2757,6 +2784,28 @@
           "item_id": {
             "type": "integer",
             "title": "Item Id"
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku"
+          },
+          "item_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Name"
           },
           "type": {
             "type": "string",
@@ -2810,7 +2859,7 @@
           "trip_id": {
             "type": "string",
             "title": "Trip Id",
-            "description": "Mã lượt xe xuất kho đã rời khỏi kho"
+            "description": "Outbound trip that left the warehouse"
           },
           "lines": {
             "items": {
@@ -2852,7 +2901,7 @@
           "trip_id": {
             "type": "string",
             "title": "Trip Id",
-            "description": "Mã lượt xe đến hoàn thành dỡ hàng"
+            "description": "Inbound trip that finished unloading"
           },
           "lines": {
             "items": {
@@ -2876,7 +2925,7 @@
             "type": "string",
             "minLength": 1,
             "title": "Response Note",
-            "description": "Chỉ dẫn hoặc lý do phê duyệt (bắt buộc)"
+            "description": "Approval instruction or reason (required)"
           }
         },
         "type": "object",
@@ -2891,17 +2940,17 @@
             "type": "integer",
             "exclusiveMinimum": 0.0,
             "title": "Item Id",
-            "description": "Mã mặt hàng cần xử lý"
+            "description": "Affected item ID"
           },
           "type": {
             "$ref": "#/components/schemas/Request_RequestType",
-            "description": "Loại yêu cầu: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER"
+            "description": "Request type: DAMAGED, SLOW_MOVING, NO_OUTBOUND, OTHER"
           },
           "content": {
             "type": "string",
             "minLength": 3,
             "title": "Content",
-            "description": "Nội dung mô tả ngắn gọn vấn đề"
+            "description": "Short description of the issue"
           },
           "boxes": {
             "anyOf": [
@@ -2914,7 +2963,7 @@
               }
             ],
             "title": "Boxes",
-            "description": "Số thùng liên quan (ví dụ số thùng hỏng)",
+            "description": "Boxes involved (e.g. damaged boxes)",
             "default": 0
           }
         },
@@ -2984,7 +3033,7 @@
             "type": "string",
             "minLength": 1,
             "title": "Response Note",
-            "description": "Lý do từ chối yêu cầu (bắt buộc)"
+            "description": "Rejection reason (required)"
           }
         },
         "type": "object",
@@ -3122,7 +3171,7 @@
               }
             ],
             "title": "Note",
-            "description": "Ghi chú khi chuyển sang trạng thái Treo"
+            "description": "Note when suspending"
           }
         },
         "type": "object",
@@ -3157,7 +3206,7 @@
           "destination": {
             "type": "string",
             "title": "Destination",
-            "description": "Vị trí đích"
+            "description": "Destination"
           },
           "lines": {
             "items": {
@@ -3215,7 +3264,7 @@
           "server_time": {
             "type": "string",
             "title": "Server Time",
-            "description": "Giờ server, để frontend đếm ngược không phụ thuộc đồng hồ máy người dùng"
+            "description": "Server time, so the frontend countdown does not rely on the user's clock"
           },
           "decision": {
             "anyOf": [
@@ -3226,7 +3275,7 @@
                 "type": "null"
               }
             ],
-            "description": "Khác null khi status = PENDING: đã quyết định, đang chờ Inventory"
+            "description": "Non-null while status = PENDING: decided, waiting for Inventory"
           },
           "decided_by": {
             "anyOf": [
@@ -3351,14 +3400,14 @@
             "maximum": 9.223372036854776e+18,
             "exclusiveMinimum": 0.0,
             "title": "Item Id",
-            "description": "ID mặt hàng bên Inventory"
+            "description": "Item ID in Inventory"
           },
           "boxes": {
             "type": "integer",
             "maximum": 9.223372036854776e+18,
             "exclusiveMinimum": 0.0,
             "title": "Boxes",
-            "description": "Số thùng"
+            "description": "Number of boxes"
           }
         },
         "type": "object",

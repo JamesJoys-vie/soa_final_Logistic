@@ -1,0 +1,28 @@
+@startuml state-upstream
+footer Trần Hồng Nhật Duy
+' Per-service state kept by UnreachableUpstreams (proxy/forwarder.py). Labels: event [guard] / action.
+' after(...) is a time event.
+skinparam shadowing false
+hide empty description
+skinparam state {
+  BackgroundColor White
+  BorderColor Black
+}
+state "Kết nối được" as OK
+state "Không kết nối được\n(cooldown)" as DOWN
+
+[*] --> OK
+OK --> DOWN : từ chối kết nối 2 lần hoặc quá 2 giây kết nối\n/ 502, inter_service_errors_total + 1
+DOWN --> OK : after(10 giây)
+
+note right of OK
+  Service trả lời (kể cả 4xx, 5xx): gọi được, ở lại trạng thái này.
+  Quá 10 giây chưa trả lời: 504, vẫn ở lại
+  (service chậm chứ không dừng).
+end note
+note right of DOWN
+  Mọi request tới service này: 502 ngay,
+  không gọi, không chờ DNS.
+  Hết 10 giây, request kế tiếp gọi thử lại.
+end note
+@enduml

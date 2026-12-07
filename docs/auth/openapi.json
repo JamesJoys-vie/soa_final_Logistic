@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Auth Service",
-    "description": "Người dùng, đăng nhập và cấp JWT cho ba vai trò MANAGER, STAFF, AUTHORIZED_STAFF.",
+    "description": "Users, sign-in and JWT issuing for the three roles MANAGER, STAFF, AUTHORIZED_STAFF.",
     "version": "1.0.0"
   },
   "paths": {
@@ -11,7 +11,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Đăng nhập, nhận JWT",
+        "summary": "Sign in and get a JWT",
         "operationId": "login_auth_login_post",
         "requestBody": {
           "content": {
@@ -62,7 +62,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Người dùng đang đăng nhập",
+        "summary": "Current signed-in user",
         "operationId": "me_auth_me_get",
         "responses": {
           "200": {
@@ -98,7 +98,7 @@
         "tags": [
           "Users"
         ],
-        "summary": "Danh sách người dùng (chỉ quản lý)",
+        "summary": "List users (manager only)",
         "operationId": "list_users_users_get",
         "responses": {
           "200": {
@@ -148,7 +148,7 @@
         "tags": [
           "System"
         ],
-        "summary": "Kiểm tra sức khỏe (Docker healthcheck)",
+        "summary": "Health check (Docker healthcheck)",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -251,7 +251,7 @@
           "expires_in": {
             "type": "integer",
             "title": "Expires In",
-            "description": "Số giây token còn hiệu lực"
+            "description": "Seconds until the token expires"
           },
           "user": {
             "$ref": "#/components/schemas/UserOut"

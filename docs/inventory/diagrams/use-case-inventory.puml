@@ -1,0 +1,51 @@
+@startuml use-case-inventory
+footer Nguyễn Đức Hiệu - 524H0087
+' Use cases of the Inventory service. UC-I01 to UC-I05 keep the numbers of the system use case diagram.
+' UML 2.5 notation: association: plain line;  include / extend: dashed, open arrow;  generalization: hollow triangle
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Nhân viên kho" as NV
+actor "Nhân viên có\nthẩm quyền" as NVTQ
+actor "Quản lý kho" as QL
+actor "Shipment Service" as SHIP
+actor "Request Service" as REQ
+actor "Khởi động service" as BOOT
+
+NVTQ --|> NV
+QL --|> NV
+
+rectangle "Inventory Service :8002" {
+  usecase "UC-I01\nXem mặt hàng, tồn thực tế,\ntồn dự đoán, tồn khả dụng" as I01
+  usecase "UC-I02\nXem lịch sử nhập / xuất\nvà cờ cảnh báo" as I02
+  usecase I03 as "UC-I03
+Giữ chỗ hàng trọn gói
+--
+extension points
+thiếu hàng"
+  usecase "UC-I03a\nTrả 409 kèm các dòng thiếu" as I03a
+  usecase "UC-I06\nChốt hoặc nhả giữ chỗ" as I06
+  usecase "UC-I04\nCập nhật tồn khi xe\nthả hàng / rời kho" as I04
+  usecase "UC-I05\nĐiều chỉnh tồn, cắm cờ" as I05
+  usecase "UC-I07\nNạp mặt hàng và tồn\nđầu kỳ từ seed.json" as I07
+}
+
+NV -- I01
+NV -- I02
+I03a .> I03 : <<extend>>\n(thiếu hàng)
+I03 -- SHIP
+I06 -- SHIP
+I04 -- SHIP
+I05 -- REQ
+BOOT -- I07
+
+legend bottom
+  Người dùng gọi qua Gateway, kèm X-User-Name, X-User-Role (thiếu: 401).
+  Shipment, Request gọi /internal/* kèm X-Internal-Key (sai khóa: 403); Gateway không cho đi qua /internal.
+endlegend
+@enduml

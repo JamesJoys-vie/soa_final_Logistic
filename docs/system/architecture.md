@@ -4,7 +4,7 @@ Người thực hiện: Trần Hồng Nhật Duy. Nguồn sơ đồ: `diagrams/`
 
 ## Sơ đồ thành phần
 
-![Kiến trúc tổng thể](img/architecture-components.png)
+![Kiến trúc tổng thể](img/component-system.png)
 
 | Thành phần | Cổng | Trách nhiệm | CSDL riêng |
 |---|---|---|---|
@@ -44,12 +44,12 @@ Các đường dẫn khác dưới `/api` trả 404. Đường dẫn nội bộ 
 
 ## Một lời gọi đi qua hệ thống
 
-![SD-A](img/sequence-login-and-call.png)
+![SD-A](img/sequence-01-login-and-call.png)
 
 ## Khi một service bị dừng
 
-![SD-B](img/sequence-service-down.png)
+![SD-B](img/sequence-02-service-down.png)
 
 Lỗi của service khác không làm Gateway chậm: lời gọi đầu tiên tới service bị dừng trả 502 sau 2 giây, các lời gọi tiếp theo trong 10 giây trả 502 ngay, các service còn lại trả lời bình thường. Chi tiết: [README của Gateway](../../backend/gateway/README.md).
 
-Thiết kế bên trong từng service: [Shipment](../shipment/README.md) (Bính), [Inventory và Request](../BAO_CAO_NGHIEP_VU_HIEU.md) (Hiệu).
+Thiết kế bên trong từng service: [Shipment](../shipment/README.md) (Bính), [Inventory](../inventory/README.md), [Request](../request/README.md) (Hiệu), [Gateway](../gateway/README.md), [Auth](../auth/README.md) (Duy).

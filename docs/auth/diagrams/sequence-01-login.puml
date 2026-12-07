@@ -1,0 +1,55 @@
+@startuml sequence-01-login
+footer Trần Hồng Nhật Duy
+title SD-1. Đăng nhập, rồi xem thông tin của mình
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+actor "Người dùng" as U
+participant "API Gateway" as GW
+participant "routers" as R
+participant "AuthService" as S
+participant "UserRepository" as REPO
+database "auth.db" as DB
+participant "TokenService" as T
+
+U -> GW : POST /api/auth/login {username, password}
+GW -> R : POST /auth/login (PUBLIC, không cần token)
+activate R
+R -> S : login(username, password)
+activate S
+S -> REPO : find_by_username
+REPO -> DB : SELECT * FROM users WHERE username = ?
+DB --> REPO : user hoặc không có
+S -> S : verify_password (bcrypt, với DUMMY_HASH nếu không có user)
+alt sai tên hoặc sai mật khẩu
+  S --> R : Unauthorized INVALID_CREDENTIALS
+  R -> R : login_attempts_total{result="failure"} + 1
+  R --> GW : 401 { code, message }
+else đúng
+  S -> T : issue(user)
+  T --> S : JWT HS256 {sub, username, full_name, role, iat, exp = +8 giờ}
+  S --> R : token, user
+  deactivate S
+  R -> R : login_attempts_total{result="success"} + 1
+  R --> GW : 200 {access_token, token_type, expires_in, user}
+end
+deactivate R
+GW --> U : phản hồi của Auth
+
+U -> GW : GET /api/auth/me + Bearer JWT
+GW -> GW : kiểm JWT (lớp 1)
+GW -> R : GET /auth/me + Bearer JWT
+activate R
+R -> T : verify(token) (lớp 2)
+alt hết hạn hoặc sai chữ ký
+  R --> GW : 401 TOKEN_EXPIRED / INVALID_TOKEN
+else hợp lệ
+  R -> S : me(current_user)
+  S -> REPO : find_by_id(sub)
+  REPO -> DB : SELECT
+  R --> GW : 200 {id, username, full_name, role, created_at} (không có password_hash)
+end
+deactivate R
+GW --> U : phản hồi
+@enduml

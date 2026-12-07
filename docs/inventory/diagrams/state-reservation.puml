@@ -1,0 +1,34 @@
+@startuml state-reservation
+footer Nguyễn Đức Hiệu - 524H0087
+' Reservation state machine (reservations.status). Labels: event [guard] / action.
+' Every call is keyed by assignment_id, so Shipment can safely repeat it.
+skinparam shadowing false
+skinparam state {
+  BackgroundColor White
+  BorderColor Black
+}
+state check <<choice>>
+state ACTIVE
+state COMMITTED
+state RELEASED
+
+[*] --> check : POST /internal/reservations\n/ BEGIN IMMEDIATE, sắp dòng theo item_id
+check --> [*] : [có dòng thiếu] / ROLLBACK, 409 STOCK_INSUFFICIENT\nkèm các dòng thiếu
+check --> ACTIVE : [đủ mọi dòng] / reserved += boxes
+ACTIVE --> COMMITTED : commit\n/ reserved -= boxes, allocated += boxes
+ACTIVE --> RELEASED : release\n/ reserved -= boxes
+COMMITTED --> [*]
+RELEASED --> [*]
+
+note right of ACTIVE
+  Idempotent theo assignment_id: giữ chỗ lại khi ACTIVE
+  trả bản ghi cũ; commit khi đã COMMITTED, release khi
+  đã RELEASED trả 200 mà không đổi gì.
+  Sai trạng thái (giữ chỗ lại khi đã chốt / nhả,
+  commit khi đã RELEASED, ...): 409.
+end note
+note bottom of COMMITTED
+  Hàng ở allocated đến khi xe rời kho:
+  /internal/departures trừ allocated và on_hand.
+end note
+@enduml

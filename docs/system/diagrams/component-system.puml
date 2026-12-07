@@ -1,4 +1,4 @@
-@startuml architecture-components
+@startuml component-system
 footer Trần Hồng Nhật Duy
 ' Overall architecture: one entry point (API Gateway), 4 services, each with its own SQLite database.
 skinparam shadowing false

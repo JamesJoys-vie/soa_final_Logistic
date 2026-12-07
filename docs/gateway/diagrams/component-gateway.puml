@@ -1,0 +1,45 @@
+@startuml component-gateway
+footer Trần Hồng Nhật Duy
+' Component diagram: the API Gateway and its inner modules. It has no database.
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Trình duyệt" as USER
+component "Prometheus" as PROM
+component "Auth :8001" as AUTH
+component "Inventory :8002" as INV
+component "Shipment :8003" as SHIP
+component "Request :8004" as REQ
+folder "frontend/dist" as DIST
+
+package "API Gateway :8000" {
+  component "routers/frontend" as RF
+  component "routers/api" as RA
+  component "routers/system" as RS
+  component "proxy/routes\n(bảng ROUTES)" as ROUTES
+  component "proxy/forwarder\n(Forwarder,\nUnreachableUpstreams)" as FWD
+  component "core/security\n(TokenVerifier)" as SEC
+  component "core/request_context\n(X-Request-Id)" as CTX
+  component "core/metrics" as MET
+  component "core/errors\n{ code, message, details }" as ERR
+}
+
+USER --> RF : GET /*
+USER --> RA : /api/* + Bearer JWT
+PROM --> RS : GET /metrics
+RF --> DIST : đọc file tĩnh
+RA ..> ROUTES : resolve(path, method)
+RA ..> SEC : kiểm JWT, vai trò
+RA ..> FWD : forward
+FWD ..> CTX
+FWD ..> MET
+RA ..> ERR
+FWD --> AUTH : HTTP
+FWD --> INV : HTTP
+FWD --> SHIP : HTTP
+FWD --> REQ : HTTP
+@enduml

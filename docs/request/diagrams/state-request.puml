@@ -1,0 +1,35 @@
+@startuml state-request
+footer Nguyễn Đức Hiệu - 524H0087
+' Request state machine (requests.status). Labels: event [guard] / action. after(...) is a time event.
+' Every transition also inserts one row into request_history.
+skinparam shadowing false
+skinparam state {
+  BackgroundColor White
+  BorderColor Black
+}
+state PENDING
+state SUSPENDED
+state APPROVED
+state REJECTED
+
+[*] --> PENDING : Nhân viên tạo yêu cầu
+PENDING --> SUSPENDED : Quản lý treo\n/ suspend_deadline = now + 4 giờ
+PENDING --> APPROVED : Quản lý chấp thuận [có chỉ dẫn]\n[Inventory điều chỉnh thành công]\n/ effect_status = APPLIED
+SUSPENDED --> APPROVED : Quản lý chấp thuận [có chỉ dẫn]\n[Inventory điều chỉnh thành công]\n/ effect_status = APPLIED
+PENDING --> REJECTED : Quản lý từ chối [có lý do]
+SUSPENDED --> REJECTED : Quản lý từ chối [có lý do]
+SUSPENDED --> REJECTED : after(4 giờ)\n/ decided_by = SYSTEM, auto_decided = 1
+APPROVED --> [*]
+REJECTED --> [*]
+
+note right of SUSPENDED
+  Hạn 4 giờ cố định, không gia hạn,
+  không treo lại (chỉ PENDING mới treo được).
+  APScheduler quét mỗi 5 giây.
+end note
+note bottom of APPROVED
+  Inventory lỗi: ROLLBACK, trả 502 / 504,
+  yêu cầu giữ nguyên PENDING / SUSPENDED.
+  Thao tác trên APPROVED / REJECTED: 409.
+end note
+@enduml

@@ -1,0 +1,60 @@
+@startuml sequence-02-stock-events
+footer Nguyễn Đức Hiệu - 524H0087
+title SD-2. Tồn kho đổi theo sự kiện: xe thả hàng, xe rời kho, yêu cầu được chấp thuận
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+participant "Shipment" as SH
+participant "Request" as RQ
+participant "Inventory\n(routers/internal)" as R
+database "inventory.db" as DB
+
+== Xe thả hàng xong (UNLOADING -> IDLE) ==
+SH -> R : POST /internal/receipts {trip_id, lines} + X-Internal-Key
+activate R
+R -> DB : BEGIN IMMEDIATE
+loop mỗi dòng
+  R -> DB : incoming -= boxes, on_hand += boxes
+  R -> DB : INSERT stock_movements (RECEIPT, ref TRIP)
+end
+R -> DB : COMMIT
+R --> SH : 200
+deactivate R
+
+== Xe rời kho (LOADING -> DEPARTED) ==
+SH -> R : POST /internal/departures {trip_id, lines} + X-Internal-Key
+activate R
+R -> DB : BEGIN IMMEDIATE
+loop mỗi dòng
+  R -> DB : allocated -= boxes, on_hand -= boxes
+  R -> DB : INSERT stock_movements (DEPARTURE, ref TRIP)
+end
+R -> DB : COMMIT
+R --> SH : 200
+deactivate R
+
+== Quản lý chấp thuận một yêu cầu xử lý ==
+RQ -> R : POST /internal/adjustments {request_id, item_id, action, boxes, flag}
+activate R
+R -> DB : BEGIN IMMEDIATE
+alt action = DAMAGE_WRITE_OFF (yêu cầu DAMAGED)
+  alt boxes <= 0
+    R -> DB : ROLLBACK
+    R --> RQ : 400 INVALID_BOXES
+  else
+    R -> DB : on_hand -= boxes
+    R -> DB : INSERT stock_movements (DAMAGE_WRITE_OFF, ref REQUEST)
+  end
+else action = FLAG (SLOW_MOVING, NO_OUTBOUND, OTHER)
+  R -> DB : INSERT item_flags (flag, boxes, request_id)
+end
+R -> DB : COMMIT
+R --> RQ : 200
+deactivate R
+
+note over SH, DB
+  Mọi trường hợp: lỗi giữa chừng thì ROLLBACK, trả 500; on_hand, allocated, incoming
+  không bao giờ xuống dưới 0 (max(0, ...)). Tồn dự đoán và khả dụng tính lại khi đọc.
+end note
+@enduml

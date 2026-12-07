@@ -1,0 +1,60 @@
+@startuml sequence-01-handle-request
+footer Nguyễn Đức Hiệu - 524H0087
+title SD-1. Nhân viên tạo yêu cầu, Quản lý treo rồi chấp thuận
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+actor "Nhân viên kho" as NV
+actor "Quản lý" as QL
+participant "API Gateway" as GW
+participant "Request" as RQ
+database "request.db" as DB
+participant "Inventory" as INV
+
+NV -> GW : POST /api/requests {item_id, type: DAMAGED, boxes: 2, content}
+GW -> RQ : POST /requests + X-User-Name, X-User-Role (từ JWT)
+activate RQ
+RQ -> DB : BEGIN IMMEDIATE; INSERT requests (PENDING, created_by = username);\nINSERT request_history (NULL -> PENDING); COMMIT
+RQ --> NV : 200 {id, status: PENDING}
+deactivate RQ
+
+QL -> GW : POST /api/requests/{id}/suspend
+GW -> RQ : POST /requests/{id}/suspend (X-User-Role: MANAGER)
+activate RQ
+alt không phải MANAGER
+  RQ --> QL : 403 FORBIDDEN
+else status khác PENDING
+  RQ --> QL : 409 INVALID_STATE_TRANSITION
+else
+  RQ -> DB : UPDATE status = SUSPENDED, suspend_deadline = now + 4 giờ;\nINSERT request_history (PENDING -> SUSPENDED); COMMIT
+  RQ --> QL : 200 {status: SUSPENDED, suspend_deadline}
+end
+deactivate RQ
+
+QL -> GW : POST /api/requests/{id}/approve {response_note}
+GW -> RQ : POST /requests/{id}/approve
+activate RQ
+alt thiếu response_note
+  RQ --> QL : 400 (schema bắt buộc chỉ dẫn, không để trống)
+else đã APPROVED / REJECTED
+  RQ --> QL : 409 ALREADY_FINALIZED
+else
+  RQ -> DB : BEGIN IMMEDIATE; SELECT yêu cầu
+  RQ -> INV : POST /internal/adjustments {action: DAMAGE_WRITE_OFF, boxes: 2}\n+ X-Internal-Key, timeout 4 giây
+  alt Inventory trả 200
+    RQ -> DB : UPDATE status = APPROVED, effect_status = APPLIED, decided_by;\nINSERT request_history (SUSPENDED -> APPROVED); COMMIT
+    RQ --> QL : 200 {status: APPROVED}
+  else Inventory trả lỗi
+    RQ -> DB : ROLLBACK
+    RQ -> RQ : inter_service_errors_total{target="inventory"} + 1
+    RQ --> QL : 502 INVENTORY_SERVICE_ERROR
+  else không gọi được Inventory
+    RQ -> DB : ROLLBACK
+    RQ -> RQ : inter_service_errors_total{target="inventory"} + 1
+    RQ --> QL : 504 INVENTORY_SERVICE_UNREACHABLE
+  end
+end
+deactivate RQ
+note over RQ, INV : Khi lỗi, yêu cầu vẫn SUSPENDED: không có trạng thái "đã xong" giả, Quản lý thử lại được.
+@enduml

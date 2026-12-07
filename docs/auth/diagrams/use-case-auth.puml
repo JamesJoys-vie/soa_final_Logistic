@@ -1,0 +1,47 @@
+@startuml use-case-auth
+footer Trần Hồng Nhật Duy
+' Use cases of the Auth service. UML 2.5 notation:
+'   association: plain line;  include / extend: dashed, open arrow;  generalization: hollow triangle
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Khách\n(chưa đăng nhập)" as GUEST
+actor "Người dùng\nđã đăng nhập" as USER
+actor "Nhân viên kho" as NV
+actor "Nhân viên có\nthẩm quyền" as NVTQ
+actor "Quản lý kho" as QL
+actor "Khởi động service" as BOOT
+
+NV --|> USER
+NVTQ --|> USER
+QL --|> USER
+
+rectangle "Auth Service :8001" {
+  usecase "UC-A01\nĐăng nhập" as A01
+  usecase "UC-A01a\nKiểm bcrypt, cấp JWT HS256\n(sub, username, full_name, role, exp 8 giờ)" as A01a
+  usecase "UC-A02\nXem danh sách người dùng" as A02
+  usecase "UC-A03\nXem thông tin của mình\n(/auth/me)" as A03
+  usecase "UC-A04\nKiểm lại JWT tại Auth" as A04
+  usecase "UC-A05\nNạp tài khoản từ seed.json\n(khi bảng users trống)" as A05
+}
+
+GUEST -- A01
+USER -- A03
+QL -- A02
+BOOT -- A05
+
+A01 ..> A01a : <<include>>
+A02 ..> A04 : <<include>>
+A03 ..> A04 : <<include>>
+
+note bottom of A01a
+  Sai tên đăng nhập hay sai mật khẩu đều 401
+  INVALID_CREDENTIALS, và đều chạy bcrypt:
+  thời gian trả lời không lộ tên nào tồn tại.
+end note
+@enduml

@@ -1,0 +1,53 @@
+@startuml use-case-request
+footer Nguyễn Đức Hiệu - 524H0087
+' Use cases of the Request service. UC-R01 to UC-R06 keep the numbers of the system use case diagram.
+' UML 2.5 notation: association: plain line;  include / extend: dashed, open arrow;  generalization: hollow triangle
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Nhân viên kho" as NV
+actor "Nhân viên có\nthẩm quyền" as NVTQ
+actor "Quản lý kho" as QL
+actor "Thời gian\n(APScheduler, 5 giây)" as TIME
+actor "Inventory Service" as INV
+
+NVTQ --|> NV
+QL --|> NV
+
+rectangle "Request Service :8004" {
+  usecase "UC-R01\nTạo yêu cầu xử lý\n(DAMAGED, SLOW_MOVING,\nNO_OUTBOUND, OTHER)" as R01
+  usecase "UC-R02\nXem yêu cầu và lịch sử\n(Nhân viên: của mình,\nQuản lý: tất cả)" as R02
+  usecase "UC-R03\nTreo yêu cầu (hạn 4 giờ)" as R03
+  usecase "UC-R04\nChấp thuận\n(bắt buộc kèm chỉ dẫn)" as R04
+  usecase "UC-R05\nTừ chối\n(bắt buộc kèm lý do)" as R05
+  usecase "UC-R06\nTự động từ chối\nkhi hết hạn Treo" as R06
+  usecase "UC-R07\nGhi lịch sử\nchuyển trạng thái" as R07
+  usecase "UC-R08\nĐiều chỉnh tồn / cắm cờ\nở Inventory" as R08
+}
+
+NV -- R01
+NV -- R02
+QL -- R03
+QL -- R04
+QL -- R05
+TIME -- R06
+
+R01 ..> R07 : <<include>>
+R03 ..> R07 : <<include>>
+R04 ..> R07 : <<include>>
+R05 ..> R07 : <<include>>
+R06 ..> R07 : <<include>>
+R04 ..> R08 : <<include>>
+R08 -- INV
+
+note right of R02
+  Nhân viên mở yêu cầu của người khác: 404,
+  không lộ là yêu cầu đó tồn tại.
+  Nhân viên gọi Treo / Chấp thuận / Từ chối: 403.
+end note
+@enduml

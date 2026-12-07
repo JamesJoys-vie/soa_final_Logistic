@@ -1,4 +1,4 @@
-@startuml sequence-login-and-call
+@startuml sequence-01-login-and-call
 footer Trần Hồng Nhật Duy
 title SD-A. Đăng nhập và một lời gọi qua API Gateway
 autonumber

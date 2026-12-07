@@ -2,10 +2,10 @@
 
 Người thực hiện: Trần Hồng Nhật Duy. **Bản nháp, chờ cả nhóm thống nhất.**
 
-![Use Case tổng thể](img/use-case-overall.png)
+![Use Case tổng thể](img/use-case-system.png)
 
 Sơ đồ gộp use case của 4 service ở mức người dùng. Đặc tả chi tiết từng service:
-[Shipment](../shipment/use-case.md) (Bính), [Inventory và Request](../BAO_CAO_NGHIEP_VU_HIEU.md) mục 2 (Hiệu). Mã UC-S giữ nguyên số của Bính.
+[Shipment](../shipment/use-case.md) (Bính), [Inventory](../inventory/README.md#use-case), [Request](../request/README.md#use-case) và [báo cáo](../BAO_CAO_NGHIEP_VU_HIEU.md) mục 2 (Hiệu), [Gateway](../gateway/README.md#use-case), [Auth](../auth/README.md#use-case) (Duy). Mã UC-S giữ nguyên số của Bính; sơ đồ từng service giữ số ở đây và chỉ thêm mã mới.
 
 ## Tác nhân
 

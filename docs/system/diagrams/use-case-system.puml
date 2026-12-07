@@ -1,4 +1,4 @@
-@startuml use-case-overall
+@startuml use-case-system
 footer Trần Hồng Nhật Duy
 title Use Case tổng thể (BẢN NHÁP, chờ cả nhóm thống nhất)
 ' Whole system, 3 roles. Detailed per-service diagrams: docs/shipment (Bính), docs/BAO_CAO_NGHIEP_VU_HIEU.md (Hiệu).

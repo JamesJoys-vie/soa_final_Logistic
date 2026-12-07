@@ -58,7 +58,7 @@ Một kho hàng cần theo dõi đồng thời hàng tồn, các lượt xe đ�
 
 ### 2.1. Sơ đồ thành phần
 
-![Sơ đồ thành phần](docs/infra/img/architecture-components.png)
+![Sơ đồ thành phần](docs/system/img/component-system.png)
 
 *Hình 1. Các thành phần của hệ thống và luồng gọi giữa chúng.*
 
@@ -382,7 +382,12 @@ Script tự rút ngắn các hạn thời gian trong lúc chạy, thử cả tr�
 | Tài liệu | Nội dung |
 |---|---|
 | [docs/BAO_CAO_HA_TANG_DUY.md](docs/BAO_CAO_HA_TANG_DUY.md) | Báo cáo hạ tầng: kiến trúc, bảo mật, triển khai, giám sát, kiểm thử |
-| [docs/infra](docs/infra/README.md) | Kiến trúc tổng thể, ERD 4 CSDL, Use Case, OpenAPI của Gateway và Auth |
+| [docs](docs/README.md) | Quy ước đặt tên và danh mục mọi sơ đồ, theo từng service |
+| [docs/system](docs/system/README.md) | Kiến trúc tổng thể, ERD 4 CSDL, Use Case tổng thể, OpenAPI của Gateway |
+| [docs/gateway](docs/gateway/README.md) | API Gateway: Use Case, thành phần, hoạt động chuyển tiếp, trạng thái service phía sau |
+| [docs/auth](docs/auth/README.md) | Auth Service: Use Case, thành phần, ERD, tuần tự đăng nhập, OpenAPI |
+| [docs/inventory](docs/inventory/README.md) | Inventory Service: Use Case, thành phần, ERD, trạng thái giữ chỗ, sơ đồ tuần tự |
+| [docs/request](docs/request/README.md) | Request Service: Use Case, thành phần, ERD, trạng thái yêu cầu, sơ đồ tuần tự |
 | [docs/shipment](docs/shipment/README.md) | Phân tích và thiết kế Shipment: Use Case, ERD, máy trạng thái, sơ đồ tuần tự, sơ đồ lớp, OpenAPI |
 | [docs/BAO_CAO_NGHIEP_VU_HIEU.md](docs/BAO_CAO_NGHIEP_VU_HIEU.md) | Báo cáo nghiệp vụ Inventory và Request |
 | [docs/wireframes](docs/wireframes/README.md) | Wireframe giao diện |

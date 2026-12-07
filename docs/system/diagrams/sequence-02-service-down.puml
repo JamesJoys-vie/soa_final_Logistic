@@ -1,4 +1,4 @@
-@startuml sequence-service-down
+@startuml sequence-02-service-down
 footer Trần Hồng Nhật Duy
 title SD-B. Một service bị dừng: Gateway trả 502 nhanh, service khác không bị ảnh hưởng
 autonumber

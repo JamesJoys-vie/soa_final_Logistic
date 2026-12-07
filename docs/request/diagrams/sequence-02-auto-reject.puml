@@ -1,0 +1,36 @@
+@startuml sequence-02-auto-reject
+footer Nguyễn Đức Hiệu - 524H0087
+title SD-2. Hết hạn Treo 4 giờ: tự động từ chối
+autonumber
+skinparam shadowing false
+hide footbox
+skinparam sequenceMessageAlign left
+participant "APScheduler" as SCH
+participant "RequestService" as S
+database "request.db" as DB
+actor "Nhân viên kho" as NV
+
+loop mỗi SCHEDULER_INTERVAL_SEC (mặc định 5 giây)
+  SCH -> S : check_and_auto_reject_suspended()
+  activate S
+  S -> DB : BEGIN IMMEDIATE
+  S -> DB : SELECT id FROM requests WHERE status = 'SUSPENDED'\nAND suspend_deadline <= now
+  loop mỗi yêu cầu quá hạn
+    S -> DB : UPDATE status = 'REJECTED', auto_decided = 1, decided_by = 'SYSTEM',\nresponse_note = 'No handling direction from management'\nWHERE id = ? AND status = 'SUSPENDED'
+    S -> DB : INSERT request_history (SUSPENDED -> REJECTED, SYSTEM)
+  end
+  S -> DB : COMMIT
+  S --> SCH : số yêu cầu đã từ chối
+  deactivate S
+  SCH -> SCH : requests_auto_rejected_total += số đó
+end
+
+NV -> S : GET /requests/{id} (qua Gateway)
+S --> NV : status REJECTED, auto_decided = 1, kèm lịch sử
+
+note over SCH, DB
+  Điều kiện status = 'SUSPENDED' trong UPDATE: nếu Quản lý vừa chấp thuận
+  hay từ chối trước đó một chút, lần quét này không ghi đè quyết định của Quản lý.
+  Rút ngắn hạn khi demo: REQUEST_SUSPEND_TTL_SEC trong .env.
+end note
+@enduml
