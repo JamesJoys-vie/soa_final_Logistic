@@ -1,7 +1,6 @@
 # API Gateway
 
 Cửa vào duy nhất từ bên ngoài (ngrok trỏ vào đây). Cổng 8000. Gateway không có CSDL.
-Kế hoạch: [docs/infra/IMPLEMENTATION_PLAN.md](../../docs/infra/IMPLEMENTATION_PLAN.md) (WP2).
 
 Mỗi request `/api/*`:
 
