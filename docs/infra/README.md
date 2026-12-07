@@ -4,7 +4,7 @@ Người thực hiện: Trần Hồng Nhật Duy. Mã nguồn: [Auth](../../back
 
 | Tài liệu | Nội dung |
 |---|---|
-| [BAO_CAO_HA_TANG_DUY.md](BAO_CAO_HA_TANG_DUY.md) | Báo cáo: kiến trúc, bảo mật, triển khai, giám sát, kiểm thử |
+| [BAO_CAO_HA_TANG_DUY.md](../BAO_CAO_HA_TANG_DUY.md) | Báo cáo: kiến trúc, bảo mật, triển khai, giám sát, kiểm thử |
 | [architecture.md](architecture.md) | Sơ đồ thành phần, triển khai Docker Compose, 2 sơ đồ tuần tự |
 | [erd.md](erd.md) | ERD tổng thể 4 CSDL (15 bảng), liên kết giữa các service, CSDL Auth |
 | [use-case.md](use-case.md) | Use Case của 3 vai trò (bản nháp, chờ nhóm thống nhất) |

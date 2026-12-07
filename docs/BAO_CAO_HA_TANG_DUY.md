@@ -3,13 +3,13 @@
 **Người thực hiện:** Trần Hồng Nhật Duy (thành viên A)
 **Phạm vi:** Auth Service, API Gateway, khung frontend (đăng nhập, menu theo vai trò), Docker Compose, ngrok, Prometheus, Grafana, kiểm thử liên service.
 
-Tài liệu chi tiết đi kèm: [kiến trúc](architecture.md), [ERD tổng thể](erd.md), [Use Case](use-case.md), [OpenAPI của Gateway](openapi-gateway.json), [OpenAPI của Auth](openapi-auth.json).
+Tài liệu chi tiết đi kèm: [kiến trúc](infra/architecture.md), [ERD tổng thể](infra/erd.md), [Use Case](infra/use-case.md), [OpenAPI của Gateway](infra/openapi-gateway.json), [OpenAPI của Auth](infra/openapi-auth.json).
 
 ---
 
 ## 1. KIẾN TRÚC TỔNG THỂ
 
-![Kiến trúc tổng thể](img/architecture-components.png)
+![Kiến trúc tổng thể](infra/img/architecture-components.png)
 
 Hệ thống gồm 4 service nghiệp vụ và một API Gateway, viết bằng FastAPI (Python 3.12), giao diện React:
 
@@ -23,7 +23,7 @@ Hệ thống gồm 4 service nghiệp vụ và một API Gateway, viết bằng 
 
 **Các quyết định chính:**
 
-1. **Database per service.** Mỗi service có một file SQLite riêng và chỉ service đó đọc ghi. Liên kết giữa các service chỉ là ID (ví dụ `assignment_lines.item_id` trỏ tới `items.id` của Inventory). ERD 4 CSDL, 15 bảng: [erd.md](erd.md).
+1. **Database per service.** Mỗi service có một file SQLite riêng và chỉ service đó đọc ghi. Liên kết giữa các service chỉ là ID (ví dụ `assignment_lines.item_id` trỏ tới `items.id` của Inventory). ERD 4 CSDL, 15 bảng: [erd.md](infra/erd.md).
 2. **Một cửa vào.** Frontend chỉ gọi `/api/*` của Gateway, cùng địa chỉ với trang web, nên chạy được cả trên máy lẫn qua ngrok mà không cần cấu hình CORS. Bảng định tuyến:
 
 | Đường dẫn | Service | Ai được gọi (tại Gateway) |
@@ -42,7 +42,7 @@ Hệ thống gồm 4 service nghiệp vụ và một API Gateway, viết bằng 
 
 ## 2. BẢO MẬT
 
-![SD-A](img/sequence-login-and-call.png)
+![SD-A](infra/img/sequence-login-and-call.png)
 
 ### 2.1. Xác thực: JWT
 
@@ -80,7 +80,7 @@ Gateway **bỏ mọi header `X-User-*` và `X-Internal-Key` do client gửi**, r
 
 ## 3. TRIỂN KHAI
 
-![Triển khai](img/deployment-compose.png)
+![Triển khai](infra/img/deployment-compose.png)
 
 ### 3.1. Docker Compose
 
@@ -96,7 +96,7 @@ Gateway **bỏ mọi header `X-User-*` và `X-Internal-Key` do client gửi**, r
 
 - **Thứ tự khởi động theo healthcheck:** mỗi service có `/health`; Shipment và Request chờ Inventory healthy, Gateway chờ cả 4 service, Prometheus chờ Gateway, Grafana chờ Prometheus.
 - **Dữ liệu:** `/data` của từng service là tmpfs (trong RAM), nên mỗi lần container dừng hoặc khởi động lại, CSDL bị xóa và hệ thống quay về trạng thái ban đầu. `backend/seed/seed.json` gắn chỉ đọc; mỗi service nạp seed khi CSDL còn trống.
-- **Biến môi trường:** một file `.env` ở thư mục gốc cho cả hệ thống (khóa bí mật, mật khẩu Grafana, token ngrok, các hạn thời gian). Hướng dẫn chạy: [README gốc](../../README.md).
+- **Biến môi trường:** một file `.env` ở thư mục gốc cho cả hệ thống (khóa bí mật, mật khẩu Grafana, token ngrok, các hạn thời gian). Hướng dẫn chạy: [README gốc](../README.md).
 
 ### 3.2. Đưa ra Internet bằng ngrok
 
@@ -104,7 +104,7 @@ Container `ngrok` chạy `http gateway:8000` với `NGROK_AUTHTOKEN`, cho một 
 
 ### 3.3. Chịu lỗi khi một service dừng
 
-![SD-B](img/sequence-service-down.png)
+![SD-B](infra/img/sequence-service-down.png)
 
 - Gateway kết nối service trong tối đa 2 giây (`CONNECT_TIMEOUT_SEC`) và giới hạn cả lời gọi trong 10 giây (`HTTP_TIMEOUT_SEC`), sớm hơn hạn chờ 15 giây của frontend.
 - Service không kết nối được: trả 502 `UPSTREAM_ERROR`; trong 10 giây sau đó (`UPSTREAM_COOLDOWN_SEC`) trả 502 ngay mà không gọi lại. Lý do: container đã dừng làm DNS của Docker mất khoảng 8 giây mới báo lỗi, và các lần tra tên dở dang làm nghẽn lời gọi tới service khác. Đo trên Docker: lỗi đầu tiên sau 2 giây, các lỗi sau tức thì, service khác vẫn trả lời trong 0,1 giây.
@@ -136,7 +136,7 @@ Datasource Prometheus và 3 dashboard được nạp tự động từ `backend/
 2. **Nghiệp vụ kho:** xe theo trạng thái, tồn theo danh mục, lần gán theo trạng thái, giữ chỗ thất bại, yêu cầu theo trạng thái, số yêu cầu tự động từ chối.
 3. **Sức khỏe liên service:** lỗi khi service gọi nhau, request bị Gateway chặn, lịch sử lên / xuống của từng service.
 
-**Cách đo:** lưu lượng, tỉ lệ lỗi và p95 được đo tại Gateway, vì Inventory và Request không có histogram thời gian; như vậy cả 4 service được đo cùng một cách. Tỉ lệ lỗi tính cả lời gọi không có phản hồi (service dừng): lỗi / (phản hồi + lỗi − phản hồi 5xx). Mọi câu truy vấn của dashboard đã được chạy thử trên Prometheus với dữ liệu thật trước khi lưu. Chi tiết: [backend/monitoring/README.md](../../backend/monitoring/README.md).
+**Cách đo:** lưu lượng, tỉ lệ lỗi và p95 được đo tại Gateway, vì Inventory và Request không có histogram thời gian; như vậy cả 4 service được đo cùng một cách. Tỉ lệ lỗi tính cả lời gọi không có phản hồi (service dừng): lỗi / (phản hồi + lỗi − phản hồi 5xx). Mọi câu truy vấn của dashboard đã được chạy thử trên Prometheus với dữ liệu thật trước khi lưu. Chi tiết: [backend/monitoring/README.md](../backend/monitoring/README.md).
 
 ---
 
